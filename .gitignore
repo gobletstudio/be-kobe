@@ -1,0 +1,12 @@
+node_modules/
+src/dist/
+src/*.png
+src/*.jpg
+src/*.log
+src/*.webm
+src/test-*.html
+src/.tmp*
+*.local
+.env*
+.DS_Store
+Thumbs.db

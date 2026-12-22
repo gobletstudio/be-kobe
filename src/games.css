@@ -1,0 +1,475 @@
+.playing #hud {
+  display: none;
+}
+#minigame {
+  --gold: #ffdc92;
+  --sea: #a6efdf;
+  --glass: linear-gradient(120deg, #0d2f39f5, #0b2434f5);
+  --edge: 1px solid #cbece740;
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  background: linear-gradient(#03172459, transparent 22%, transparent 65%, #04192a8c);
+  font-size: clamp(13px, 1.1vw, 16px);
+  font-variant-numeric: tabular-nums;
+}
+#minigame:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: max(12px, env(safe-area-inset-top)) 8px max(18px, env(safe-area-inset-bottom));
+  gap: 12px;
+  overflow: auto;
+}
+#minigame button {
+  padding: 0 20px;
+  height: 42px;
+  border-radius: 13px;
+  font-weight: 600;
+  background: #d0f0ff21;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+#minigame button:hover {
+  filter: brightness(1.12);
+  box-shadow: inset 0 0 0 1px #fff7;
+}
+#minigame button:active {
+  transform: translateY(1px);
+}
+#minigame .primary {
+  background: var(--sea);
+  color: #092938;
+}
+#minigame .raise-btn {
+  background: var(--gold);
+  color: #322819;
+  min-width: 7.6em;
+}
+#minigame .game-top,
+#minigame .game-top > div,
+#minigame .lineup,
+#minigame .row,
+#minigame .choices,
+#minigame .summary,
+#minigame .cards-view,
+#minigame .raise,
+#minigame .caption,
+#minigame .opponent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#minigame .game-top {
+  width: min(96%, 1050px);
+  justify-content: space-between;
+}
+#minigame .game-top > div {
+  font-weight: bold;
+  letter-spacing: 0.06em;
+  border-radius: 40px;
+  padding: 9px 19px;
+}
+#minigame .game-top span {
+  font-size: 0.84em;
+  font-weight: 500;
+  color: #c6e4e3;
+  margin-left: 8px;
+}
+#minigame .game-top > *,
+#minigame .opponent,
+#minigame .hand-board {
+  background: var(--glass);
+  border: var(--edge);
+  box-shadow: 0 5px 24px #01162940;
+}
+#minigame .game-top button {
+  height: 38px;
+  border-radius: 40px;
+}
+#minigame .lineup {
+  width: min(95%, 805px);
+  justify-content: space-around;
+  gap: 5px;
+}
+#minigame .opponent {
+  padding: 9px 16px;
+  border-radius: 15px;
+  justify-content: center;
+  min-width: 9.4em;
+}
+#minigame .opponent.thinking {
+  border-color: var(--sea);
+  box-shadow:
+    inset 0 -3px var(--sea),
+    0 4px 15px #001e2557;
+}
+#minigame .opponent.won {
+  border-color: var(--gold);
+}
+#minigame .opponent.folded {
+  opacity: 0.65;
+}
+#minigame .opponent small {
+  display: block;
+  color: #bdd4da;
+  text-align: center;
+  margin-top: 2px;
+}
+#minigame .thinking small {
+  color: var(--sea);
+}
+#minigame .chips {
+  color: var(--gold);
+  margin-left: 0.6em;
+  letter-spacing: 0.02em;
+}
+#minigame .dealer {
+  display: inline-grid;
+  place-items: center;
+  width: 1.35em;
+  height: 1.35em;
+  border-radius: 50%;
+  background: #ffdfa2;
+  color: #1f3744;
+  margin-right: 0.3em;
+  font: 700 0.8em Arial;
+}
+#minigame .game-base {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
+}
+.head-words,
+.head-label {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  width: max-content;
+  max-width: min(22em, 88vw);
+  border-radius: 15px;
+  padding: 0.55em 0.84em;
+  font:
+    550 clamp(14px, 1.06vw, 18px) / 1.44 'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  text-align: center;
+  text-wrap: balance;
+  color: #153442;
+  --paper: #fff8e3;
+  background: var(--paper);
+  filter: drop-shadow(0 3px 6px #031d3270);
+}
+.game-words {
+  z-index: 7;
+}
+.game-words.many {
+  text-wrap: pretty;
+}
+body:not(.playing) .game-words {
+  display: none;
+}
+.head-words:before {
+  content: attr(data-name);
+  display: inline-block;
+  white-space: nowrap;
+  border-radius: 0.55em;
+  padding: 0 0.49em;
+  margin-right: 0.55em;
+  background: #176757;
+  color: #fff;
+  font-size: 0.86em;
+  vertical-align: 0.06em;
+  font-weight: 600;
+}
+.head-label {
+  --paper: #0c2a3ef2;
+  color: #fff8e3;
+  padding: 0.32em 0.84em;
+  font-size: clamp(13px, 1vw, 16px);
+  letter-spacing: 0.04em;
+}
+.head-words:after,
+.head-label:after {
+  content: '';
+  position: absolute;
+  left: var(--tail);
+  bottom: -7px;
+  border: 8px solid transparent;
+  border-top-color: var(--paper);
+  border-bottom: 0;
+  transform: translateX(-50%);
+}
+#minigame .hand-board {
+  padding: 13px 24px 15px;
+  border-radius: 25px;
+  width: min(100%, 690px);
+  backdrop-filter: blur(8px);
+}
+#minigame .cards-view {
+  justify-content: space-around;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e5f3ff29;
+  margin-bottom: 12px;
+}
+#minigame .caption {
+  font-size: 0.94em;
+  font-weight: 600;
+  margin-bottom: 8px;
+  gap: 0;
+}
+#minigame .caption > span:not(.chips) {
+  color: var(--sea);
+  margin-left: auto;
+}
+#minigame .pool {
+  text-align: center;
+  font-size: 0.9em;
+  color: #c3dedc;
+}
+#minigame .pool strong {
+  display: block;
+  color: var(--gold);
+  font-size: 1.94em;
+  margin: 4px 0;
+}
+#minigame .playing-card {
+  background: linear-gradient(#fffdf5, #fff7e7);
+  color: #132c40;
+  width: 2.28em;
+  height: 3.08em;
+  border-radius: 0.31em;
+  padding: 0.19em 0.28em;
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+  font-weight: 750;
+  font-size: clamp(15px, 3.7vw, 24px);
+  box-shadow:
+    0 2px 3px #00192c60,
+    inset 0 -2px 0 #dbcdb6;
+}
+#minigame .playing-card b {
+  align-self: flex-end;
+  font-size: 1.3em;
+  margin-top: auto;
+}
+#minigame .s1,
+#minigame .s3 {
+  color: #bf3b48;
+}
+#minigame .empty {
+  background: #031a284d;
+  border: 1px dashed #e2e2d355;
+  box-shadow: none;
+}
+#minigame .opponent .playing-card {
+  font-size: 0.95em;
+}
+#minigame .opponent .row {
+  gap: 3px;
+}
+#minigame .choices {
+  justify-content: center;
+  gap: 12px;
+}
+#minigame .choices > button {
+  min-width: 7em;
+}
+#minigame .raise {
+  margin-left: 12px;
+}
+#minigame input[type='range'] {
+  width: clamp(88px, 14vw, 185px);
+  height: 29px;
+  background: transparent;
+  accent-color: var(--gold);
+  cursor: pointer;
+  touch-action: pan-y;
+  margin: 0;
+}
+#minigame .waiting,
+#minigame .summary {
+  min-height: 42px;
+}
+#minigame .summary {
+  justify-content: space-between;
+  line-height: 1.6;
+}
+#minigame .summary strong {
+  color: var(--gold);
+}
+#minigame .waiting {
+  display: grid;
+  place-items: center;
+  color: var(--sea);
+}
+#minigame .duel {
+  width: min(100%, 415px);
+}
+#minigame .score {
+  padding-bottom: 14px;
+  text-align: center;
+}
+#minigame .score b {
+  font-size: 1.6em;
+  color: var(--gold);
+}
+@media (max-width: 660px) {
+  #minigame .game-top {
+    width: 100%;
+  }
+  #minigame .game-top > div {
+    padding: 8px 10px;
+    gap: 0;
+    letter-spacing: 0;
+  }
+  #minigame .opponent {
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+    padding: 7px 3px;
+    gap: 4px;
+  }
+  #minigame .hand-board {
+    padding: 12px 9px;
+    border-radius: 18px;
+  }
+  #minigame .row,
+  #minigame .cards-view {
+    gap: 3px;
+  }
+  #minigame .summary,
+  #minigame .choices {
+    flex-wrap: wrap;
+    gap: 7px;
+    justify-content: center;
+  }
+  #minigame .choices > button {
+    min-width: 0;
+    flex: 1;
+  }
+  #minigame button {
+    padding: 0 13px;
+  }
+  #minigame .raise {
+    width: 100%;
+    margin: 0;
+  }
+  #minigame input[type='range'] {
+    flex: 1;
+  }
+  #minigame .playing-card {
+    font-size: min(3.85vw, 20px);
+  }
+  #minigame .pool strong {
+    font-size: 1.45em;
+  }
+  #minigame .pool {
+    font-size: 0.82em;
+  }
+  #minigame .opponent {
+    text-align: center;
+  }
+  #minigame .opponent .chips {
+    display: block;
+    margin: 0;
+  }
+  .game-words {
+    padding: 6px 9px;
+    font-size: 13px;
+  }
+  .game-words.many:before,
+  .game-words.side-seat:before {
+    display: block;
+    width: fit-content;
+    margin: 0 auto 3px;
+  }
+}
+@media (max-height: 540px) {
+  #minigame:not([hidden]) {
+    padding: 6px;
+    gap: 4px;
+  }
+  #minigame .playing-card {
+    font-size: 14px;
+  }
+  #minigame .opponent {
+    padding: 4px 10px;
+  }
+  #minigame .hand-board {
+    padding: 6px 14px;
+    border-radius: 16px;
+  }
+  #minigame .cards-view {
+    margin-bottom: 5px;
+    padding-bottom: 5px;
+  }
+  .game-words {
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+  #minigame .game-base {
+    gap: 4px;
+  }
+}
+/* Keep a clear strip of sky for speech above the centre player. */
+@media (max-height: 690px) and (min-aspect-ratio: 6/5) {
+  #minigame:not([hidden]) {
+    padding-top: 6px;
+  }
+  #minigame:has(.lineup) .game-top {
+    position: absolute;
+    top: 6px;
+    width: calc(100% - 16px);
+    max-width: none;
+    pointer-events: none;
+  }
+  #minigame:has(.lineup) .game-top > div {
+    padding: 7px 10px;
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+  #minigame:has(.lineup) .game-top span {
+    display: none;
+  }
+  #minigame:has(.lineup) .game-top button {
+    pointer-events: auto;
+    padding: 0 10px;
+    height: 32px;
+  }
+  #minigame .lineup {
+    width: min(780px, calc(100% - 175px));
+  }
+  #minigame .opponent {
+    padding: 4px 6px;
+    min-width: 0;
+    gap: 4px;
+    font-size: 12px;
+    text-align: center;
+  }
+  #minigame .opponent .row {
+    gap: 2px;
+  }
+  #minigame .opponent .playing-card {
+    font-size: 11px;
+  }
+}
+@media (max-height: 690px) and (min-aspect-ratio: 6/5) and (max-width: 760px) {
+  #minigame .opponent {
+    flex-direction: row;
+    padding: 3px;
+    font-size: 11px;
+  }
+  #minigame .opponent .chips {
+    display: block;
+    margin: 0;
+  }
+  #minigame .opponent .playing-card {
+    font-size: 10px;
+  }
+}

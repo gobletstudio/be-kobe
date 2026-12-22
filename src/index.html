@@ -1,0 +1,1371 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover" />
+    <meta name="theme-color" content="#095f9d" />
+    <title>BE KOBE · 神户港 · 一日漫游 v0.5.0 内测版</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html,
+      body {
+        margin: 0;
+        overflow: hidden;
+        width: 100%;
+        height: 100%;
+        overscroll-behavior: none;
+        background: #115887;
+        font:
+          14px 'Segoe UI',
+          'Microsoft Yahei',
+          sans-serif;
+        color: white;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        cursor: crosshair;
+        outline: none;
+      }
+      canvas:active {
+        cursor: crosshair;
+      }
+      #loading {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        gap: 10px;
+        background: linear-gradient(#0a4d82, #318abe 71%, #71b6d9);
+        transition: opacity 0.48s;
+        z-index: 10;
+      }
+      #loading strong {
+        letter-spacing: 4px;
+        font-size: 21px;
+      }
+      #loading span {
+        letter-spacing: 2px;
+        font-size: 13px;
+        padding: 0 20px;
+        line-height: 1.7;
+      }
+      #loading svg {
+        width: 48px;
+        height: 48px;
+        animation: rock 1.9s infinite ease-in-out;
+      }
+      @keyframes rock {
+        50% {
+          transform: translateY(-6px);
+        }
+      }
+      .ready #loading {
+        opacity: 0;
+        pointer-events: none;
+      }
+      svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        height: 21px;
+        width: 21px;
+        flex: none;
+      }
+      button {
+        background: none;
+        color: inherit;
+        border: none;
+        padding: 0;
+        font: inherit;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 40px;
+        min-width: 40px;
+        border-radius: 24px;
+        gap: 8px;
+        transition:
+          background 0.18s,
+          color 0.18s;
+      }
+      button:hover {
+        background: #ffffff2e;
+      }
+      button:active {
+        background: #ffffff48;
+      }
+      button:focus-visible {
+        outline: 2px solid white;
+        outline-offset: 2px;
+      }
+      .glass {
+        background: rgba(7, 25, 41, 0.61);
+        border: 1px solid rgba(240, 250, 255, 0.33);
+        box-shadow: 0 3px 18px #041a372b;
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+      }
+      #noEntry {
+        position: fixed;
+        display: none;
+        pointer-events: none;
+        width: clamp(68px, 14vmin, 144px);
+        height: clamp(68px, 14vmin, 144px);
+        filter: drop-shadow(0 3px 7px #2c11165e);
+      }
+      #hud {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        opacity: 1;
+        transition: opacity 0.4s;
+      }
+      #hud button,
+      #dock,
+      #top,
+      #stick {
+        pointer-events: auto;
+      }
+      #stamp {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        position: absolute;
+        top: max(22px, env(safe-area-inset-top));
+        left: max(26px, env(safe-area-inset-left));
+        filter: drop-shadow(0 1px 5px #0a346a96);
+      }
+      #stamp svg {
+        width: 36px;
+        height: 36px;
+        stroke-width: 1.28;
+      }
+      #stamp b {
+        display: block;
+        font-size: 15px;
+        letter-spacing: 3.4px;
+        line-height: 1.25;
+      }
+      #stamp small {
+        display: block;
+        letter-spacing: 1.5px;
+        font-size: 10px;
+        margin-top: 3px;
+        font-weight: 500;
+      }
+      #top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        position: absolute;
+        top: max(20px, env(safe-area-inset-top));
+        right: max(24px, env(safe-area-inset-right));
+      }
+      #dock {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        position: absolute;
+        bottom: max(20px, env(safe-area-inset-bottom));
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 5px 6px;
+        border-radius: 32px;
+        white-space: nowrap;
+      }
+      #dock button:not(#guide) {
+        padding: 0 15px;
+        font-size: 13px;
+        font-weight: 500;
+        letter-spacing: 1px;
+      }
+      #dock svg {
+        width: 18px;
+        height: 18px;
+      }
+      #dock .line {
+        width: 1px;
+        height: 18px;
+        background: #e5f4ff54;
+        margin: 0 4px;
+      }
+      #dock #tour {
+        color: #133049;
+        background: #f7fafb;
+      }
+      #dock #tour:hover {
+        background: #d8eefc;
+      }
+      #tour svg {
+        fill: currentColor;
+        stroke-width: 1.5;
+      }
+      .active .off,
+      .on {
+        display: none;
+      }
+      .active .on {
+        display: block;
+      }
+      #toast {
+        position: absolute;
+        left: 50%;
+        bottom: max(86px, calc(env(safe-area-inset-bottom) + 69px));
+        transform: translate(-50%, 5px);
+        padding: 9px 18px;
+        text-align: center;
+        border-radius: 28px;
+        font-size: 12px;
+        letter-spacing: 0.55px;
+        white-space: nowrap;
+        opacity: 0;
+        transition:
+          opacity 0.2s,
+          transform 0.2s;
+      }
+      #hud:has(section:not([hidden])) #toast.show { opacity: 0 }
+      #toast.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+      #stick {
+        display: none;
+        touch-action: none;
+        position: absolute;
+        bottom: max(101px, calc(env(safe-area-inset-bottom) + 92px));
+        left: max(22px, env(safe-area-inset-left));
+        height: 102px;
+        width: 102px;
+        border-radius: 50%;
+        background: #08284230;
+        border: 1px solid #ffffffe0;
+        box-shadow:
+          0 0 0 4px #233b4e16,
+          inset 0 0 10px #233b4e25;
+        place-items: center;
+      }
+      #stick i {
+        display: block;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: #ffffffcd;
+        box-shadow: 0 1px 10px #0524414c;
+      }
+      #stick svg {
+        position: absolute;
+        width: 92%;
+        height: 92%;
+        stroke-width: 0.6;
+        opacity: 0.88;
+      }
+      #alarm {
+        width: min(370px, 94vw);
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: #fff;
+        overflow: auto;
+        border-radius: 22px;
+        font-variant-numeric: tabular-nums;
+        max-height: 94dvh;
+      }
+      #alarm::backdrop {
+        background: rgb(3 14 29 / 46%);
+        transition: background .48s ease;
+      }
+      #alarm form {
+        padding: 24px;
+        border: 1px solid #accbe659;
+        border-radius: inherit;
+        background: linear-gradient(150deg,#18394f,#0b2034 85%);
+        transition: opacity .3s;
+      }
+      #alarm.asleep::backdrop { background: #02060d }
+      #alarm.asleep form { opacity: 0 }
+      #alarm.waking::backdrop { background: transparent }
+      #alarm header, #alarm .choices, #alarm footer, #alarm .dial, #alarm h2 {
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:8px;
+      }
+      #alarm header { color:#bfd3de; font-size: 13px }
+      #alarm h2 { margin:0; color:#ffe3aa; font-size:18px; font-weight:600 }
+      #alarm .dial { justify-content:center; margin:20px 0 12px; font-size:32px; gap:12px }
+      #alarm select {
+        appearance:none;
+        font:500 44px/1.35 'Segoe UI',sans-serif;
+        text-align:center;
+        cursor:pointer;
+        color:#fff;
+        background:#fff1;
+        border:1px solid #fff3;
+        border-radius:12px;
+        width: 2.05em;
+        height: 1.6em;
+      }
+      #alarm option { background:#10293d; font-size:18px }
+      #alarm select:focus-visible { outline:2px solid #ffe2a4 }
+      #alarm output { display:block; text-align:center; margin:0 0 20px; color:#dcebf4 }
+      #alarm button { flex:1; font-size:14px }
+      #alarm .choices button { border: 1px solid #cde5ff40; height:36px }
+      #alarm .choices [aria-pressed="true"] { background:#ffdc9320; border-color:#ffdb9d; color:#ffdfaa }
+      #alarm footer { margin-top:20px; border-top:1px solid #b3d5f62b; padding-top:16px }
+      #alarm button[type="submit"] { background:#ffe3aa; color:#10293d; font-weight:600 }
+      #alarm button[type="submit"]:hover { background:#fff0d8 }
+      @media (max-height:420px) {
+        #alarm form { padding:12px 18px }
+        #alarm .dial, #alarm output { margin:8px 0 }
+        #alarm footer { margin-top:10px; padding-top:10px }
+        #alarm select { font-size:32px }
+      }
+      #guidebox {
+        background: rgba(9, 30, 49, 0.9);
+        color: #fff;
+        border-radius: 22px;
+        border: 1px solid #ffffff44;
+        padding: 24px 26px 21px;
+        width: min(366px, 92vw);
+        max-height: 90dvh;
+        font-size: 14px;
+        box-shadow: 0 6px 60px #04182a42;
+      }
+      #guidebox::backdrop {
+        background: #051b302e;
+        backdrop-filter: blur(4px);
+      }
+      #guidebox header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 18px;
+        letter-spacing: 2px;
+        margin-bottom: 14px;
+      }
+      #guidebox p {
+        margin: 0;
+        padding: 10px 0;
+        border-bottom: 1px solid #ffffff1d;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      kbd {
+        font:
+          12px 'Segoe UI',
+          sans-serif;
+        padding: 3px 7px;
+        border-radius: 5px;
+        background: #daeaff25;
+        border: 1px solid #ffffff29;
+      }
+      #guidebox footer {
+        margin-top: 14px;
+        font-size: 12px;
+        color: #b8d9f1;
+        line-height: 1.8;
+      }
+      #flash {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background: #fff;
+        opacity: 0;
+      }
+      .hidden #hud,
+      .idle #hud {
+        opacity: 0;
+      }
+      .hidden #hud * {
+        pointer-events: none !important;
+      }
+      .idle canvas {
+        cursor: none;
+      }
+      @media (pointer: coarse) {
+        #stick {
+          display: grid;
+        }
+      }
+      @media (max-width: 520px), (max-height: 500px) {
+        #stamp {
+          left: max(14px, env(safe-area-inset-left));
+          top: max(14px, env(safe-area-inset-top));
+          gap: 7px;
+        }
+        #stamp svg {
+          width: 28px;
+          height: 28px;
+        }
+        #stamp b {
+          font-size: 12px;
+        }
+        #stamp small {
+          font-size: 9px;
+          letter-spacing: 0.7px;
+        }
+        #top {
+          right: max(12px, env(safe-area-inset-right));
+          top: max(12px, env(safe-area-inset-top));
+          gap: 5px;
+        }
+        #dock {
+          gap: 1px;
+          padding: 4px;
+          bottom: max(13px, env(safe-area-inset-bottom));
+        }
+        #dock button:not(#guide) {
+          padding: 0 9px;
+          gap: 5px;
+          font-size: 12px;
+        }
+        .line {
+          display: none;
+        }
+        #dock button {
+          min-width: 36px;
+          height: 37px;
+        }
+        #stick {
+          bottom: 91px;
+          width: 92px;
+          height: 92px;
+        }
+        #toast {
+          font-size: 11px;
+          bottom: 68px;
+          max-width: 95vw;
+          white-space: normal;
+          width: max-content;
+        }
+      }
+      @media (max-height: 500px) {
+        #stick {
+          bottom: 25px;
+        }
+      }
+      #timeOpen {
+        padding: 0 14px;
+        gap: 8px;
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+        letter-spacing: 0.9px;
+      }
+      #timeOpen svg {
+        width: 18px;
+      }
+      #tempo {
+        font:
+          11px 'Segoe UI',
+          sans-serif;
+        opacity: 0.78;
+        letter-spacing: 0;
+      }
+      #timePanel,
+      #views {
+        width: min(346px, calc(100vw - 26px));
+        position: absolute;
+        pointer-events: auto;
+        border-radius: 20px;
+        background: rgba(9, 30, 47, 0.88);
+        padding: 14px 18px 17px;
+        box-shadow: 0 9px 34px #03122342;
+      }
+      #views {
+        max-height: calc(100dvh - 105px);
+        overflow-y: auto;
+        bottom: max(82px, calc(env(safe-area-inset-bottom) + 62px));
+        left: 50%;
+        transform: translateX(-50%);
+      }
+      .liveHead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 12px 1px 8px;
+        font: 12px system-ui;
+        color: #a7c7dc;
+        letter-spacing: 0.6px;
+      }
+      #liveCount {
+        font: 12px system-ui;
+        color: #ffe3b2;
+      }
+      #now {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 5px;
+      }
+      #now button {
+        background: #499da32b;
+        color: #e1fbfa;
+        font: 12px system-ui;
+        height: 31px;
+        border-radius: 9px;
+        padding: 0 3px;
+      }
+      #now button:hover {
+        background: #76b6bd5c;
+      }
+      #now button:disabled {
+        opacity: 0.38;
+        cursor: default;
+      }
+      #viewgrid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+      }
+      #viewgrid button {
+        justify-content: start;
+        border-radius: 9px;
+        background: #eff8ff0c;
+        padding: 0 10px;
+        font-size: 13px;
+        height: 37px;
+      }
+      #viewgrid button:hover,
+      #presets button:hover,
+      #playTime:hover {
+        background: #f0f9ff33;
+      }
+      #viewgrid kbd {
+        color: #ccedff;
+        border: none;
+        min-width: 22px;
+        background: #e7f7ff19;
+      }
+      #lookouts,
+      #shifts {
+        display: flex;
+        gap: 5px;
+        margin-top: 12px;
+      }
+      #shifts {
+        margin-top: 5px;
+      }
+      #lookouts button,
+      #shifts button {
+        height: 34px;
+        flex: 1;
+        white-space: nowrap;
+        border-radius: 9px;
+        font-size: 13px;
+        color: #ffe4af;
+        background: #ffce8a1a;
+      }
+      #lookouts button:hover {
+        background: #ffce8a38;
+      }
+      #lookouts {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      #lookouts #seeMoon {
+        background: #859cff26;
+        color: #e1eaff;
+      }
+      #shifts button {
+        font-size: 12px;
+        background: #499da32b;
+        color: #e1fbfa;
+      }
+      #shifts button:hover {
+        background: #76b6bd5c;
+      }
+      #timePanel {
+        max-height: calc(100dvh - 90px);
+        overflow-y: auto;
+        top: max(74px, calc(env(safe-area-inset-top) + 55px));
+        right: max(24px, env(safe-area-inset-right));
+      }
+      #hud section header,
+      #timeActions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      #hud section header {
+        margin-bottom: 10px;
+        font-weight: 500;
+        letter-spacing: 1px;
+      }
+      #hud header button {
+        width: 28px;
+        height: 28px;
+        min-width: 28px;
+        font-size: 20px;
+      }
+      #timeOut {
+        font-size: 22px;
+        letter-spacing: 1px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+      }
+      #phase {
+        color: #ffdfa9;
+        font-size: 12px;
+        margin-right: auto;
+        padding-left: 4px;
+      }
+      #hours {
+        width: 100%;
+        margin: 13px 0 5px;
+        height: 9px;
+        appearance: none;
+        outline-offset: 6px;
+        border-radius: 8px;
+        background: linear-gradient(
+          90deg,
+          #193665,
+          #8860a2 18%,
+          #ffb05c 26%,
+          #91d6ff 41%,
+          #51b4f8 60%,
+          #ff975c 74%,
+          #694688 84%,
+          #152a50
+        );
+        cursor: pointer;
+      }
+      #hours::-webkit-slider-thumb {
+        appearance: none;
+        background: #fff;
+        border: 2px solid #fff;
+        width: 17px;
+        height: 17px;
+        box-shadow: 0 1px 7px #061830ad;
+        border-radius: 50%;
+      }
+      #ticks {
+        display: flex;
+        justify-content: space-between;
+        font: 11px 'Segoe UI';
+        color: #c7dceb;
+      }
+      #presets {
+        display: grid;
+        grid-template-columns: repeat(3,minmax(0, 1fr));
+        gap: 5px;
+        margin: 16px 0 13px;
+      }
+      #presets button,
+      #playTime {
+        font-size: 12px;
+        padding: 0 3px;
+        flex: 1;
+        border-radius: 10px;
+        background: #ffffff17;
+        height: 34px;
+      }
+      #timeActions {
+        border-top: 1px solid #ffffff2a;
+        padding-top: 13px;
+        font-size: 12px;
+      }
+      #rate {
+        background: #244159;
+        border: none;
+        border-radius: 9px;
+        color: white;
+        padding: 8px 6px;
+        margin-right: 5px;
+        font: inherit;
+      }
+      #fpsHelp {
+        position: absolute;
+        display: none;
+        bottom: 22px;
+        left: 50%;
+        transform: translateX(-50%);
+        text-shadow: 0 1px 6px #011b32;
+        letter-spacing: 1px;
+        font-size: 12px;
+      }
+      .locked #fpsHelp {
+        display: block;
+      }
+      .flying #fpsHelp, .flying #wallet, .flying #stamp { display: none }
+      #flightInfo {
+        position: absolute;
+        top: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 9px 15px;
+        border-radius: 18px;
+        color: #fffaf0;
+        background: #102d40df;
+        font-size: 13px;
+        text-align: center;
+        white-space: nowrap;
+        pointer-events: none;
+        box-shadow: 0 4px 15px #071e352b;
+      }
+      #flightInfo b { color: #ffdf98; display:inline-block; min-width: 3.1em }
+      #flightInfo span { margin-left: 10px; color: #d1e1eb; font-size: 12px }
+      @media (max-width: 1300px) {
+        body:not(.locked) #flightInfo { top: 80px }
+        #flightInfo span { display: block; margin: 3px 0 0 }
+      }
+      .locked #dock,
+      .locked #top,
+      .locked #stamp {
+        display: none !important;
+      }
+      .locked #hud:after, .flying #hud:after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 4px;
+        height: 4px;
+        border: 1px solid #0b1e3855;
+        box-shadow: 0 0 3px #101b30a6;
+        background: #fffd;
+        border-radius: 50%;
+      }
+      #intro {
+        position: absolute;
+        left: 50%;
+        bottom: 84px;
+        transform: translateX(-50%);
+        white-space: nowrap;
+        font-size: 12px;
+        text-shadow: 0 1px 4px #091d34;
+      }
+      @media (max-width: 590px), (max-height: 480px) {
+        #timeOpen {
+          font-size: 12px;
+          padding: 0 8px;
+          gap: 5px;
+          letter-spacing: 0;
+        }
+        #tempo {
+          display: none;
+        }
+        #top {
+          gap: 4px;
+        }
+        #timePanel {
+          top: max(61px, calc(env(safe-area-inset-top) + 48px));
+          right: max(12px, env(safe-area-inset-right));
+        }
+        #dock button:not(#guide) {
+          font-size: 12px;
+          gap: 4px;
+          letter-spacing: 0;
+          padding: 0 8px;
+        }
+        #dock button svg {
+          width: 16px;
+        }
+        #dock .nomobile {
+          display: none;
+        }
+        #views {
+          bottom: 69px;
+        }
+        #timePanel,
+        #views {
+          max-height: calc(100dvh - 86px);
+          overflow-y: auto;
+        }
+      }
+      @media (max-width: 385px) {
+        #stamp small {
+          font-size: 0;
+        }
+        #stamp small:after {
+          content: '神戸港';
+          font-size: 11px;
+        }
+        #top button {
+          min-width: 33px;
+          height: 35px;
+        }
+        #dock button:not(#guide) {
+          padding: 0 6px;
+        }
+        #dock svg {
+          width: 15px;
+        }
+      }
+      @media (max-width: 345px) {
+        #stamp svg {
+          display: none;
+        }
+        #dock #home svg {
+          display: none;
+        }
+        #dock #snap svg {
+          display: none;
+        }
+      }
+      #festival {
+        gap: 8px;
+        color: #fff4db;
+        font-size: 13px;
+        letter-spacing: 1px;
+        background: linear-gradient(111deg, #322456ed, #823653f5);
+        border-color: #ffdfa886;
+        padding: 0 15px;
+      }
+      #festival svg {
+        color: #ffd188;
+        stroke-width: 1.5;
+      }
+      #festival:hover {
+        filter: brightness(1.19);
+      }
+      #festival.night {
+        background: #fff1d9;
+        color: #473549;
+      }
+      #festival.night svg {
+        color: #c87330;
+      }
+      .timeLabel {
+        font-size: 12px;
+      }
+      @media (max-width: 720px) {
+        #stamp div {
+          display: none;
+        }
+        #stamp {
+          left: 12px;
+        }
+        #top {
+          right: 12px;
+          top: max(13px, env(safe-area-inset-top));
+        }
+        #festival {
+          padding: 0 10px;
+          gap: 4px;
+          font-size: 12px;
+        }
+        #festival svg {
+          width: 18px;
+        }
+        #stamp {
+          top: 14px;
+        }
+        #stamp svg {
+          width: 29px;
+        }
+      }
+      @media (max-width: 425px) {
+        #stamp {
+          display: none;
+        }
+        #top {
+          left: 12px;
+          justify-content: space-between;
+        }
+        #timeOpen,
+        #festival {
+          flex: 1;
+        }
+        #top button {
+          height: 38px;
+        }
+      }
+      @media (max-width: 358px) {
+        .timeLabel {
+          display: none;
+        }
+      }
+
+      #wallet {
+        position: absolute;
+        top: max(75px, calc(env(safe-area-inset-top) + 56px));
+        left: max(26px, env(safe-area-inset-left));
+        padding: 7px 13px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 14px;
+        border-radius: 20px;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.3px;
+      }
+      #wallet i {
+        display: grid;
+        place-items: center;
+        background: #ffe09b;
+        color: #493a1d;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        font:
+          700 13px/1 'Segoe UI',
+          sans-serif;
+      }
+      #cargo {
+        font-size: 12px;
+        margin-left: 4px;
+        padding-left: 10px;
+        border-left: 1px solid #ffffff56;
+        pointer-events: auto;
+      }
+      .locked #wallet {
+        top: max(20px, env(safe-area-inset-top));
+      }
+      #playbar > :not([hidden]) {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: max-content;
+        max-width: min(320px, calc(50vw - 24px));
+      }
+      #companion:not([hidden]) {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      #playbar button:not([hidden]) {
+        display: flex;
+        align-items: center;
+        min-height: 41px;
+        height: auto;
+        padding: 6px 14px 6px 9px;
+        border-radius: 22px;
+        gap: 9px;
+        background: #0e2941de;
+        font-size: 14px;
+        line-height: 1.35;
+        white-space: normal;
+        text-wrap: balance;
+      }
+      #playbar button[hidden] {
+        display: none;
+      }
+      #action strong {
+        display: contents;
+        font: inherit;
+      }
+      #action i,
+      #action small:empty {
+        display: none;
+      }
+      #playbar #action[data-greeting]:not([hidden]) {
+        flex-direction: column;
+        gap: 3px;
+        height: auto;
+        padding: 8px 12px;
+        border-radius: 16px;
+      }
+      #action[data-greeting] strong {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-weight: 600;
+      }
+      @media not (pointer: coarse) {
+        #action[data-greeting] i {
+          display: inline;
+          font-style: normal;
+        }
+      }
+      #action small {
+        color: #cbe4ef;
+        font-size: 12px;
+        line-height: 17px;
+      }
+      @media (max-width: 580px) {
+        #playbar #action[data-greeting]:not([hidden]) {
+          padding: 7px 5px;
+        }
+        #action small {
+          font-size: clamp(10px, 3vw, 12px);
+        }
+      }
+      #playbar > button[data-side]:not([data-edge])::before,
+      #companion[data-side]:not([data-edge])::before {
+        content: '';
+        position: absolute;
+        width: 8px;
+        height: 14px;
+        top: calc(50% - 7px);
+        right: 100%;
+        background: #0e2941de;
+        clip-path: polygon(0 50%, 100% 0, 100% 100%);
+      }
+      #playbar > [data-side="left"]::before {
+        left: 100%;
+        transform: rotate(180deg);
+      }
+      #playbar button:hover {
+        background: #1a4964eb;
+      }
+      #playbar button:disabled {
+        opacity: 0.83;
+        cursor: default;
+        padding-left: 16px;
+      }
+      #playbar button:disabled kbd {
+        display: none;
+      }
+      @media (pointer: coarse) {
+        #playbar kbd {
+          display: none;
+        }
+        #playbar button:not([hidden]) {
+          padding-left: 16px;
+        }
+      }
+      #playbar kbd {
+        font-size: 13px;
+        background: #ffebb4;
+        border: 0;
+        color: #182d3c;
+        font-weight: 700;
+        min-width: 23px;
+        text-align: center;
+      }
+      #use kbd {
+        background: #abecdf;
+      }
+      .nearby #hud:after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 5px;
+        height: 5px;
+        background: #ffeaaf;
+        border-radius: 50%;
+        box-shadow: 0 0 0 2px #15324888;
+      }
+      #hud:after {
+        transform: translate(-50%, -50%);
+      }
+      .mouseAim #hud:after {
+        display: none;
+      }
+      @media (max-width: 620px), (max-height: 490px) {
+        #wallet {
+          left: 12px;
+          top: 62px;
+          font-size: 12px;
+          padding: 6px 10px;
+        }
+        #playbar button:not([hidden]) {
+          min-height: 38px;
+          font-size: 12px;
+        }
+      }
+      #edition {
+        position: absolute;
+        top: max(74px, calc(env(safe-area-inset-top) + 55px));
+        left: max(139px, calc(env(safe-area-inset-left) + 113px));
+        display: flex;
+        align-items: center;
+        padding: 3px;
+        gap: 2px;
+        border-radius: 22px;
+        pointer-events: auto;
+        font: 600 12px/1 system-ui, sans-serif;
+      }
+      #edition button { min-width: 36px; height: 28px; border-radius: 16px }
+      #edition button[aria-pressed=true] { background: #ffebbd; color: #102d40 }
+      #edition small {
+        padding: 2px 10px 2px 11px;
+        border-left: 1px solid #ffffff50;
+        margin-left: 3px;
+        font-size: 11px;
+        font-weight: 500;
+        color: #fff4dc;
+      }
+      .locked #edition, .flying #edition { display: none }
+      #wallet:has(#cargo:not([hidden])) + #edition { top: max(118px, calc(env(safe-area-inset-top) + 99px)); left: max(26px, env(safe-area-inset-left)) }
+      html:not(:lang(zh)) #viewgrid button { font-size: 12px; padding: 0 5px; gap: 5px; text-align: left }
+      html:not(:lang(zh)) #viewgrid kbd { font-size: 10px; min-width: 19px; padding: 2px }
+      html:not(:lang(zh)) #now button, html:not(:lang(zh)) #shifts button { font-size: 11px; height: 35px }
+      html:not(:lang(zh)) #timePanel, html:not(:lang(zh)) #views { width: min(398px, calc(100vw - 26px)) }
+      html:not(:lang(zh)) #guidebox p { gap: 14px; line-height: 1.55 }
+      html:not(:lang(zh)) #guidebox p span { max-width: 64%; text-align: right }
+      html:lang(en) #guidebox footer { letter-spacing: 0 }
+      @media (max-width: 620px), (max-height: 490px) {
+        #edition { top: 61px; left: 108px; padding: 2px }
+        #edition button { min-width: 34px; height: 26px }
+        #edition small { padding-inline: 6px; font-size: 10px }
+        #wallet:has(#cargo:not([hidden])) + #edition { top: 101px; left: 12px }
+        #timePanel:not([hidden]), #views:not([hidden]) { z-index: 2 }
+      }
+      @media (max-width: 370px) { #edition small { display: none } }
+      @media (min-width: 426px) and (max-width: 740px) { html:not(:lang(zh)) #stamp small { display: none } }
+      @media (max-width: 480px) {
+        html:not(:lang(zh)) #dock button:not(#guide) { padding: 0 5px; gap: 4px; font-size: 11px }
+        html:not(:lang(zh)) #dock button:not(#guide) svg { display: none }
+        html:not(:lang(zh)) #timeActions { font-size: 11px; gap: 4px }
+      }
+      /* GAMES */
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute; height: 0; width: 0" aria-hidden="true">
+      <defs>
+        <symbol viewBox="0 0 32 32" id="mark">
+          <path
+            d="M3 21q3.3-3.2 6.5-1T16 20t6.5 0 6.5 0M3 26q3.3-3.2 6.5-1T16 25t6.5 0 6.5 0M5 15h21M10 15a6 6 0 1112 0M16 3v2M7.5 6.5 9 8M24.5 6.5 23 8M4.5 11.3l1.9.6M27.5 11.3l-1.9.6"
+          />
+        </symbol>
+      </defs>
+    </svg>
+    <canvas aria-label="神户港可漫游三维场景" tabindex="0"></canvas>
+    <div id="loading">
+      <svg><use href="#mark" /></svg><strong>BE KOBE</strong><span>正在载入神户港</span>
+    </div>
+    <svg id="noEntry" viewBox="0 0 100 100" role="img" aria-label="禁止通行">
+      <circle cx="50" cy="50" r="43" stroke="#fff9ef" stroke-width="12" fill="#351b2a" fill-opacity=".24" />
+      <path d="M20 20 80 80" stroke="#fff9ef" stroke-width="12" />
+      <path d="M20 20 80 80" stroke="#ff433d" stroke-width="8.5" />
+      <circle cx="50" cy="50" r="43" stroke="#ff433d" stroke-width="8.5" />
+    </svg>
+    <div id="hud">
+      <div id="wallet" class="glass" aria-label="钱包余额">
+        <i>¥</i><b id="money">5,000</b><span id="cargo" hidden></span>
+      </div>
+      <div id="edition" class="glass" role="group" aria-label="切换语言会重新载入场景" title="切换语言会重新载入场景">
+        <button data-language="cn" lang="zh-CN" aria-label="简体中文">CN</button>
+        <button data-language="jp" lang="ja" aria-label="日本語">JP</button>
+        <button data-language="en" lang="en" aria-label="English">EN</button>
+        <small>v0.5.0 <span>内测版</span></small>
+      </div>
+      <div id="playbar" hidden>
+        <button id="action" hidden class="glass">
+          <strong><i>按</i><kbd></kbd><span></span></strong>
+          <small></small>
+        </button>
+        <div id="companion" hidden>
+          <button id="neighbor" hidden class="glass"><kbd></kbd><span></span></button>
+          <button id="challenge" hidden class="glass"><kbd></kbd><span></span></button>
+        </div>
+        <button id="use" hidden class="glass"><kbd></kbd><span></span></button>
+      </div>
+      <div id="stamp">
+        <svg><use href="#mark" /></svg>
+        <div><b>BE KOBE</b><small>神戸港　/　MERIKEN PARK</small></div>
+      </div>
+      <div id="top">
+        <button id="festival" class="glass" title="海上花火 · K　夏祭夜市 · X">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 1v4m0 15v3M1 11h4m14 0h4M4 3l3 3m10 10 3 3m0-16-3 3M4 19l3-3M12 7l1 3 3 1-3 1-1 3-1-3-3-1 3-1zM8 2l.6 1.6M2.6 7l1.5.7m15.8 6.8 1.5.7M16 2l-.5 1.6m0 15 1 2M20 7.8l1.5-.7m-17.4 7.5-1.4.7M8.5 19l-.6 1.4"
+            /></svg
+          ><span id="festivalName">花火大会</span>
+        </button>
+        <button class="glass" id="timeOpen" aria-expanded="false" aria-controls="timePanel" title="调整时间 · T">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9.25" />
+            <path d="M12 6v6l4 2.5" /></svg
+          ><span class="timeLabel">时间</span><span id="clock">12:45</span><span id="tempo">×60</span>
+        </button>
+        <button id="sound" title="环境声 · M" aria-label="打开环境声" aria-pressed="false" class="glass">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9h4l5-4v14l-5-4H3z" />
+            <path class="off" d="m16 10 5 5m0-5-5 5" />
+            <path class="on" d="M16 9a4 4 0 0 1 0 6m2.6-9a8 8 0 0 1 0 12" />
+          </svg>
+        </button>
+        <button id="full" title="全屏 · Shift + F" aria-label="全屏" class="glass">
+          <svg viewBox="0 0 24 24">
+            <path class="off" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" />
+            <path class="on" d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4" />
+          </svg>
+        </button>
+      </div>
+      <div id="fpsHelp">WASD 移动　·　滚轮 切换远近　·　Tab 自由视角　·　Esc 释放鼠标</div>
+      <div id="flightInfo" hidden>自由视角 <b id="flySpeed">1×</b> · Tab 返回<span>W 沿准星前进　S 后退　A/D 平移　Shift 加速</span></div>
+      <section id="timePanel" hidden class="glass">
+        <header>
+          <strong id="timeOut">12:45</strong><span id="phase"></span>
+          <button data-close aria-label="关闭时间面板">×</button>
+        </header>
+        <input id="hours" aria-label="模拟时间" type="range" min="0" max="1439" step="1" value="765" />
+        <div id="ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+        <div id="presets">
+          <button data-hour="6.25">日出</button><button data-hour="12.76">白天</button
+          ><button data-hour="17.75">日落</button><button data-hour="18.05">入场</button
+          ><button data-hour="20.5">花火</button
+          ><button id="leaveShow" title="从最后一轮花火看到地垫收起">▶ 散场</button>
+          <button data-hour="8">早餐 08:00</button>
+          <button data-hour="12">午餐 12:00</button>
+          <button data-hour="19">晚餐 19:00</button>
+        </div>
+        <div id="attendance" style="font-size: 13px; color: #ffdf9f; margin: 7px 0 3px"></div>
+        <div style="font-size: 11px; margin-bottom: 12px; letter-spacing: 0.4px; opacity: 0.86">
+          16:33 入场　20:00 花火　21:12 散场
+        </div>
+        <div id="timeActions">
+          <label for="rate">时间流速</label
+          ><select id="rate">
+            <option value="1">正常速度</option>
+            <option value="60" selected>一分钟过一小时</option>
+            <option value="360">四分钟过一天</option>
+            <option value="1440">一分钟过一天</option></select
+          ><button id="playTime">暂停</button>
+        </div>
+        <div id="lookouts">
+          <button id="seeDawn" title="播放海上日出 · 约 34 秒">▶ 海上日出</button
+          ><button id="seeDusk" title="播放海上日落 · 约 34 秒">▶ 海上日落</button
+          ><button id="seeMoon" title="19:07 · 港塔赏月 · =">港塔赏月</button><button id="faceSun">转向日月　↗</button>
+        </div>
+        <div id="shifts">
+          <button id="morningShift">▶ 咖啡馆开店</button><button id="eveningShift">▶ 屋台收摊</button
+          ><button id="teaTime">和服茶客</button>
+        </div>
+      </section>
+      <section hidden class="glass" id="views">
+        <header>观景机位<button data-close aria-label="关闭观景机位">×</button></header>
+        <div class="liveHead"><span>此刻在公园</span><small id="liveCount"></small></div>
+        <div id="now"></div>
+        <div class="liveHead">游览地点</div>
+        <div id="viewgrid"></div>
+      </section>
+      <div id="stick">
+        <svg viewBox="0 0 24 24"><path d="m10 3 2-2 2 2m7 7 2 2-2 2M10 21l2 2 2-2M3 10l-2 2 2 2" /></svg><i></i>
+      </div>
+      <div id="toast" class="glass" role="status"></div>
+      <nav id="dock" class="glass" aria-label="场景操作">
+        <button id="tour" title="自动漫游 · 空格" aria-pressed="false">
+          <svg viewBox="0 0 24 24">
+            <path class="off" d="M7 4.8q0-1.5 1.5-.7l12 7.1q1 .8 0 1.6l-12 7.1Q7 20.7 7 19.2Z" />
+            <path class="on" d="M6.5 5h3v14h-3zM15 5h3v14h-3z" /></svg
+          ><span>自动漫游</span>
+        </button>
+        <button id="viewBtn" aria-expanded="false" aria-controls="views" title="观景机位 · V">
+          <svg viewBox="0 0 24 24">
+            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z" />
+            <circle cx="12" cy="10" r="2.6" /></svg
+          >机位
+        </button>
+        <button id="home" title="回到原机位 · R">
+          <svg viewBox="0 0 24 24">
+            <path d="M3.6 11a8.5 8.5 0 1 1 1.7 6M3.6 5v6h6" />
+            <circle cx="12" cy="12" r="2" /></svg
+          >复位
+        </button>
+        <button id="snap" title="保存无界面照片 · P">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M3.5 7.5h3.8l1.8-3h5.8l1.8 3h3.8a1.5 1.5 0 0 1 1.5 1.5v9.5a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18.5V9a1.5 1.5 0 0 1 1.5-1.5Z"
+            />
+            <circle cx="12" cy="13" r="3.8" /></svg
+          >拍照
+        </button>
+        <div class="line"></div>
+        <button id="guide" title="操作说明" aria-label="操作说明">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9.5" />
+            <path d="M9.3 9a2.8 2.8 0 1 1 4.3 2.5c-1.4.9-1.6 1.2-1.6 2.4m0 3h.01" />
+          </svg>
+        </button>
+      </nav>
+    </div>
+    <dialog id="alarm" aria-labelledby="alarmTitle">
+      <form>
+        <header>
+          <h2 id="alarmTitle">
+            <svg viewBox="0 0 24 24"><path d="M21 14A9.3 9.3 0 0 1 10 3a9.3 9.3 0 1 0 11 11Z"/><path d="M17 3v6m-3-3h6"/></svg>
+            想睡到几点？
+          </h2>
+          <span id="alarmNow"></span>
+        </header>
+        <div class="dial">
+          <select id="wakeHour" aria-label="起床小时，24 小时制" autofocus></select>
+          <span aria-hidden="true">:</span>
+          <select id="wakeMinute" aria-label="起床分钟"></select>
+        </div>
+        <output id="alarmDuration" for="wakeHour wakeMinute"></output>
+        <div class="choices">
+          <button type="button" data-wake="360">06:00</button>
+          <button type="button" data-wake="480">08:00</button>
+          <button type="button" data-wake="1050">17:30</button>
+          <button type="button" data-wake="1200">20:00</button>
+        </div>
+        <footer>
+          <button type="button" id="keepResting">继续躺着</button>
+          <button type="submit">入睡</button>
+        </footer>
+      </form>
+    </dialog>
+    <dialog id="guidebox" class="glass">
+      <header>
+        <b>探索神户港</b
+        ><button id="close" aria-label="关闭">
+          <svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></svg>
+        </button>
+      </header>
+      <p>环顾四周 <span>点击锁定视角，Esc 释放鼠标</span></p>
+      <p>
+        沿步道行走 <span><kbd>W A S D</kbd>　按住 <kbd>Shift</kbd> 加速</span>
+      </p>
+      <p>滚轮向后 <span>双手 → 肩后 → 全身 → 远景</span></p>
+      <p>滚轮向前 <span>回到第一人称，继续向前放大　/　双指缩放</span></p>
+      <p>自由视角 <span>Tab 切换　W 沿准星飞行　S 后退　A/D 平移　Shift 最高 10×</span></p>
+      <p>查看名字 <span>准星或鼠标对准人物或动物的头部</span></p>
+      <p>交谈、摸狗、坐下、倚栏、骑车 <kbd>F</kbd></p>
+      <p>酒店引桥 <span>Y 到桥头　F 坐下 / 起身 / 乘直梯 / 开门</span></p>
+      <p>1206 客房 <span>F 坐下 / 躺下 / 起身　躺下后按 B 设定起床时间</span></p>
+      <p>V → 料理岛台 <span>T 选择餐次　对准餐盘或菜牌　F 取餐　E 吃</span></p>
+      <p>拉面与煎蛋 <span>06:30–10:30</span></p>
+      <p>手握寿司 <span>11:00–14:00　17:00–21:00</span></p>
+      <p>咖啡与果汁 <span>F 制作　出杯后 F 取走　E 喝</span></p>
+      <p>跟拍撑伞游客 / 咖啡厅纪念伞 <span>V → 撑伞 / <kbd>'</kbd></span></p>
+      <p>购买商品，坐下后和邻座聊天 <kbd>B</kbd></p>
+      <p>邀请长椅邻座猜拳 <kbd>J</kbd></p>
+      <p>V → 牌局，瞄准地垫加入德州扑克 <kbd>F</kbd></p>
+      <p>吃喝一口或收好纪念品 <kbd>E</kbd></p>
+      <p>
+        屋台点单 / 自行车架 <span><kbd>,</kbd> / <kbd>.</kbd></span>
+      </p>
+      <p>
+        长椅 / 栏杆 <span><kbd>;</kbd> / <kbd>/</kbd></span>
+      </p>
+      <p>骑行 <span>W 踩踏　S 刹车　A D 转向　滚轮 调远近</span></p>
+      <p>自动漫游 <kbd>空格</kbd></p>
+      <p>
+        机位 / 时间面板 <span><kbd>V</kbd> / <kbd>T</kbd></span>
+      </p>
+      <p>
+        暂停时间 / 快退快进 <span><kbd>L</kbd> / <kbd>[</kbd> <kbd>]</kbd></span>
+      </p>
+      <p>回到原机位 <kbd>R</kbd></p>
+      <p>保存照片 <kbd>P</kbd></p>
+      <p>
+        环境声 / 全屏 <span><kbd>M</kbd> / <kbd>⇧ F</kbd></span>
+      </p>
+      <p>隐藏或显示界面 <kbd>H</kbd></p>
+      <footer>
+        拿着食物或饮料时，跑步中也可按 E 吃喝。按 Z 看海风人像，按 Q 看全身合影。按 V
+        查看实时活动和机位，点击活动可以找到正在参与的游客，重复点击可换人。按 T 查看在场人数与当日时间表，数字键 1–9
+        直达。营业时按回车键进入咖啡馆，打烊后可在门外观察。按减号键看当前时段的夜市街。按 T
+        可跟看咖啡馆开店、屋台收摊、花火散场或和服茶客。按 Shift + B 看咖啡露台、C 看车位、N 看游客、J 看海滨转角。按 G
+        去看海上日出，按 0 去看海上日落，按等号键看港塔与月亮。按 T 选择 ▶ 播放完整过程。按 K 看海上花火，按 V
+        选择「坐看花火」切换观众视角。按 X 逛夏祭夜市。按 Y 看引桥，按 U 看长椅和爱犬。高处观景时按 WASD
+        返回步道。沿酒店引桥外侧的步道可直达三楼大堂。靠近客房直梯按 F 往返 12 楼，出梯右转，按 F 开关 1206 房门。手机用左侧摇杆移动，划动右侧转向。
+      </footer>
+    </dialog>
+    <div id="flash"></div>
+    <!-- BUNDLE -->
+  </body>
+</html>

@@ -1,0 +1,54 @@
+{
+  "files": {
+    "projectModules": 115,
+    "sourceBytes": 2365122,
+    "lines": 53355,
+    "total": 2559367,
+    "distribution": {
+      "project": 1934722,
+      "three": 570470,
+      "bundler": 12,
+      "gamesCss": 9271,
+      "htmlWithInlineCssAndNotices": 44892
+    }
+  },
+  "result": {
+    "seed": 341,
+    "nodes": 2205,
+    "nodeTypes": {
+      "Scene": 1,
+      "Mesh": 1764,
+      "DirectionalLight": 2,
+      "HemisphereLight": 2,
+      "Object3D": 2,
+      "Group": 378,
+      "SkinnedMesh": 3,
+      "Bone": 44,
+      "LineSegments": 1,
+      "Points": 6,
+      "LOD": 1,
+      "Reflector": 1
+    },
+    "meshes": 1768,
+    "instanced": 632,
+    "instanceCount": 74510,
+    "geometries": 1542,
+    "materials": 424,
+    "materialTypes": {
+      "ShaderMaterial": 9,
+      "MeshStandardMaterial": 9,
+      "MeshLambertMaterial": 144,
+      "MeshBasicMaterial": 226,
+      "MeshPhongMaterial": 30,
+      "LineBasicMaterial": 1,
+      "PointsMaterial": 5
+    },
+    "textures": 231,
+    "canvasTextures": 222,
+    "renderTargets": 4,
+    "frame": {
+      "triangles": 4027300,
+      "calls": 1150
+    }
+  }
+}

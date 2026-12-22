@@ -1,0 +1,6 @@
+# Keep distributed offline build and its source inputs byte-identical across checkouts.
+/index.html -text -diff
+/src/** -text
+*.jpg binary
+*.md text eol=lf
+docs/*.json text eol=lf

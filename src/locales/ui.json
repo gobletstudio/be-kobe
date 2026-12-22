@@ -1,0 +1,2198 @@
+{
+ "神户港可漫游三维场景": [
+  "Explore Kobe Port in 3D",
+  "神戸港の3D散策"
+ ],
+ "正在载入神户港": [
+  "Loading Kobe Port",
+  "神戸港を読み込み中"
+ ],
+ "禁止通行": [
+  "No entry",
+  "通行禁止"
+ ],
+ "钱包余额": [
+  "Balance",
+  "所持金"
+ ],
+ "按": [
+  "Press",
+  "キー"
+ ],
+ "神戸港　/　MERIKEN PARK": [
+  "KOBE PORT　/　MERIKEN PARK",
+  "神戸港　/　メリケンパーク"
+ ],
+ "海上花火 · K　夏祭夜市 · X": [
+  "Fireworks · K　Night market · X",
+  "海上花火 · K　夏祭り · X"
+ ],
+ "花火大会": [
+  "Fireworks",
+  "花火大会"
+ ],
+ "调整时间 · T": [
+  "Set time · T",
+  "時刻設定 · T"
+ ],
+ "时间": [
+  "Time",
+  "時刻"
+ ],
+ "环境声 · M": [
+  "Ambience · M",
+  "環境音 · M"
+ ],
+ "打开环境声": [
+  "Enable ambience",
+  "環境音をオン"
+ ],
+ "全屏 · Shift + F": [
+  "Fullscreen · Shift + F",
+  "全画面 · Shift + F"
+ ],
+ "全屏": [
+  "Fullscreen",
+  "全画面"
+ ],
+ "WASD 移动　·　滚轮 切换远近　·　Tab 自由视角　·　Esc 释放鼠标": [
+  "WASD Move　·　Wheel Zoom　·　Tab Free camera　·　Esc Release mouse",
+  "WASD 移動　·　ホイール ズーム　·　Tab 自由視点　·　Esc マウス解除"
+ ],
+ "自由视角": [
+  "Free camera",
+  "自由視点"
+ ],
+ "· Tab 返回": [
+  "· Tab to return",
+  "· Tab で戻る"
+ ],
+ "W 沿准星前进　S 后退　A/D 平移　Shift 加速": [
+  "W Fly forward　S Back　A/D Strafe　Shift Boost",
+  "W 前進　S 後退　A/D 左右移動　Shift 加速"
+ ],
+ "关闭时间面板": [
+  "Close time settings",
+  "時刻設定を閉じる"
+ ],
+ "模拟时间": [
+  "Simulation time",
+  "シミュレーション時刻"
+ ],
+ "日出": [
+  "Sunrise",
+  "日の出"
+ ],
+ "白天": [
+  "Day",
+  "昼"
+ ],
+ "日落": [
+  "Sunset",
+  "日没"
+ ],
+ "入场": [
+  "Arrival",
+  "入場"
+ ],
+ "花火": [
+  "Fireworks",
+  "花火"
+ ],
+ "从最后一轮花火看到地垫收起": [
+  "Watch the finale and the crowd pack up",
+  "花火のフィナーレから片付けまでを見る"
+ ],
+ "▶ 散场": [
+  "▶ Departure",
+  "▶ 解散"
+ ],
+ "早餐 08:00": [
+  "Breakfast 08:00",
+  "朝食 08:00"
+ ],
+ "午餐 12:00": [
+  "Lunch 12:00",
+  "昼食 12:00"
+ ],
+ "晚餐 19:00": [
+  "Dinner 19:00",
+  "夕食 19:00"
+ ],
+ "16:33 入场　20:00 花火　21:12 散场": [
+  "16:33 Arrival　20:00 Show　21:12 Exit",
+  "16:33 入場　20:00 花火　21:12 解散"
+ ],
+ "时间流速": [
+  "Time scale",
+  "時間の速さ"
+ ],
+ "正常速度": [
+  "Real time",
+  "等速"
+ ],
+ "一分钟过一小时": [
+  "1 hour per minute",
+  "1分で1時間"
+ ],
+ "四分钟过一天": [
+  "1 day in 4 minutes",
+  "4分で1日"
+ ],
+ "一分钟过一天": [
+  "1 day per minute",
+  "1分で1日"
+ ],
+ "暂停": [
+  "Pause",
+  "一時停止"
+ ],
+ "播放海上日出 · 约 34 秒": [
+  "Watch sunrise at sea · about 34 s",
+  "海から昇る朝日 · 約34秒"
+ ],
+ "▶ 海上日出": [
+  "▶ Sunrise",
+  "▶ 海の日の出"
+ ],
+ "播放海上日落 · 约 34 秒": [
+  "Watch sunset at sea · about 34 s",
+  "海に沈む夕日 · 約34秒"
+ ],
+ "▶ 海上日落": [
+  "▶ Sunset",
+  "▶ 海の夕日"
+ ],
+ "19:07 · 港塔赏月 · =": [
+  "19:07 · Moon over the tower · =",
+  "19:07 · 港の塔と月 · ="
+ ],
+ "港塔赏月": [
+  "Tower & moon",
+  "塔と月"
+ ],
+ "转向日月　↗": [
+  "Face sun or moon ↗",
+  "太陽・月の方へ ↗"
+ ],
+ "▶ 咖啡馆开店": [
+  "▶ Café opening",
+  "▶ カフェの開店"
+ ],
+ "▶ 屋台收摊": [
+  "▶ Stalls closing",
+  "▶ 屋台の店じまい"
+ ],
+ "和服茶客": [
+  "Kimono guests",
+  "着物の客"
+ ],
+ "观景机位": [
+  "Viewpoints",
+  "ビューポイント"
+ ],
+ "关闭观景机位": [
+  "Close viewpoints",
+  "ビューポイントを閉じる"
+ ],
+ "此刻在公园": [
+  "In the park now",
+  "今の公園"
+ ],
+ "游览地点": [
+  "Places",
+  "スポット"
+ ],
+ "场景操作": [
+  "Controls",
+  "操作"
+ ],
+ "自动漫游 · 空格": [
+  "Auto tour · Space",
+  "自動散策 · スペース"
+ ],
+ "自动漫游": [
+  "Auto tour",
+  "自動散策"
+ ],
+ "观景机位 · V": [
+  "Viewpoints · V",
+  "ビューポイント · V"
+ ],
+ "机位": [
+  "Views",
+  "視点"
+ ],
+ "回到原机位 · R": [
+  "Reset view · R",
+  "視点を戻す · R"
+ ],
+ "复位": [
+  "Reset",
+  "リセット"
+ ],
+ "保存无界面照片 · P": [
+  "Save a photo without the UI · P",
+  "UIなしで写真を保存 · P"
+ ],
+ "拍照": [
+  "Photo",
+  "撮影"
+ ],
+ "操作说明": [
+  "Controls",
+  "操作ガイド"
+ ],
+ "想睡到几点？": [
+  "When should we wake up?",
+  "何時に起きますか？"
+ ],
+ "起床小时，24 小时制": [
+  "Hour (24-hour clock)",
+  "起きる時刻（24時間制）"
+ ],
+ "起床分钟": [
+  "Minutes",
+  "分"
+ ],
+ "继续躺着": [
+  "Stay in bed",
+  "もう少し横になる"
+ ],
+ "入睡": [
+  "Sleep",
+  "眠る"
+ ],
+ "探索神户港": [
+  "Explore Kobe Port",
+  "神戸港を歩く"
+ ],
+ "关闭": [
+  "Close",
+  "閉じる"
+ ],
+ "环顾四周": [
+  "Look around",
+  "見回す"
+ ],
+ "点击锁定视角，Esc 释放鼠标": [
+  "Click to capture the mouse, Esc to release",
+  "クリックでマウスを固定、Esc で解除"
+ ],
+ "沿步道行走": [
+  "Walk along paths",
+  "歩道を歩く"
+ ],
+ "按住": [
+  "Hold",
+  "長押し"
+ ],
+ "加速": [
+  "Speed up",
+  "加速"
+ ],
+ "滚轮向后": [
+  "Scroll down",
+  "ホイール下"
+ ],
+ "双手 → 肩后 → 全身 → 远景": [
+  "Hands → Shoulder → Full body → Wide",
+  "手元 → 肩越し → 全身 → 遠景"
+ ],
+ "滚轮向前": [
+  "Scroll up",
+  "ホイール上"
+ ],
+ "回到第一人称，继续向前放大　/　双指缩放": [
+  "First person, then zoom in / Pinch on touchscreens",
+  "一人称に戻って拡大 / ピンチでズーム"
+ ],
+ "Tab 切换　W 沿准星飞行　S 后退　A/D 平移　Shift 最高 10×": [
+  "Tab Toggle　W Fly　S Back　A/D Strafe　Shift Up to 10×",
+  "Tab 切替　W 前進　S 後退　A/D 左右　Shift 最大10倍速"
+ ],
+ "查看名字": [
+  "Show names",
+  "名前を見る"
+ ],
+ "准星或鼠标对准人物或动物的头部": [
+  "Point at a person’s or animal’s head",
+  "人や動物の頭に照準やマウスを合わせる"
+ ],
+ "交谈、摸狗、坐下、倚栏、骑车": [
+  "Talk, pet a dog, sit, lean or cycle",
+  "話す、犬をなでる、座る、もたれる、自転車に乗る"
+ ],
+ "酒店引桥": [
+  "Hotel ramp",
+  "ホテルへの連絡橋"
+ ],
+ "Y 到桥头　F 坐下 / 起身 / 乘直梯 / 开门": [
+  "Y Entrance　F Sit / Stand / Use lift / Open door",
+  "Y 橋の入口　F 座る / 立つ / エレベーター / ドア"
+ ],
+ "1206 客房": [
+  "Room 1206",
+  "1206号室"
+ ],
+ "F 坐下 / 躺下 / 起身　躺下后按 B 设定起床时间": [
+  "F Sit / Lie down / Get up　B Set alarm in bed",
+  "F 座る / 横になる / 起きる　横になって B で起床時刻を設定"
+ ],
+ "V → 料理岛台": [
+  "V → Buffet counter",
+  "V → 料理カウンター"
+ ],
+ "T 选择餐次　对准餐盘或菜牌　F 取餐　E 吃": [
+  "T Choose meal　Aim at a dish or label　F Take　E Eat",
+  "T 食事を選択　料理や札に合わせて F 取る　E 食べる"
+ ],
+ "拉面与煎蛋": [
+  "Ramen & eggs",
+  "ラーメンと目玉焼き"
+ ],
+ "手握寿司": [
+  "Nigiri",
+  "握り寿司"
+ ],
+ "咖啡与果汁": [
+  "Coffee & juice",
+  "コーヒーとジュース"
+ ],
+ "F 制作　出杯后 F 取走　E 喝": [
+  "F Prepare　F Pick up when ready　E Drink",
+  "F 作る　完成後 F 受け取る　E 飲む"
+ ],
+ "跟拍撑伞游客 / 咖啡厅纪念伞": [
+  "Follow a guest with a parasol / Café souvenir umbrella",
+  "日傘の人を追う / カフェの記念傘"
+ ],
+ "V → 撑伞 /": [
+  "V → Parasols /",
+  "V → 日傘 /"
+ ],
+ "购买商品，坐下后和邻座聊天": [
+  "Buy items or chat with someone beside you",
+  "買い物、座って隣の人と話す"
+ ],
+ "邀请长椅邻座猜拳": [
+  "Play rock-paper-scissors on a bench",
+  "ベンチで隣の人とじゃんけん"
+ ],
+ "V → 牌局，瞄准地垫加入德州扑克": [
+  "V → Poker　Aim at the mat to join Texas Hold’em",
+  "V → ポーカー　シートに照準を合わせて参加"
+ ],
+ "吃喝一口或收好纪念品": [
+  "Take a bite or sip, or put a souvenir away",
+  "一口食べる・飲む、記念品をしまう"
+ ],
+ "屋台点单 / 自行车架": [
+  "Food stalls / Bike rack",
+  "屋台の注文 / 駐輪場"
+ ],
+ "长椅 / 栏杆": [
+  "Bench / Railing",
+  "ベンチ / 手すり"
+ ],
+ "骑行": [
+  "Cycling",
+  "自転車"
+ ],
+ "W 踩踏　S 刹车　A D 转向　滚轮 调远近": [
+  "W Pedal　S Brake　A/D Steer　Wheel Zoom",
+  "W こぐ　S ブレーキ　A/D ハンドル　ホイール ズーム"
+ ],
+ "空格": [
+  "Space",
+  "スペース"
+ ],
+ "机位 / 时间面板": [
+  "Views / Time",
+  "視点 / 時刻"
+ ],
+ "暂停时间 / 快退快进": [
+  "Pause / Rewind or fast-forward",
+  "一時停止 / 巻き戻し・早送り"
+ ],
+ "回到原机位": [
+  "Reset view",
+  "元の視点へ"
+ ],
+ "保存照片": [
+  "Save photo",
+  "写真を保存"
+ ],
+ "环境声 / 全屏": [
+  "Ambience / Fullscreen",
+  "環境音 / 全画面"
+ ],
+ "隐藏或显示界面": [
+  "Toggle interface",
+  "UIの表示切替"
+ ],
+ "拿着食物或饮料时，跑步中也可按 E 吃喝。按 Z 看海风人像，按 Q 看全身合影。按 V 查看实时活动和机位，点击活动可以找到正在参与的游客，重复点击可换人。按 T 查看在场人数与当日时间表，数字键 1–9 直达。营业时按回车键进入咖啡馆，打烊后可在门外观察。按减号键看当前时段的夜市街。按 T 可跟看咖啡馆开店、屋台收摊、花火散场或和服茶客。按 Shift + B 看咖啡露台、C 看车位、N 看游客、J 看海滨转角。按 G 去看海上日出，按 0 去看海上日落，按等号键看港塔与月亮。按 T 选择 ▶ 播放完整过程。按 K 看海上花火，按 V 选择「坐看花火」切换观众视角。按 X 逛夏祭夜市。按 Y 看引桥，按 U 看长椅和爱犬。高处观景时按 WASD 返回步道。沿酒店引桥外侧的步道可直达三楼大堂。靠近客房直梯按 F 往返 12 楼，出梯右转，按 F 开关 1206 房门。手机用左侧摇杆移动，划动右侧转向。": [
+  "Press E to eat or drink, even on the run. Z frames a portrait by the sea, Q a group photo. V shows activities and views. Pick an activity to follow a guest, then pick it again to change guests. T shows attendance and the schedule. Use 1–9 for shortcuts. Enter takes you to the café during opening hours, or outside after closing. Use the minus key for the market street. In T, watch the café open, the stalls close, the fireworks crowd leave or guests in kimono. Shift + B shows the café terrace, C the car park, N the visitors and J the waterfront corner. G shows sunrise, 0 sunset and = the tower and moon. Select ▶ in T to watch a full sequence. K shows the fireworks. Choose Seated view in V to watch with the crowd. X visits the summer festival, Y the ramp, U the benches and dogs. WASD returns you to the path from above. Follow the outer footpath up to the hotel lobby on 3F. Press F at the guest lift to travel to 12F, turn right and use F to open or close room 1206. On mobile, move with the left joystick and swipe on the right to look around.",
+  "走っている間も E で飲食できます。Z で海辺のポートレート、Q で記念写真。V で今の活動と視点を表示。活動を選ぶと参加者を追い、もう一度選ぶと別の人に切り替わります。T で人数と予定を確認し、数字キー 1～9 で各地点へ。Enter で営業時間中はカフェの中、閉店後は店先へ。マイナスキーで夜店通りへ移動します。T からカフェの開店、屋台の店じまい、花火の後片付け、着物の客を追えます。Shift + B でテラス、C で駐車場、N で来園者、J で海辺の角へ。G で日の出、0 で夕日、= で塔と月。T の ▶ で一連の様子を再生します。K で海上花火、V の「座って花火」で観客の視点へ。X で夏祭り、Y で連絡橋、U でベンチと犬。高所からは WASD で歩道へ戻れます。連絡橋の外側を歩くとホテル3階のロビーです。客室用エレベーターで F を押して12階へ。右に曲がり F で1206号室のドアを開閉します。スマホでは左のスティックで移動、右側をスワイプして見回します。"
+ ],
+ "WASD 行走　·　滚轮 切换远近　·　F 互动　·　Tab 自由视角": [
+  "WASD Walk　·　Wheel Zoom　·　F Interact　·　Tab Free camera",
+  "WASD 歩く　·　ホイール ズーム　·　F アクション　·　Tab 自由視点"
+ ],
+ "摩天轮岸线": [
+  "Wheel waterfront",
+  "観覧車の岸辺"
+ ],
+ "海湾花火": [
+  "Bay fireworks",
+  "湾の花火"
+ ],
+ "摩天轮花火": [
+  "Wheel fireworks",
+  "観覧車と花火"
+ ],
+ "港塔花火": [
+  "Tower fireworks",
+  "港の塔と花火"
+ ],
+ "地标正面": [
+  "Landmark front",
+  "モニュメント正面"
+ ],
+ "背面全景": [
+  "Rear panorama",
+  "背面パノラマ"
+ ],
+ "港塔与博物馆": [
+  "Tower & museum",
+  "塔と博物館"
+ ],
+ "左岸高架": [
+  "Left bank viaduct",
+  "左岸の高架橋"
+ ],
+ "海风市集": [
+  "Seaside market",
+  "海辺の市"
+ ],
+ "草坪与树荫": [
+  "Shaded lawn",
+  "木陰の芝生"
+ ],
+ "海边咖啡馆": [
+  "Seaside café",
+  "海辺のカフェ"
+ ],
+ "红色港塔": [
+  "Port Tower",
+  "ポートタワー"
+ ],
+ "海洋博物馆": [
+  "Maritime museum",
+  "海洋博物館"
+ ],
+ "海上日落": [
+  "Sunset at sea",
+  "海の夕日"
+ ],
+ "海上日出": [
+  "Sunrise at sea",
+  "海の日の出"
+ ],
+ "咖啡露台": [
+  "Café terrace",
+  "カフェテラス"
+ ],
+ "码头车位": [
+  "Pier parking",
+  "埠頭の駐車場"
+ ],
+ "市集游客": [
+  "Market visitors",
+  "市場の人々"
+ ],
+ "海滨转角": [
+  "Waterfront bend",
+  "海辺の角"
+ ],
+ "海上花火": [
+  "Sea fireworks",
+  "海上花火"
+ ],
+ "夏祭夜市": [
+  "Night market",
+  "夏祭りの夜店"
+ ],
+ "长椅与爱犬": [
+  "Benches & dogs",
+  "ベンチと犬"
+ ],
+ "海边闲聊": [
+  "Seaside chats",
+  "海辺の会話"
+ ],
+ "港口接驳巴士": [
+  "Port shuttle",
+  "港のシャトルバス"
+ ],
+ "海风人像": [
+  "Sea portrait",
+  "海辺のポートレート"
+ ],
+ "旅途合影": [
+  "Group photo",
+  "旅の記念写真"
+ ],
+ "面部特写": [
+  "Close-up",
+  "顔のアップ"
+ ],
+ "店内吧台": [
+  "Café counter",
+  "カフェカウンター"
+ ],
+ "夜市街口": [
+  "Market gate",
+  "夜店の入口"
+ ],
+ "屋台点单": [
+  "Food stalls",
+  "屋台の注文"
+ ],
+ "自行车架": [
+  "Bike rack",
+  "駐輪場"
+ ],
+ "长椅空位": [
+  "Empty bench",
+  "空きベンチ"
+ ],
+ "临海栏杆": [
+  "Seaside rail",
+  "海辺の手すり"
+ ],
+ "咖啡厅纪念伞": [
+  "Café umbrella",
+  "カフェの記念傘"
+ ],
+ "港塔入口": [
+  "Tower entrance",
+  "タワー入口"
+ ],
+ "游船码头": [
+  "Cruise pier",
+  "遊覧船乗り場"
+ ],
+ "神户站入口": [
+  "Kobe Station",
+  "神戸駅入口"
+ ],
+ "连廊直梯": [
+  "Skywalk lift",
+  "連絡通路のエレベーター"
+ ],
+ "港塔连廊": [
+  "Tower walkway",
+  "塔の連絡通路"
+ ],
+ "合影": [
+  "Group photos",
+  "記念撮影"
+ ],
+ "看照片": [
+  "Photos",
+  "写真を見る"
+ ],
+ "牌局": [
+  "Poker",
+  "ポーカー"
+ ],
+ "咖啡": [
+  "Coffee",
+  "コーヒー"
+ ],
+ "看书报": [
+  "Reading",
+  "読書・新聞"
+ ],
+ "用电脑": [
+  "Laptops",
+  "パソコン"
+ ],
+ "牵狗": [
+  "Dogs",
+  "犬の散歩"
+ ],
+ "撑伞": [
+  "Parasols",
+  "日傘"
+ ],
+ "看海": [
+  "Sea views",
+  "海を眺める"
+ ],
+ "上下车": [
+  "Boarding",
+  "乗り降り"
+ ],
+ "骑车": [
+  "Cycling",
+  "サイクリング"
+ ],
+ "休息": [
+  "Resting",
+  "休憩"
+ ],
+ "收放地垫": [
+  "Packing mats",
+  "シートの準備・片付け"
+ ],
+ "地垫": [
+  "Picnic mats",
+  "シート"
+ ],
+ "坐看花火": [
+  "Seated view",
+  "座って花火"
+ ],
+ "广场花火": [
+  "Plaza fireworks",
+  "広場の花火"
+ ],
+ "暂时离席": [
+  "Stepping out",
+  "一時離席"
+ ],
+ "逛夜市": [
+  "Night stalls",
+  "夜店巡り"
+ ],
+ "拍烟花": [
+  "Firework shots",
+  "花火の撮影"
+ ],
+ "慢跑": [
+  "Jogging",
+  "ジョギング"
+ ],
+ "看手机": [
+  "Phones",
+  "スマホ"
+ ],
+ "买东西": [
+  "Shopping",
+  "買い物"
+ ],
+ "外带商品": [
+  "Takeaway",
+  "テイクアウト"
+ ],
+ "店员": [
+  "Staff",
+  "店員"
+ ],
+ "上下班": [
+  "Commuting",
+  "通勤"
+ ],
+ "开关店": [
+  "Opening hours",
+  "開店・閉店"
+ ],
+ "换工装": [
+  "Uniforms",
+  "着替え"
+ ],
+ "·　移动可退出跟拍": [
+  "· Move to stop following",
+  "· 移動で追跡終了"
+ ],
+ "巴士": [
+  "Bus",
+  "バス"
+ ],
+ "出租车": [
+  "Taxi",
+  "タクシー"
+ ],
+ "接送车": [
+  "Shuttle",
+  "送迎車"
+ ],
+ "·　约": [
+  "· About ",
+  "· 約"
+ ],
+ "秒后": [
+  "s until ",
+  "秒後に"
+ ],
+ "下车": [
+  "Get off",
+  "降りる"
+ ],
+ "上车": [
+  "Boarding",
+  "乗車"
+ ],
+ "接驳区": [
+  "Pickup zone",
+  "送迎エリア"
+ ],
+ "草坪德州扑克　·　对准地垫，有空位时按 F 加入": [
+  "Lawn poker · Aim at a mat and press F to join an open seat",
+  "芝生のポーカー · 空席のあるシートに合わせて F で参加"
+ ],
+ "位游客": [
+  " visitors",
+  "人の来園者"
+ ],
+ "附近暂时没有适合拍摄的游客": [
+  "No suitable photo subjects nearby",
+  "近くに撮影できる人はいません"
+ ],
+ "咖啡馆营业时间　07:00 – 22:15": [
+  "Café hours　07:00 – 22:15",
+  "カフェ営業時間　07:00 – 22:15"
+ ],
+ "停放的自行车": [
+  "Parked bike",
+  "駐輪中の自転車"
+ ],
+ "·　播放约 34 秒": [
+  "· About 34 s",
+  "· 約34秒"
+ ],
+ "·　WASD 返回地面": [
+  "· WASD to return to the ground",
+  "· WASD で地上に戻る"
+ ],
+ "咖啡馆早班　·　从公园入口到吧台": [
+  "Café morning shift · From the park entrance to the counter",
+  "カフェの早番 · 公園入口からカウンターへ"
+ ],
+ "夜市收摊　·　从柜台到公园出口": [
+  "Closing the market · From the stall to the park exit",
+  "屋台の店じまい · 売り場から公園の出口へ"
+ ],
+ "花火散场　·　各组陆续收拾离开": [
+  "After the fireworks · The crowd packs up and leaves",
+  "花火のあと · 順番に片付けて帰ります"
+ ],
+ "午后 · 美利坚公园": [
+  "Afternoon · Meriken Park",
+  "午後 · メリケンパーク"
+ ],
+ "港区": [
+  "Harbor",
+  "港"
+ ],
+ "观景": [
+  "Scenery",
+  "風景"
+ ],
+ "人像": [
+  "Portraits",
+  "人物"
+ ],
+ "当前浏览器限制鼠标锁定，移入画面转向，Esc 退出": [
+  "Mouse capture is unavailable. Move over the scene to look around, Esc to exit.",
+  "マウスを固定できません。画面上で動かして見回し、Esc で終了します"
+ ],
+ "暂停漫游": [
+  "Pause tour",
+  "散策を止める"
+ ],
+ "已回到原机位": [
+  "View reset",
+  "元の視点に戻りました"
+ ],
+ "此处不宜停车，自行车已归还车架": [
+  "No parking here. Bike returned to the rack.",
+  "ここには停められないため駐輪場に戻しました"
+ ],
+ "自行车停在这里，再按 F 可继续骑": [
+  "Bike parked here. Press F to ride again.",
+  "ここに駐輪しました。F でまた乗れます"
+ ],
+ "请到车旁空旷的位置再上车": [
+  "Find a clear spot beside the bike to get on.",
+  "自転車の横の広い場所で乗ってください"
+ ],
+ "摇杆前推骑行，后拉刹车，左右转向，双指调远近": [
+  "Push to pedal, pull to brake, steer sideways, pinch to zoom",
+  "前でこぐ、後ろでブレーキ、左右でハンドル、ピンチでズーム"
+ ],
+ "W 踩踏　S 刹车　A / D 转向　滚轮 调远近　F 下车": [
+  "W Pedal　S Brake　A/D Steer　Wheel Zoom　F Dismount",
+  "W こぐ　S ブレーキ　A/D ハンドル　ホイール ズーム　F 降りる"
+ ],
+ "咖啡馆已打烊　·　回到露台": [
+  "Café closed · Back to the terrace",
+  "カフェ閉店 · テラスに戻りました"
+ ],
+ "电梯到站后可开启自由视角": [
+  "Free camera is available when the lift stops",
+  "到着後に自由視点が使えます"
+ ],
+ "已回到原视角": [
+  "Previous view restored",
+  "元の視点に戻りました"
+ ],
+ "未能保存照片，请重试": [
+  "Couldn’t save photo. Please try again.",
+  "写真を保存できませんでした。もう一度お試しください"
+ ],
+ "已生成无界面照片": [
+  "Photo saved without the interface",
+  "UIなしの写真を保存しました"
+ ],
+ "关闭环境声": [
+  "Mute ambience",
+  "環境音をオフ"
+ ],
+ "已开启港口环境声": [
+  "Harbor sounds on",
+  "港の環境音をオンにしました"
+ ],
+ "环境声已关闭": [
+  "Ambience muted",
+  "環境音をオフにしました"
+ ],
+ "当前浏览器不支持全屏": [
+  "Fullscreen is unavailable in this browser",
+  "このブラウザでは全画面にできません"
+ ],
+ "左侧摇杆移动　·　滑动右侧转向": [
+  "Left stick to move　·　Swipe right side to look",
+  "左スティックで移動　·　右側をスワイプして見回す"
+ ],
+ "PLAZA / 地上広場": [
+  "PLAZA",
+  "地上広場"
+ ],
+ "SKYWALK / 連絡通路": [
+  "SKYWALK",
+  "連絡通路"
+ ],
+ "看日出": [
+  "Watching sunrise",
+  "日の出を眺める"
+ ],
+ "看落日": [
+  "Watching sunset",
+  "夕日を眺める"
+ ],
+ "看晚霞": [
+  "Watching the afterglow",
+  "夕焼けを眺める"
+ ],
+ "赏月": [
+  "Moon viewing",
+  "月見"
+ ],
+ "看烟火": [
+  "Watching fireworks",
+  "花火鑑賞"
+ ],
+ "回味烟火": [
+  "Remembering the show",
+  "花火の余韻に浸る"
+ ],
+ "看港口夜景": [
+  "Night harbor views",
+  "港の夜景を眺める"
+ ],
+ "用笔记本电脑": [
+  "Using a laptop",
+  "ノートPCを使う"
+ ],
+ "听音乐": [
+  "Listening to music",
+  "音楽鑑賞"
+ ],
+ "读书": [
+  "Reading a book",
+  "読書"
+ ],
+ "看报": [
+  "Reading the news",
+  "新聞を読む"
+ ],
+ "遛狗": [
+  "Walking a dog",
+  "犬の散歩"
+ ],
+ "撑伞散步": [
+  "Walking with a parasol",
+  "日傘で散歩"
+ ],
+ "整理地垫": [
+  "Packing a mat",
+  "シートの片付け"
+ ],
+ "吃点心": [
+  "Snacking",
+  "おやつ"
+ ],
+ "喝咖啡": [
+  "Drinking coffee",
+  "コーヒーを飲む"
+ ],
+ "喝水": [
+  "Drinking water",
+  "水を飲む"
+ ],
+ "拍烟火": [
+  "Filming fireworks",
+  "花火の撮影"
+ ],
+ "扇风": [
+  "Fanning",
+  "扇子であおぐ"
+ ],
+ "招手": [
+  "Waving",
+  "手を振る"
+ ],
+ "聊天": [
+  "Chatting",
+  "おしゃべり"
+ ],
+ "打牌": [
+  "Playing cards",
+  "トランプ"
+ ],
+ "跑步": [
+  "Running",
+  "ランニング"
+ ],
+ "踢球": [
+  "Playing soccer",
+  "サッカー"
+ ],
+ "散步": [
+  "Walking",
+  "散歩"
+ ],
+ "摆姿势": [
+  "Posing",
+  "ポーズ"
+ ],
+ "等候": [
+  "Waiting",
+  "待機"
+ ],
+ "野餐": [
+  "Picnicking",
+  "ピクニック"
+ ],
+ "驻足": [
+  "Taking a break",
+  "立ち止まる"
+ ],
+ "购物": [
+  "Shopping",
+  "買い物"
+ ],
+ "点单": [
+  "Ordering",
+  "注文"
+ ],
+ "等待过街中": [
+  "Waiting to cross",
+  "信号待ち"
+ ],
+ "等车中": [
+  "Waiting for a ride",
+  "乗車待ち"
+ ],
+ "等同伴中": [
+  "Waiting for friends",
+  "待ち合わせ"
+ ],
+ "返程中": [
+  "Heading home",
+  "帰宅中"
+ ],
+ "等餐中": [
+  "Waiting for food",
+  "料理待ち"
+ ],
+ "取餐中": [
+  "Picking up food",
+  "受け取り中"
+ ],
+ "点单中": [
+  "Ordering",
+  "注文中"
+ ],
+ "中": [
+  "",
+  "中"
+ ],
+ "海风比耶": [
+  "Seaside peace sign",
+  "海辺のピース"
+ ],
+ "双手比耶": [
+  "Double peace",
+  "ダブルピース"
+ ],
+ "大步招手": [
+  "Big wave",
+  "大きく手を振る"
+ ],
+ "展翅": [
+  "Wings out",
+  "翼を広げる"
+ ],
+ "双手叉腰": [
+  "Hands on hips",
+  "両手を腰に"
+ ],
+ "仰望天空": [
+  "Looking up",
+  "空を見上げる"
+ ],
+ "双拳打气": [
+  "Fists up",
+  "両手でガッツポーズ"
+ ],
+ "托腮微笑": [
+  "Chin in hand",
+  "頬づえで微笑む"
+ ],
+ "双手捧脸": [
+  "Framing the face",
+  "両手で頬を包む"
+ ],
+ "遮阳眺望": [
+  "Shading the eyes",
+  "手をかざす"
+ ],
+ "迎风伸展": [
+  "Stretch in the breeze",
+  "風に向かって伸びる"
+ ],
+ "捧出海港": [
+  "Holding the harbor",
+  "港を手のひらに"
+ ],
+ "高举胜利": [
+  "Victory sign",
+  "勝利のポーズ"
+ ],
+ "胸前比心": [
+  "Heart hands",
+  "両手でハート"
+ ],
+ "元气挥拳": [
+  "Fist pump",
+  "ガッツポーズ"
+ ],
+ "俏皮敬礼": [
+  "Playful salute",
+  "おちゃめな敬礼"
+ ],
+ "手指远方": [
+  "Pointing into the distance",
+  "遠くを指す"
+ ],
+ "侧身低位耶": [
+  "Low peace sign",
+  "横向きピース"
+ ],
+ "张开拥抱": [
+  "Open arms",
+  "両腕を広げる"
+ ],
+ "一手托下巴": [
+  "One hand under chin",
+  "片手で顎を支える"
+ ],
+ "HARBOR COFFEE · 咖啡花枝": [
+  "HARBOR COFFEE · Coffee blossoms",
+  "HARBOR COFFEE · コーヒーの花"
+ ],
+ "透明圆顶": [
+  "Clear dome",
+  "透明ドーム"
+ ],
+ "三花猫": [
+  "Calico cat",
+  "三毛猫"
+ ],
+ "纯黑折叠伞": [
+  "Black folding umbrella",
+  "黒の折りたたみ傘"
+ ],
+ "KOBE · 港湾风景": [
+  "KOBE · Port view",
+  "KOBE · 港の風景"
+ ],
+ "薄雾星光": [
+  "Misty starlight",
+  "霧の星明かり"
+ ],
+ "鲸鱼与浪花": [
+  "Whale & waves",
+  "クジラと波"
+ ],
+ "纯白花瓣伞": [
+  "White petals",
+  "白い花びら"
+ ],
+ "地标西侧": [
+  "Landmark west",
+  "モニュメント西"
+ ],
+ "地标中央": [
+  "Landmark center",
+  "モニュメント中央"
+ ],
+ "地标东侧": [
+  "Landmark east",
+  "モニュメント東"
+ ],
+ "游船与海岸": [
+  "Cruise & coast",
+  "遊覧船と海岸"
+ ],
+ "东方酒店": [
+  "Oriental Hotel",
+  "オリエンタルホテル"
+ ],
+ "海滨栏杆": [
+  "Seaside railing",
+  "海辺の手すり"
+ ],
+ "中央草坪": [
+  "Central lawn",
+  "中央広場の芝生"
+ ],
+ "东园树影": [
+  "East grove",
+  "東の木陰"
+ ],
+ "西园草地": [
+  "West lawn",
+  "西の芝生"
+ ],
+ "夜市灯廊": [
+  "Lantern walk",
+  "夜店の灯り"
+ ],
+ "柠檬水屋台": [
+  "Lemonade stall",
+  "レモネード屋台"
+ ],
+ "回到白天": [
+  "Daytime",
+  "昼に戻る"
+ ],
+ "回到白天地标机位": [
+  "Return to the daytime landmark",
+  "昼のモニュメントに戻る"
+ ],
+ "散场": [
+  "Departure",
+  "解散"
+ ],
+ "夏祭入场": [
+  "Festival arrival",
+  "夏祭り入場"
+ ],
+ "深夜": [
+  "Late night",
+  "深夜"
+ ],
+ "上午": [
+  "Morning",
+  "午前"
+ ],
+ "正午": [
+  "Noon",
+  "正午"
+ ],
+ "午后": [
+  "Afternoon",
+  "午後"
+ ],
+ "夜间": [
+  "Night",
+  "夜"
+ ],
+ "播放": [
+  "Play",
+  "再生"
+ ],
+ "已暂停": [
+  "Paused",
+  "停止中"
+ ],
+ "酒店正门": [
+  "Hotel entrance",
+  "ホテル正面"
+ ],
+ "中庭大堂": [
+  "Atrium lobby",
+  "吹き抜けロビー"
+ ],
+ "海景餐厅": [
+  "Sea restaurant",
+  "海のレストラン"
+ ],
+ "客房直梯": [
+  "Guest lift",
+  "客室エレベーター"
+ ],
+ "12 楼走廊": [
+  "12F hall",
+  "12階廊下"
+ ],
+ "酒店前台": [
+  "Reception",
+  "フロント"
+ ],
+ "看海露台": [
+  "Sea terrace",
+  "海のテラス"
+ ],
+ "餐厅俯瞰": [
+  "Dining overlook",
+  "レストラン全景"
+ ],
+ "中突堤": [
+  "Naka Pier",
+  "中突堤"
+ ],
+ "海侧立面": [
+  "Sea façade",
+  "海側の外観"
+ ],
+ "客房阳台": [
+  "Balcony",
+  "客室バルコニー"
+ ],
+ "东侧泊位": [
+  "East berth",
+  "東側の岸壁"
+ ],
+ "大堂沙发": [
+  "Lobby sofa",
+  "ロビーのソファ"
+ ],
+ "料理岛台": [
+  "Buffet counter",
+  "料理カウンター"
+ ],
+ "餐厅看花火": [
+  "Dining fireworks",
+  "食事と花火"
+ ],
+ "1206 浴室": [
+  "1206 bath",
+  "1206 浴室"
+ ],
+ "12 楼海湾长廊": [
+  "12F bay walk",
+  "12階回廊"
+ ],
+ "1206 电视": [
+  "1206 TV",
+  "1206 テレビ"
+ ],
+ "岛台全景": [
+  "Buffet view",
+  "ビュッフェ全景"
+ ],
+ "公园景阳台": [
+  "Park balcony",
+  "公園側バルコニー"
+ ],
+ "客室 • G U E S T L I F T S / 12F": [
+  "GUEST LIFTS / 12F",
+  "客室エレベーター / 12F"
+ ],
+ "梯下楼 · 3F 大堂": [
+  "Down · 3F Lobby",
+  "下へ · 3階 ロビー"
+ ],
+ "梯上楼 · 12F 客房": [
+  "Up · 12F Rooms",
+  "上へ · 12階 客室"
+ ],
+ "关上房门": [
+  "Close the door",
+  "ドアを閉める"
+ ],
+ "打开 1206 房门": [
+  "Open room 1206",
+  "1206号室を開ける"
+ ],
+ "打开房门 · 走廊": [
+  "Open to hallway",
+  "廊下へ出る"
+ ],
+ "12F　·　出梯右转，前往 1206": [
+  "12F · Turn right for room 1206",
+  "12階 · 右へ進むと1206号室です"
+ ],
+ "3F　·　大堂与海景餐厅": [
+  "3F · Lobby and sea restaurant",
+  "3階 · ロビーと海のレストラン"
+ ],
+ "暂时无法启动 3D 画面": [
+  "Unable to start the 3D scene",
+  "3D表示を開始できません"
+ ],
+ "请用支持 WebGL 2 的 Chrome 或 Edge 打开，并启用硬件加速。": [
+  "Open in Chrome or Edge with WebGL 2 and hardware acceleration enabled.",
+  "WebGL 2 対応の Chrome または Edge でハードウェアアクセラレーションを有効にしてください。"
+ ],
+ "重新加载": [
+  "Reload",
+  "再読み込み"
+ ],
+ "人观赏花火": [
+  " watching fireworks",
+  "人が花火を鑑賞"
+ ],
+ "· 和服": [
+  "· Kimono ",
+  "· 着物"
+ ],
+ "人": [
+  " people",
+  "人"
+ ],
+ "离开栏杆": [
+  "Step away",
+  "手すりから離れる"
+ ],
+ "起身": [
+  "Get up",
+  "立ち上がる"
+ ],
+ "出杯中": [
+  "Pouring",
+  "抽出中"
+ ],
+ "取走": [
+  "Collect",
+  "受け取る"
+ ],
+ "制作": [
+  "Prepare",
+  "作る"
+ ],
+ "· 正在补餐": [
+  "· Restocking",
+  "· 補充中"
+ ],
+ "取餐 ·": [
+  "Take ·",
+  "取る ·"
+ ],
+ "咨询前台": [
+  "Ask reception",
+  "フロントに聞く"
+ ],
+ "打招呼": [
+  "Say hello",
+  "挨拶する"
+ ],
+ "躺下": [
+  "Lie down",
+  "横になる"
+ ],
+ "坐下": [
+  "Sit",
+  "座る"
+ ],
+ "摸摸小狗": [
+  "Pet the dog",
+  "犬をなでる"
+ ],
+ "招呼小狗": [
+  "Call the dog",
+  "犬を呼ぶ"
+ ],
+ "和店员交谈": [
+  "Talk to staff",
+  "店員に話しかける"
+ ],
+ "德州扑克 · 已满座": [
+  "Texas Hold’em · Full",
+  "ポーカー · 満席"
+ ],
+ "德州扑克 · 本桌即将散场": [
+  "Texas Hold’em · Ending soon",
+  "ポーカー · まもなく終了"
+ ],
+ "加入德州扑克": [
+  "Join Texas Hold’em",
+  "ポーカーに参加"
+ ],
+ "骑自行车": [
+  "Ride bike",
+  "自転車に乗る"
+ ],
+ "坐在长椅上 · 拼座": [
+  "Share bench",
+  "相席する"
+ ],
+ "坐在长椅上": [
+  "Sit on bench",
+  "ベンチに座る"
+ ],
+ "坐下休息": [
+  "Take a seat",
+  "座って休む"
+ ],
+ "倚栏看海": [
+  "Lean on railing",
+  "手すりにもたれる"
+ ],
+ "请先下车": [
+  "Dismount first",
+  "先に降りてください"
+ ],
+ "喝": [
+  "Drink",
+  "飲む"
+ ],
+ "收好": [
+  "Put away",
+  "しまう"
+ ],
+ "已收好 ·": [
+  "Stored ·",
+  "収納済み ·"
+ ],
+ "· 已": [
+  "· Finished",
+  "· 完了"
+ ],
+ "完": [
+  "",
+  "済み"
+ ],
+ "还没有营业": [
+  "Not open yet",
+  "営業時間外です"
+ ],
+ "已购买": [
+  "Purchased",
+  "購入済み"
+ ],
+ "用餐结束后可躺下": [
+  "Finish eating before lying down",
+  "食事が終わってから横になれます"
+ ],
+ "抬头朝你摇了摇尾巴": [
+  "looked up and wagged its tail",
+  "が顔を上げてしっぽを振りました"
+ ],
+ "· 未营业": [
+  "· Closed",
+  "· 営業時間外"
+ ],
+ "· 玩一次": [
+  "· Play",
+  "· 1回遊ぶ"
+ ],
+ "· 购买": [
+  "· Buy",
+  "· 購入"
+ ],
+ "（当前正在：": [
+  " (Now ",
+  "（現在"
+ ],
+ "用餐中": [
+  "Eating",
+  "食事中"
+ ],
+ "设定起床时间": [
+  "Set wake-up time",
+  "起床時刻を設定"
+ ],
+ "和邻座聊聊": [
+  "Chat with neighbor",
+  "隣の人と話す"
+ ],
+ "邀请猜拳": [
+  "Play rock-paper-scissors",
+  "じゃんけんに誘う"
+ ],
+ "已收好": [
+  "Stored",
+  "収納済み"
+ ],
+ "件": [
+  " items",
+  "点"
+ ],
+ "吃": [
+  "Eat",
+  "食べる"
+ ],
+ "草莓刨冰": [
+  "Strawberry shaved ice",
+  "いちごかき氷"
+ ],
+ "抹茶刨冰": [
+  "Matcha shaved ice",
+  "抹茶かき氷"
+ ],
+ "章鱼烧 · 6 颗": [
+  "Takoyaki · 6 pcs",
+  "たこ焼き · 6個"
+ ],
+ "章鱼烧 · 8 颗": [
+  "Takoyaki · 8 pcs",
+  "たこ焼き · 8個"
+ ],
+ "柠檬苏打": [
+  "Lemon soda",
+  "レモンソーダ"
+ ],
+ "柚子汽水": [
+  "Yuzu pop",
+  "ゆずサイダー"
+ ],
+ "招牌拼配": [
+  "House blend",
+  "ハウスブレンド"
+ ],
+ "港湾烘焙": [
+  "Harbor roast",
+  "ハーバーロースト"
+ ],
+ "咖啡拿铁": [
+  "Caffè latte",
+  "カフェラテ"
+ ],
+ "意式浓缩": [
+  "Espresso",
+  "エスプレッソ"
+ ],
+ "冷萃咖啡": [
+  "Cold brew",
+  "水出しコーヒー"
+ ],
+ "海盐焦糖拿铁": [
+  "Sea salt caramel latte",
+  "塩キャラメルラテ"
+ ],
+ "柠檬冰淇淋苏打": [
+  "Lemon soda float",
+  "レモンクリームソーダ"
+ ],
+ "抹茶拿铁": [
+  "Matcha latte",
+  "抹茶ラテ"
+ ],
+ "香料奶茶": [
+  "Spiced chai",
+  "スパイスチャイ"
+ ],
+ "柚子苏打": [
+  "Yuzu soda",
+  "ゆずソーダ"
+ ],
+ "牛角包": [
+  "Croissant",
+  "クロワッサン"
+ ],
+ "芝士挞": [
+  "Cheese tart",
+  "チーズタルト"
+ ],
+ "巧克力蛋糕": [
+  "Chocolate cake",
+  "チョコレートケーキ"
+ ],
+ "厚吐司套餐": [
+  "Thick toast set",
+  "厚切りトーストセット"
+ ],
+ "神户布丁": [
+  "Kobe custard pudding",
+  "神戸プリン"
+ ],
+ "港湾拼配豆": [
+  "Harbor blend beans",
+  "港ブレンド豆"
+ ],
+ "哥伦比亚豆": [
+  "Colombian beans",
+  "コロンビア豆"
+ ],
+ "埃塞俄比亚豆": [
+  "Ethiopian beans",
+  "エチオピア豆"
+ ],
+ "苏门答腊豆": [
+  "Sumatran beans",
+  "スマトラ豆"
+ ],
+ "港湾马克杯": [
+  "Harbor mug",
+  "ハーバーマグ"
+ ],
+ "手摇磨豆机": [
+  "Hand grinder",
+  "手挽きミル"
+ ],
+ "苹果糖": [
+  "Candy apple",
+  "りんご飴"
+ ],
+ "日式炒面": [
+  "Yakisoba",
+  "焼きそば"
+ ],
+ "捞金鱼": [
+  "Goldfish scooping",
+  "金魚すくい"
+ ],
+ "三色团子 · 两串": [
+  "Dango · 2 skewers",
+  "三色団子 · 2本"
+ ],
+ "烤玉米": [
+  "Grilled corn",
+  "焼きとうもろこし"
+ ],
+ "棉花糖": [
+  "Cotton candy",
+  "わたあめ"
+ ],
+ "水气球": [
+  "Water balloon",
+  "水ヨーヨー"
+ ],
+ "手里还有": [
+  "Still holding",
+  "手に持っています"
+ ],
+ "正在补餐": [
+  "Restocking",
+  "補充中"
+ ],
+ "余额不足，还差 ¥": [
+  "Short by ¥",
+  "不足額 ¥"
+ ],
+ "次日": [
+  "Tomorrow",
+  "翌日"
+ ],
+ "今天": [
+  "Today",
+  "今日"
+ ],
+ "醒来　·　睡": [
+  "Wake up · Sleep for",
+  "起床 · 睡眠"
+ ],
+ "小时": [
+  " h",
+  "時間"
+ ],
+ "分钟": [
+  " min",
+  "分"
+ ],
+ "夜深了": [
+  "Still dark out",
+  "夜も更けました"
+ ],
+ "早安": [
+  "Good morning",
+  "おはようございます"
+ ],
+ "午安": [
+  "Good afternoon",
+  "こんにちは"
+ ],
+ "晚上好": [
+  "Good evening",
+  "こんばんは"
+ ],
+ "现在": [
+  "Now",
+  "現在"
+ ],
+ "翻牌前": [
+  "Pre-flop",
+  "プリフロップ"
+ ],
+ "翻牌": [
+  "Flop",
+  "フロップ"
+ ],
+ "转牌": [
+  "Turn",
+  "ターン"
+ ],
+ "河牌": [
+  "River",
+  "リバー"
+ ],
+ "结算": [
+  "Result",
+  "精算"
+ ],
+ "弃牌": [
+  "Fold",
+  "フォールド"
+ ],
+ "小盲": [
+  "Small blind",
+  "スモールブラインド"
+ ],
+ "大盲": [
+  "Big blind",
+  "ビッグブラインド"
+ ],
+ "跟注": [
+  "Call",
+  "コール"
+ ],
+ "过牌": [
+  "Check",
+  "チェック"
+ ],
+ "加注": [
+  "Raise",
+  "レイズ"
+ ],
+ "全下": [
+  "All in",
+  "オールイン"
+ ],
+ "石头": [
+  "Rock",
+  "グー"
+ ],
+ "剪刀": [
+  "Scissors",
+  "チョキ"
+ ],
+ "布": [
+  "Paper",
+  "パー"
+ ],
+ "庄家": [
+  "Dealer",
+  "ディーラー"
+ ],
+ "赢得": [
+  "wins",
+  "獲得"
+ ],
+ "思考中": [
+  "Thinking",
+  "考え中"
+ ],
+ "等待": [
+  "Waiting",
+  "待機中"
+ ],
+ "已留座，等这手打完就发牌给你。": [
+  "Seat reserved. You’ll be dealt in next hand.",
+  "席を確保しました。次のハンドから参加できます。"
+ ],
+ "牌友都走了，这桌就到这里。": [
+  "Everyone has left the table.",
+  "みんな帰りました。ここでお開きです。"
+ ],
+ "你的娱乐筹码用完了。": [
+  "You’re out of play chips.",
+  "チップがなくなりました。"
+ ],
+ "牌局结束": [
+  "Session over",
+  "終了"
+ ],
+ "离桌": [
+  "Leave",
+  "離席"
+ ],
+ "再来一手": [
+  "Next hand",
+  "もう一局"
+ ],
+ "你已弃牌　·": [
+  "You folded ·",
+  "フォールド済み ·"
+ ],
+ "你已全下　·": [
+  "You’re all in ·",
+  "オールイン済み ·"
+ ],
+ "轮到": [
+  "Turn · ",
+  "次は"
+ ],
+ "行动": [
+  " to act",
+  "の番"
+ ],
+ "加至": [
+  "Raise to",
+  "レイズ額"
+ ],
+ "全下跟注": [
+  "Call all in",
+  "オールインコール"
+ ],
+ "第": [
+  "Hand ",
+  "第"
+ ],
+ "手": [
+  "",
+  "ハンド"
+ ],
+ "等待入局": [
+  "Waiting to join",
+  "参加待ち"
+ ],
+ "本轮加注到": [
+  "Raise this round to",
+  "レイズ後の合計"
+ ],
+ "德州扑克": [
+  "Texas Hold’em",
+  "テキサスホールデム"
+ ],
+ "·　盲注 10 / 20": [
+  "· Blinds 10 / 20",
+  "· ブラインド 10 / 20"
+ ],
+ "弃局离桌": [
+  "Fold & leave",
+  "降りて離席"
+ ],
+ "你": [
+  "You",
+  "あなた"
+ ],
+ "底池": [
+  "Pot",
+  "ポット"
+ ],
+ "已投入": [
+  "Bet",
+  "投入済み"
+ ],
+ "娱乐筹码": [
+  "Play chips",
+  "プレイ用チップ"
+ ],
+ "准备走了，下次再玩吧。": [
+  "I’m heading out. Let’s play another time.",
+  "そろそろ帰るね。また遊ぼう。"
+ ],
+ "这一桌暂时不能加入": [
+  "This table is unavailable",
+  "この卓にはまだ参加できません"
+ ],
+ "草坪德州扑克": [
+  "Lawn poker",
+  "芝生のポーカー"
+ ],
+ "长椅猜拳": [
+  "Bench rock-paper-scissors",
+  "ベンチでじゃんけん"
+ ],
+ "三局两胜": [
+  "Best of three",
+  "2本先取"
+ ],
+ "结束": [
+  "Finish",
+  "終了"
+ ],
+ "笑着摆了摆手，想安静坐一会儿。": [
+  "They smile and wave, preferring a moment of quiet.",
+  "にっこり手を振りました。今は静かに座っていたいようです。"
+ ],
+ "好呀！石头、剪刀、布……": [
+  "Sure! Rock, paper, scissors…",
+  "いいよ！ じゃんけん……"
+ ],
+ "你出": [
+  "You chose ",
+  "あなたは"
+ ],
+ "，我出": [
+  ", I chose ",
+  "、私は"
+ ],
+ "你赢啦，真厉害！": [
+  "You win! Nicely played!",
+  "あなたの勝ち！すごいね！"
+ ],
+ "哈哈，我先拿下两局！": [
+  "Ha! I got two first!",
+  "やった、先に2本取ったよ！"
+ ],
+ "一样呀，再来！": [
+  "A tie! Again!",
+  "あいこだね、もう一回！"
+ ],
+ "你拿一分。": [
+  "A point for you.",
+  "あなたに1点。"
+ ],
+ "这回我赢啦。": [
+  "I won this one.",
+  "今度は私の勝ち。"
+ ],
+ "高牌": [
+  "High card",
+  "ハイカード"
+ ],
+ "一对": [
+  "One pair",
+  "ワンペア"
+ ],
+ "两对": [
+  "Two pair",
+  "ツーペア"
+ ],
+ "三条": [
+  "Three of a kind",
+  "スリーカード"
+ ],
+ "顺子": [
+  "Straight",
+  "ストレート"
+ ],
+ "同花": [
+  "Flush",
+  "フラッシュ"
+ ],
+ "葫芦": [
+  "Full house",
+  "フルハウス"
+ ],
+ "四条": [
+  "Four of a kind",
+  "フォーカード"
+ ],
+ "同花顺": [
+  "Straight flush",
+  "ストレートフラッシュ"
+ ],
+ "需要 5 至 7 张不重复的牌": [
+  "Requires 5–7 distinct cards",
+  "重複しないカードが5〜7枚必要です"
+ ],
+ "皇家同花顺": [
+  "Royal flush",
+  "ロイヤルフラッシュ"
+ ],
+ "牌桌需要 2 至 4 个座位": [
+  "Table requires 2–4 seats",
+  "座席は2〜4人分必要です"
+ ],
+ "筹码无效": [
+  "Invalid chips",
+  "チップ数が無効です"
+ ],
+ "至少两人需要有筹码": [
+  "Two or more players need chips",
+  "チップを持つプレイヤーが2人以上必要です"
+ ],
+ "汪！": [
+  "Woof!",
+  "ワン！"
+ ],
+ "酱油拉面": [
+  "Shoyu ramen",
+  "醤油ラーメン"
+ ],
+ "味噌拉面": [
+  "Miso ramen",
+  "味噌ラーメン"
+ ],
+ "太阳煎蛋": [
+  "Sunny-side up",
+  "目玉焼き"
+ ],
+ "溏心煎蛋": [
+  "Soft fried egg",
+  "半熟目玉焼き"
+ ],
+ "香草烤肠": [
+  "Herb sausage",
+  "ハーブソーセージ"
+ ],
+ "枫糖松饼": [
+  "Maple pancakes",
+  "メープルパンケーキ"
+ ],
+ "燕麦酸奶挞": [
+  "Oat yogurt tart",
+  "オーツヨーグルトタルト"
+ ],
+ "葱花玉子烧": [
+  "Scallion omelet",
+  "ねぎ入り卵焼き"
+ ],
+ "缤纷鲜果": [
+  "Fruit medley",
+  "フルーツ盛り合わせ"
+ ],
+ "肉桂卷": [
+  "Cinnamon roll",
+  "シナモンロール"
+ ],
+ "果酱吐司": [
+  "Toast with jam",
+  "ジャムトースト"
+ ],
+ "金枪鱼握寿司": [
+  "Tuna nigiri",
+  "マグロの握り"
+ ],
+ "鲜虾握寿司": [
+  "Shrimp nigiri",
+  "エビの握り"
+ ],
+ "海胆军舰寿司": [
+  "Sea urchin gunkan",
+  "ウニの軍艦巻き"
+ ],
+ "番茄鲜酪": [
+  "Caprese",
+  "カプレーゼ"
+ ],
+ "炙烤牛排": [
+  "Seared steak",
+  "グリルステーキ"
+ ],
+ "黄油可颂": [
+  "Butter croissant",
+  "バタークロワッサン"
+ ],
+ "抹茶慕斯": [
+  "Matcha mousse",
+  "抹茶ムース"
+ ],
+ "香煎三文鱼": [
+  "Seared salmon",
+  "サーモンソテー"
+ ],
+ "焦糖布丁": [
+  "Crème caramel",
+  "カラメルプリン"
+ ],
+ "蓝莓丹麦酥": [
+  "Blueberry Danish",
+  "ブルーベリーデニッシュ"
+ ],
+ "草莓挞": [
+  "Strawberry tart",
+  "いちごタルト"
+ ],
+ "柠檬鲜虾": [
+  "Lemon shrimp",
+  "レモンシュリンプ"
+ ],
+ "迷迭香羊排": [
+  "Rosemary lamb",
+  "ラムのローズマリー焼き"
+ ],
+ "蒜香法棍": [
+  "Garlic baguette",
+  "ガーリックバゲット"
+ ],
+ "提拉米苏": [
+  "Tiramisu",
+  "ティラミス"
+ ],
+ "蒲烧鳗鱼饭": [
+  "Grilled eel rice",
+  "うな丼"
+ ],
+ "莓果奶冻": [
+  "Berry panna cotta",
+  "ベリーのパンナコッタ"
+ ],
+ "玫瑰马卡龙": [
+  "Rose macaron",
+  "ローズマカロン"
+ ],
+ "巧克力泡芙": [
+  "Chocolate puff",
+  "チョコシュー"
+ ],
+ "鲜橙汁": [
+  "Orange juice",
+  "オレンジジュース"
+ ],
+ "苹果汁": [
+  "Apple juice",
+  "りんごジュース"
+ ],
+ "西柚汁": [
+  "Grapefruit juice",
+  "グレープフルーツジュース"
+ ],
+ "葡萄汁": [
+  "Grape juice",
+  "ぶどうジュース"
+ ],
+ "美式咖啡": [
+  "Americano",
+  "アメリカーノ"
+ ],
+ "拿铁咖啡": [
+  "Latte",
+  "ラテ"
+ ],
+ "卡布奇诺": [
+  "Cappuccino",
+  "カプチーノ"
+ ],
+ "BE KOBE · 神户港 · 一日漫游 v0.5.0 内测版": [
+  "BE KOBE · A Day at Kobe Port · v0.5.0 Closed Beta",
+  "BE KOBE · 神戸港の一日 · v0.5.0 クローズドβ"
+ ],
+ "顾客": [
+  "Customer",
+  "お客様"
+ ],
+ "左侧邻座": [
+  "Left neighbor",
+  "左隣の人"
+ ],
+ "右侧邻座": [
+  "Right neighbor",
+  "右隣の人"
+ ],
+ "没有回应": [
+  " didn’t respond",
+  "は返事をしませんでした"
+ ],
+ "对方": [
+  "They",
+  "相手"
+ ],
+ "内测版": [
+  "Closed Beta",
+  "クローズドβ"
+ ],
+ "切换语言会重新载入场景": [
+  "Changing language reloads the scene",
+  "言語を変更するとシーンが再読み込みされます"
+ ]
+}

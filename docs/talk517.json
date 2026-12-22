@@ -1,0 +1,41 @@
+{
+  "records": 2894,
+  "unique": 2894,
+  "duplicates": [],
+  "pairedExchanges": 553,
+  "uniquePairs": 553,
+  "parentCues": 50,
+  "recordsBySource": {
+    "voices": 1000,
+    "exchanges": 1000,
+    "scenery": 184,
+    "personalities": 128,
+    "activities": 156,
+    "service": 194,
+    "hotel": 68,
+    "poker": 164
+  },
+  "detailCounts": {
+    "counterLines": 143,
+    "duties": 38,
+    "notTrading": 6,
+    "common": 6,
+    "greetings": 36,
+    "hotelRemarks": 18,
+    "diningPairs": 14,
+    "byPerson": 144,
+    "byStreet": 20
+  },
+  "groupCounts": {
+    "voices": 25,
+    "exchanges": 20,
+    "scenery": 8,
+    "personalities": 8,
+    "counterLines": 11,
+    "duties": 16
+  },
+  "overnight": {
+    "visitor": 112,
+    "reception": 24
+  }
+}

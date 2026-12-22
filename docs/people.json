@@ -1,0 +1,16 @@
+{
+  "seed": 341,
+  "parkPool": 233,
+  "audienceSize": 140,
+  "hotelPool": 8,
+  "sites": 84,
+  "groups": 40,
+  "matPlaces": 106,
+  "photoPoses": 20,
+  "familyNames": 499,
+  "givenNames": 10474,
+  "distinctHairMeshes": 50,
+  "parkHairIdsWithoutHats": 46,
+  "kimonoWearers": 112,
+  "kimonoPatterns": 40
+}

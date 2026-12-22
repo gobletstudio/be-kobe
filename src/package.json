@@ -1,0 +1,20 @@
+{
+  "name": "be-kobe-harbor",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "description": "BE KOBE · 神户港三维漫游",
+  "scripts": {
+    "test:languages": "node languages-test.mjs",
+    "test:hotel": "node build.cjs && node hotel-test.cjs && node lift-test.cjs && node sushi-test.js && node breakfast-test.js && node offline51.cjs",
+    "build": "node build.cjs",
+    "test": "node names-test.mjs && node night-test.cjs && node market-test.mjs && node dialogue-test.mjs && node camp-test.cjs && node traffic-test.mjs && node parking-test.mjs && node pier-test.mjs && node port-test.mjs && node social-test.mjs && node study-test.mjs && node holdem-test.mjs && node lawn-test.mjs"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

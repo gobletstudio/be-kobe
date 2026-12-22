@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import inspectDialogue from './tools/talk517.cjs'
+import { translator } from './i18n.js'
+
+const read = f => JSON.parse(readFileSync(f, 'utf8'))
+const ui = read('locales/ui.json')
+const { rows } = await inspectDialogue()
+const files = ['daily','pairs','stories'].map(f => read('locales/' + f + '.json'))
+const translations = Object.assign({}, ...files)
+assert.equal(rows.length, 2894)
+assert.deepEqual(Object.keys(translations).sort(), [...rows].sort())
+assert.equal(files.reduce((n,f) => n + Object.keys(f).length, 0), rows.length)
+for (const [key, values] of Object.entries(translations)) {
+  assert.equal(values.length, 2)
+  for (const value of values) {
+    assert.ok(value.trim(), key)
+    assert.equal(value.includes('{parent}'), key.includes('家长'), key)
+    assert.equal(value.includes('{item}'), key.includes('{商品名}'), key)
+  }
+}
+const { shopNames, hotelNames } = read('../docs/items517.json')
+const cn = translator('cn'), en = translator('en'), jp = translator('jp')
+for (const key of rows) {
+  assert.equal(cn(key), key)
+  for (const [i, tr] of [en, jp].entries()) {
+    const expected = translations[key][i]
+    assert.equal(tr(key), expected, key)
+    if (key.includes('家长')) {
+      for (const name of ['妈妈','爸爸']) {
+        const answer = tr(key.replace('家长', name))
+        assert.ok(!answer.includes('{parent}') && !answer.includes(name), answer)
+      }
+    }
+  }
+}
+for (const name of new Set([...shopNames, ...hotelNames])) {
+  assert.ok(ui[name]?.every(s => s.trim()), name)
+  for (const tr of [en, jp]) {
+    const response = tr('给您，' + name + '。谢谢光临！')
+    assert.ok(response.includes(tr(name)) && !response.includes('{item}'), response)
+    assert.equal(tr(name + '　¥350 · 购买'), tr(name) + '　¥350 ' + tr('· 购买'))
+  }
+}
+assert.equal(en('取餐 · 鲜虾握寿司'), 'Take · Shrimp nigiri')
+assert.equal(jp('设定起床时间'), '起床時刻を設定')
+assert.equal(en('喝　柠檬苏打　80%'), 'Drink · Lemon soda　80%')
+assert.equal(en('看海中'), 'Sea views')
+assert.equal(en('第 3 手　·　盲注 10 / 20'), 'Hand 3　· Blinds 10 / 20')
+assert.equal(jp('你出石头，我出布。这回我赢啦。'), 'あなたはグー、私はパー。今度は私の勝ち。')
+console.log('CN/JP/EN verified for', rows.length, 'lines and', shopNames.length + hotelNames.length, 'menu entries.')

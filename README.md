@@ -1,0 +1,135 @@
+# BE KOBE · 神户港的一天 / A Day at Kobe Harbor
+
+**v0.5.0 内测版 / Closed Beta** · Three.js · WebGL 2 · Web Audio
+
+**在线漫游 / Explore the harbor**　[中文](https://gobletstudio.github.io/be-kobe/?lang=cn) · [English](https://gobletstudio.github.io/be-kobe/?lang=en) · [日本語](https://gobletstudio.github.io/be-kobe/?lang=jp)
+
+[下载单文件 / Download HTML](https://github.com/gobletstudio/be-kobe/releases/download/v0.5.0/BE-KOBE-v0.5.0.html) · 2.56 MB · CN / JP / EN
+
+[中文开发分享](#中文开发分享) · [English walkthrough](#english-walkthrough) · [场景数据 / Scene data](#scene-data) · [本地构建 / Build](#build)
+
+![黄昏，从 1206 客房阳台看向美利坚公园和神户港塔 / Meriken Park and Kobe Port Tower at dusk from the balcony of room 1206](docs/images/balcony.jpg)
+
+## 中文开发分享
+
+凌晨两点，在海边和散步的人打个招呼，你可能听到“我有点睡不着，就出来走走。你呢？”走进酒店，前台却问“这么晚了，您还没休息吗？有什么能帮您的吗？”
+
+这个浏览器里的 3D 港口从一个问题开始。**如果让光照、客流、营业时间和对话共用一只时钟，玩家能从多少个细节看出现在是几点？** 试着按 `T` 把中午拨到深夜，再按 `L` 让时钟继续走。默认速度下，现实中的一分钟相当于港口的一小时。
+
+**从哪里开始**　点上方链接即可进入。默认语言是中文，切换语言会重新载入场景。也可以在[仓库](https://github.com/gobletstudio/be-kobe)选择 **Code → Download ZIP**，解压后直接打开根目录的 [`index.html`](index.html)。推荐使用支持 WebGL 2 且已启用硬件加速的桌面版 Chrome 或 Edge。单文件可以离线运行，`src/index.html` 是构建模板。
+
+**走进场景**　点击画面，用 `WASD` 行走，鼠标转向，滚轮拉近或拉远，`Esc` 释放鼠标，`Tab` 切换自由视角。靠近目标后按 `F` 互动，`B` 购买或选择情境动作，`E` 使用手中物品。长椅上有邻座时，按 `J` 邀请猜拳。按 `V` 选机位，`K` 看花火，`M` 开关环境声，`P` 保存不含界面的照片。
+
+### 三处值得停下来的地方
+
+| ![街道与巴士 / Street and bus](docs/images/street.jpg) | ![酒店寿司柜台 / Hotel sushi counter](docs/images/chef.jpg) | ![镜中人 / Mirror reflection](docs/images/mirror.jpg) |
+|---|---|---|
+| **斑马线**　走到路口，观察巴士何时减速让行。 | **酒店料理岛台**　按 `V` 选机位，再用 `T` 对比早上八点、中午和晚上十一点的柜台。 | **1206 客房**　按 `V` 进房间，在洗手台前转头，看看镜中的动作，再到阳台看日落。 |
+
+### 从一帧画面读懂港口
+
+从 [`main.js`](src/main.js) 的 `render()` 读起。[场景时钟](src/sun.js)给出时刻、光照和速度，人物和车辆用调过速度的步长更新，花火轨迹用帧间隔推进。暂停时钟，日落会停在原地，路人仍能迈步，你也能拿起咖啡。
+
+- **跟着一个人走到海边。** [访客日程](src/life.js)选出下一个去处。[寻路模块](src/routes.js)先检查能否直达，遇到障碍再用 A* 绕行。[动作模块](src/poses.js)计算步态，[人物渲染器](src/residents.js)把各部位的位置和姿态写进 `InstancedMesh`，让许多角色共用一份几何体。
+- **买一杯咖啡。** [交互模块](src/play.js)从准星发出射线，[柜台](src/market.js)把菜单上的交点换算成商品行。结账后，[手中物件](src/held.js)负责把杯子画到角色手里。
+- **等一场花火。** [花火时间表](src/hanabi.js)安排每次爆开的时刻、方位和颜色。[海面着色器](src/bay.js)用波纹扰动倒影，[后期合成](src/cinema.js)再把亮部扩散成光晕。打开声音后，[Web Audio](src/sound.js)在本机合成海浪、汽笛和爆响。
+
+**一句话怎么选出来？** [对话系统](src/dialogue.js)先检查距离、视野和遮挡，再按说话者的身份、性格、动作和时段选句。双人对话的下一句出现前，还会检查两人是否仍在一起。这次内测的 **2,894 条中文对话模板**每条都有[英文和日语译文](src/locales/)。其中已计入 553 组双人对答和 136 条夜间专用台词。每次发言按一条计算，称谓和商品名的替换沿用同一模板。
+
+[开发手记与采样方法](docs/DEVELOPMENT.md) · [完整操作与场景指南](src/README.md) · [场景数据](#scene-data) · [本地构建](#build)
+
+## English walkthrough
+
+At two in the morning, a walker by the water might say, “Couldn't sleep, so I came out for a walk. You?” Step inside the hotel at the same hour and the receptionist asks, “Still up at this hour? Can I help you with anything?”
+
+The question behind this 3D experiment was simple. **How many clues can tell you the time if sunlight, crowds, opening hours and conversations all follow the same clock?** Press `T` to move from noon to the small hours, then `L` to let time run again. At the default speed, an hour in the harbor takes one minute.
+
+**Getting started.** [Open the English demo](https://gobletstudio.github.io/be-kobe/?lang=en). The default language is Chinese. Switching languages reloads the scene. For offline use, choose **Code → Download ZIP** in the [repository](https://github.com/gobletstudio/be-kobe), extract it and open [`index.html`](index.html) at the root. Use a desktop browser such as Chrome or Edge with WebGL 2 and hardware acceleration enabled. The single HTML file runs offline. The copy in `src/` is a build template.
+
+**Getting around.** Click the scene, walk with `WASD`, look with the mouse and zoom with the wheel. Press `Esc` to release the pointer or `Tab` for the free camera. Up close, use `F` to interact, `B` to buy or choose a contextual action, and `E` to use the item in hand. Press `J` to challenge a bench neighbor to rock paper scissors. Use `V` for viewpoints, `K` for fireworks, `M` for ambient sound and `P` for a photo without the interface.
+
+### Three stops to try
+
+1. **[The crossing](docs/images/street.jpg).** Walk to the crosswalk and watch when a bus starts braking to let pedestrians through.
+2. **[The hotel kitchen](docs/images/chef.jpg).** Press `V` and select **Buffet counter**. Press `T` and compare the counter at 8 am, noon and 11 pm.
+3. **[Room 1206](docs/images/mirror.jpg).** Select the room with `V`. Turn your head at the bathroom mirror, then step onto the balcony for sunset.
+
+### Reading one frame of the simulation
+
+Start with `render()` in [`main.js`](src/main.js). The [scene clock](src/sun.js) supplies the hour, lighting and speed. People and traffic advance by a scaled time step. Fireworks use the frame interval. Pause the clock and the sun hangs still while people keep walking and you can still pick up a coffee.
+
+- **Follow a visitor to the water.** The [scheduler](src/life.js) picks a destination. [Pathfinding](src/routes.js) tries a straight line first and runs A* if the way is blocked. The [pose code](src/poses.js) computes the gait. The [renderer](src/residents.js) writes each body part's transform into an `InstancedMesh` so many people can share geometry.
+- **Order coffee.** The [interaction code](src/play.js) casts a ray through the crosshair. The [counter](src/market.js) turns the hit on the menu into a product row. After checkout, the [held item renderer](src/held.js) puts a cup in the character's hand.
+- **Watch a burst over the bay.** The [fireworks score](src/hanabi.js) sets the timing, position and color of each burst. The [water shader](src/bay.js) ripples its reflection and the [compositor](src/cinema.js) spreads the highlights into a glow. [Web Audio](src/sound.js) synthesizes waves, ship horns and the sound of fireworks locally.
+
+**How does someone choose a line?** The [dialogue system](src/dialogue.js) checks distance, visibility and obstructions, then considers the speaker's role, personality, activity and time of day. Before a reply appears, it checks that both speakers are still together. All **2,894 Chinese dialogue templates** have [English and Japanese translations](src/locales/). That count includes 553 two-person exchanges and 136 night-specific lines. Each turn counts once, even when a family title or product name changes.
+
+[Development notes in Chinese](docs/DEVELOPMENT.md) · [Full controls in Chinese](src/README.md) · [Scene data](#scene-data) · [Build](#build)
+
+<a id="scene-data"></a>
+## 场景数据 / Scene data
+
+以下数据由 v0.5.0 的工具脚本统计。角色容量、菜单条目和首帧对象各有不同的统计口径。具体人数、座位可用性和渲染负载随时段、视角及设备变化。
+
+These figures come from the inspection scripts run against v0.5.0. Capacity, catalog entries and first-frame objects describe different things. Attendance, available seats and rendering cost vary with time, viewpoint and device.
+
+| 范围 / Scope | 中文 | English |
+|---|---|---|
+| [城市与公园 / City and park](docs/items517.json) | 150 栋背景楼、57 棵树、29 盏路灯、6,257 丛草、14 只海鸥。地标另建。 | 150 background buildings, 57 trees, 29 lamps, 6,257 grass clumps and 14 gulls. Landmarks are modeled separately. |
+| [人物 / People](docs/people.json) | 253 个角色槽位、8 种性格、84 处日常活动位置。普通访客目标从中午 35 人降到 23 时 8 人、凌晨 2 时 2 人。 | 253 character slots, 8 personalities and 84 activity locations. The regular visitor target drops from 35 at noon to 8 at 11 pm and 2 at 2 am. |
+| [造型 / Appearance](src/wardrobe.js) | 50 款发型、15 种发色、10 档肤色。服饰与包袋 7 类各 50 档，饰物 4 类各 10 款。 | 50 hairstyles, 15 hair colors and 10 skin tones. Seven clothing and bag categories have 50 variants each. Four accessory categories have 10 each. |
+| [物品 / Items](docs/items517.json) | 34 项商品和 38 款酒店餐饮。两处都提供意式浓缩，共 71 个不同中文名。 | 34 retail items and 38 hotel food and drink options. Both offer espresso, giving 71 distinct Chinese labels. |
+| [交互 / Interaction](docs/items517.json) | 175 个候选坐位、2 个躺位、5 段可倚栏杆、4 辆可骑单车、5 部直梯。 | 175 potential seats, 2 places to lie down, 5 rail sections to lean on, 4 rideable bikes and 5 elevators. |
+| [交通 / Transport](src/transport.js) | 75 套参数，含轿车 30、SUV 15、MPV 10、巴士 10、单车 10。 | 75 presets covering 30 sedans, 15 SUVs, 10 MPVs, 10 buses and 10 bikes. |
+| [花火 / Fireworks](src/hanabi.js) | 4 个方向、16 个定位点、5 种形态、9 套配色。每轮 15.15 秒有 117 个爆开时刻。 | 4 directions, 16 anchor points, 5 shapes and 9 palettes. Each 15.15-second cycle has 117 burst cues. |
+| [渲染 / Rendering](docs/scene.json) | 桌面端以种子 `341` 采样首帧主场景，得到 7 类材质、424 个材质对象、231 个纹理对象。 | The first desktop frame with seed `341` had 7 material types, 424 material objects and 231 textures in the main scene. |
+
+[台词分类 / Dialogue counts](docs/talk517.json) · [固定初始人物与车流参数](https://gobletstudio.github.io/be-kobe/?lang=cn&seed=341) · [Repeat with seed 341](https://gobletstudio.github.io/be-kobe/?lang=en&seed=341)
+
+<a id="build"></a>
+## 本地构建 / Build
+
+开发使用 Node.js 24。从仓库根目录执行以下命令。首次安装依赖需要 npm 源。[构建脚本](src/build.cjs)用 esbuild 打包程序，并把脚本、样式与第三方许可嵌入 HTML。
+
+Development uses Node.js 24. Run these commands from the repository root with access to the npm registry for installation. The [build script](src/build.cjs) bundles the program with esbuild and embeds the scripts, styles and third-party notices in the HTML.
+
+```sh
+cd src
+npm ci
+npm run build
+npm test
+npm run test:languages
+```
+
+构建结果 / Output　`src/dist/BE-KOBE-v0.5.0.html`
+
+要用新构建替换根目录的离线入口，在 `src` 内运行下列命令。
+
+To replace the root offline page with your new build, run this from `src`.
+
+```sh
+node -e "require('node:fs').copyFileSync('dist/BE-KOBE-v0.5.0.html','../index.html')"
+```
+
+**复查 / Verification**　以下命令在 `src` 内运行。最后两项需要本机 Chrome 或 Edge，可用 `BROWSER_PATH` 指定浏览器路径。
+
+Run these from `src`. The last two checks use a local Chrome or Edge installation. Set `BROWSER_PATH` if needed.
+
+```sh
+node tools/talk517.cjs
+node tools/people.mjs
+node tools/items517.cjs
+node tools/scene.cjs
+```
+
+在装有 Chrome 的 Windows 环境中，可用 `npm run test:hotel` 检查酒店交互和离线页面。
+
+On Windows with Chrome installed, `npm run test:hotel` exercises hotel interactions and the offline page.
+
+## 范围与来源 / Scope and credits
+
+为取景调整了港区距离与比例，部分街区和建筑只作背景。人物日程、店铺和对白为演示设计。浏览器在本地生成模型、纹理和声音。
+
+Distances and proportions are adjusted for framing. Some buildings and streets serve as scenery. The schedules, shops and conversations are designed for the demo. The browser generates models, textures and sound locally.
+
+[场景参考与资料来源 / Scene references](src/README.md#范围与素材) · [Three.js license](src/Three-LICENSE.txt) · [Gimei name data license](src/Gimei-LICENSE.txt)
