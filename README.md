@@ -2,6 +2,29 @@
 
 **v0.5.0 内测版 / Closed Beta** · Three.js · WebGL 2 · Web Audio
 
+## 一切从这张照片开始 / It all started with this photo
+
+<table>
+  <tr>
+    <th width="43%">最初的照片 / The original photo</th>
+    <th width="57%">Demo 实机画面 / In the browser</th>
+  </tr>
+  <tr>
+    <td><a href="docs/images/be-kobe-origin.png"><img src="docs/images/be-kobe-origin.png" width="100%" alt="晴空下的 BE KOBE 字牌与海边酒店 / The BE KOBE sign and waterfront hotel under a blue sky"></a></td>
+    <td><a href="docs/images/be-kobe-demo.jpg"><img src="docs/images/be-kobe-demo.jpg" width="100%" alt="三维场景中，游客在 BE KOBE 字牌前拍照 / Visitors taking photos by the BE KOBE sign in the 3D demo"></a></td>
+  </tr>
+</table>
+
+**只因一张照片，我在浏览器里建造了一个可以走进去的世界。**
+
+看到白色「BE KOBE」字牌后面的那座酒店了吗？现在，你可以从字牌前出发，走进酒店，乘电梯到 12 楼，再从 1206 号房的阳台回望刚才走过的公园。
+
+**A single photo inspired me to build a world you can walk through in your browser.**
+
+See the hotel behind the white BE KOBE letters? You can walk there from the sign, ride the elevator to the 12th floor, and look back across the park from the balcony of room 1206.
+
+## 走进神户港 / Explore Kobe Harbor
+
 | 语言 / Language | 在线漫游 / Explore online | 离线下载 / Offline HTML |
 |---|---|---|
 | 中文 | [进入神户港](https://gobletstudio.github.io/be-kobe/?lang=cn) | [BE-KOBE-v0.5.0-CN.html](https://github.com/gobletstudio/be-kobe/releases/download/v0.5.0/BE-KOBE-v0.5.0-CN.html) |
@@ -20,7 +43,7 @@ Each offline edition is **under 2 MB**. Download one file and open it in your br
 
 凌晨两点，在海边和散步的人打个招呼，你可能听到“我有点睡不着，就出来走走。你呢？”走进酒店，前台却问“这么晚了，您还没休息吗？有什么能帮您的吗？”
 
-这个浏览器里的 3D 港口从一个问题开始。**如果让光照、客流、营业时间和对话共用一只时钟，玩家能从多少个细节看出现在是几点？** 试着按 `T` 把中午拨到深夜，再按 `L` 让时钟继续走。默认速度下，现实中的一分钟相当于港口的一小时。
+照片里的神户港停在了一个晴天。我想让这里的人也过完自己的一天。**如果让光照、客流、营业时间和对话共用一只时钟，你能从多少个细节看出现在是几点？** 试着按 `T` 把中午拨到深夜，再按 `L` 让时钟继续走。默认速度下，现实中的一分钟相当于港口的一小时。
 
 **选择语言**　[在线版](https://gobletstudio.github.io/be-kobe/)默认中文。点击语言按钮即可切换，场景会重新载入。离线时，每个 HTML 都能独立运行。要换语言，直接打开对应的文件即可。推荐使用支持 WebGL 2 且已启用硬件加速的桌面版 Chrome 或 Edge。
 
@@ -48,7 +71,7 @@ Each offline edition is **under 2 MB**. Download one file and open it in your br
 
 At two in the morning, a walker by the water might say, “Couldn't sleep, so I came out for a walk. You?” Step inside the hotel at the same hour and the receptionist asks, “Still up at this hour? Can I help you with anything?”
 
-The question behind this 3D experiment was simple. **How many clues can tell you the time if sunlight, crowds, opening hours and conversations all follow the same clock?** Press `T` to move from noon to the small hours, then `L` to let time run again. At the default speed, an hour in the harbor takes one minute.
+The photo captures one sunny moment at the harbor. I wanted the people here to have a whole day of their own. **If the sunlight, crowds, opening hours and conversations all follow the same clock, how many clues can you spot that tell you the time?** Press `T` to move from noon to the small hours, then `L` to let time run again. At the default speed, an hour in the harbor takes one minute.
 
 **Getting started.** [Explore in English](https://gobletstudio.github.io/be-kobe/?lang=en). The site defaults to Chinese. Use the language buttons to switch and reload the scene. Each offline file runs on its own. To switch languages offline, open the file for the language you want. We recommend desktop Chrome or Edge with WebGL 2 and hardware acceleration enabled.
 
