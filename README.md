@@ -2,9 +2,15 @@
 
 **v0.5.0 内测版 / Closed Beta** · Three.js · WebGL 2 · Web Audio
 
-**在线漫游 / Explore the harbor**　[中文](https://gobletstudio.github.io/be-kobe/?lang=cn) · [English](https://gobletstudio.github.io/be-kobe/?lang=en) · [日本語](https://gobletstudio.github.io/be-kobe/?lang=jp)
+| 语言 / Language | 在线漫游 / Explore online | 离线下载 / Offline HTML |
+|---|---|---|
+| 中文 | [进入神户港](https://gobletstudio.github.io/be-kobe/?lang=cn) | [BE-KOBE-v0.5.0-CN.html](https://github.com/gobletstudio/be-kobe/releases/download/v0.5.0/BE-KOBE-v0.5.0-CN.html) |
+| English | [Explore Kobe Harbor](https://gobletstudio.github.io/be-kobe/?lang=en) | [BE-KOBE-v0.5.0-EN.html](https://github.com/gobletstudio/be-kobe/releases/download/v0.5.0/BE-KOBE-v0.5.0-EN.html) |
+| 日本語 | [神戸港を歩く](https://gobletstudio.github.io/be-kobe/?lang=jp) | [BE-KOBE-v0.5.0-JP.html](https://github.com/gobletstudio/be-kobe/releases/download/v0.5.0/BE-KOBE-v0.5.0-JP.html) |
 
-[下载单文件 / Download HTML](https://github.com/gobletstudio/be-kobe/releases/download/v0.5.0/BE-KOBE-v0.5.0.html) · 2.56 MB · CN / JP / EN
+每份离线版都小于 **2 MB**。选一种语言，下载后直接打开即可。
+
+Each offline edition is **under 2 MB**. Download one file and open it in your browser.
 
 [中文开发分享](#中文开发分享) · [English walkthrough](#english-walkthrough) · [场景数据 / Scene data](#scene-data) · [本地构建 / Build](#build)
 
@@ -16,15 +22,15 @@
 
 这个浏览器里的 3D 港口从一个问题开始。**如果让光照、客流、营业时间和对话共用一只时钟，玩家能从多少个细节看出现在是几点？** 试着按 `T` 把中午拨到深夜，再按 `L` 让时钟继续走。默认速度下，现实中的一分钟相当于港口的一小时。
 
-**从哪里开始**　点上方链接即可进入。默认语言是中文，切换语言会重新载入场景。也可以在[仓库](https://github.com/gobletstudio/be-kobe)选择 **Code → Download ZIP**，解压后直接打开根目录的 [`index.html`](index.html)。推荐使用支持 WebGL 2 且已启用硬件加速的桌面版 Chrome 或 Edge。单文件可以离线运行，`src/index.html` 是构建模板。
+**选择语言**　[在线版](https://gobletstudio.github.io/be-kobe/)默认中文。点击语言按钮即可切换，场景会重新载入。离线时，每个 HTML 都能独立运行。要换语言，直接打开对应的文件即可。推荐使用支持 WebGL 2 且已启用硬件加速的桌面版 Chrome 或 Edge。
 
 **走进场景**　点击画面，用 `WASD` 行走，鼠标转向，滚轮拉近或拉远，`Esc` 释放鼠标，`Tab` 切换自由视角。靠近目标后按 `F` 互动，`B` 购买或选择情境动作，`E` 使用手中物品。长椅上有邻座时，按 `J` 邀请猜拳。按 `V` 选机位，`K` 看花火，`M` 开关环境声，`P` 保存不含界面的照片。
 
-### 三处值得停下来的地方
+### 从午后合影到花火散场
 
-| ![街道与巴士 / Street and bus](docs/images/street.jpg) | ![酒店寿司柜台 / Hotel sushi counter](docs/images/chef.jpg) | ![镜中人 / Mirror reflection](docs/images/mirror.jpg) |
+| ![两位游客凑在一起看刚拍的照片](docs/images/friends.jpg) | ![酒店寿司柜台](docs/images/chef.jpg) | ![游客坐在野餐垫上看海上花火](docs/images/fireworks.jpg) |
 |---|---|---|
-| **斑马线**　走到路口，观察巴士何时减速让行。 | **酒店料理岛台**　按 `V` 选机位，再用 `T` 对比早上八点、中午和晚上十一点的柜台。 | **1206 客房**　按 `V` 进房间，在洗手台前转头，看看镜中的动作，再到阳台看日落。 |
+| **观察人的自主行为**　白天按 `V`，等「合影」亮起后点进去。快门一响，留意两个人会不会凑到相机前看照片，再并肩走开。 | **酒店料理岛台**　按 `V` 选「料理岛台」，再用 `T` 把时间从早上八点拨到中午。早上的拉面和煎蛋，到了午餐时段就换成了手握寿司。 | **花火大会**　按 `K` 到海边，再按 `V` 选「广场花火」，坐到观众身后。想看最后一轮，按 `T` 选「散场」，看大家收起地垫、结伴离开。 |
 
 ### 从一帧画面读懂港口
 
@@ -44,15 +50,15 @@ At two in the morning, a walker by the water might say, “Couldn't sleep, so I 
 
 The question behind this 3D experiment was simple. **How many clues can tell you the time if sunlight, crowds, opening hours and conversations all follow the same clock?** Press `T` to move from noon to the small hours, then `L` to let time run again. At the default speed, an hour in the harbor takes one minute.
 
-**Getting started.** [Open the English demo](https://gobletstudio.github.io/be-kobe/?lang=en). The default language is Chinese. Switching languages reloads the scene. For offline use, choose **Code → Download ZIP** in the [repository](https://github.com/gobletstudio/be-kobe), extract it and open [`index.html`](index.html) at the root. Use a desktop browser such as Chrome or Edge with WebGL 2 and hardware acceleration enabled. The single HTML file runs offline. The copy in `src/` is a build template.
+**Getting started.** [Explore in English](https://gobletstudio.github.io/be-kobe/?lang=en). The site defaults to Chinese. Use the language buttons to switch and reload the scene. Each offline file runs on its own. To switch languages offline, open the file for the language you want. We recommend desktop Chrome or Edge with WebGL 2 and hardware acceleration enabled.
 
 **Getting around.** Click the scene, walk with `WASD`, look with the mouse and zoom with the wheel. Press `Esc` to release the pointer or `Tab` for the free camera. Up close, use `F` to interact, `B` to buy or choose a contextual action, and `E` to use the item in hand. Press `J` to challenge a bench neighbor to rock paper scissors. Use `V` for viewpoints, `K` for fireworks, `M` for ambient sound and `P` for a photo without the interface.
 
-### Three stops to try
+### From an afternoon photo to the last fireworks
 
-1. **[The crossing](docs/images/street.jpg).** Walk to the crosswalk and watch when a bus starts braking to let pedestrians through.
-2. **[The hotel kitchen](docs/images/chef.jpg).** Press `V` and select **Buffet counter**. Press `T` and compare the counter at 8 am, noon and 11 pm.
-3. **[Room 1206](docs/images/mirror.jpg).** Select the room with `V`. Turn your head at the bathroom mirror, then step onto the balcony for sunset.
+1. **[Watch visitors make their own plans](docs/images/friends.jpg)** — Press `V` during the day and select **Group photos** when it becomes available. Once the shutter clicks, see if the two friends lean in to check the picture before walking away together.
+2. **[The hotel kitchen](docs/images/chef.jpg)** — Press `V` and select **Buffet counter**. Use `T` to move from 8 am to noon and watch the breakfast ramen counter turn into a sushi bar.
+3. **[Fireworks festival](docs/images/fireworks.jpg)** — Press `K` to head to the waterfront, then choose **Plaza fireworks** under `V` for a spot behind the crowd. Select **Departure** under `T` to catch the finale and watch groups pack up their mats and head home.
 
 ### Reading one frame of the simulation
 
@@ -101,15 +107,14 @@ npm test
 npm run test:languages
 ```
 
-构建结果 / Output　`src/dist/BE-KOBE-v0.5.0.html`
+`npm run build` 在 `src/dist/` 生成上表中的三份独立 HTML 和一个轻量入口 `index.html`。入口按 `?lang=cn`、`?lang=en` 或 `?lang=jp` 跳转到同目录的对应文件。`src/index.html` 是构建模板。
 
-要用新构建替换根目录的离线入口，在 `src` 内运行下列命令。
+`npm run build` writes the three standalone files listed above and a small `index.html` launcher to `src/dist/`. The launcher reads `?lang=cn`, `?lang=en` or `?lang=jp` and redirects to the matching file in the same directory. The build uses `src/index.html` as its template.
 
-To replace the root offline page with your new build, run this from `src`.
-
-```sh
-node -e "require('node:fs').copyFileSync('dist/BE-KOBE-v0.5.0.html','../index.html')"
-```
+| 在 `src/` 内运行 / Run in `src/` | 用途 | Purpose |
+|---|---|---|
+| `npm run test:split` | 在浏览器中测试三份独立离线版。 | Test all three standalone editions offline in a browser. |
+| `npm run publish:local` | 将三份 HTML 和入口复制到[仓库](https://github.com/gobletstudio/be-kobe)根目录，更新 [`index.html`](index.html) 及其跳转目标。 | Copy all four files to the [repository](https://github.com/gobletstudio/be-kobe) root, updating [`index.html`](index.html) and the three editions it opens. |
 
 **复查 / Verification**　以下命令在 `src` 内运行。最后两项需要本机 Chrome 或 Edge，可用 `BROWSER_PATH` 指定浏览器路径。
 

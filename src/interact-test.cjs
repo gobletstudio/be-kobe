@@ -3,7 +3,8 @@ const assert = require('node:assert/strict')
 const { chromium } = require('playwright-core')
 const { pathToFileURL } = require('node:url')
 const path = require('node:path')
-const url = pathToFileURL(path.resolve(process.argv[2] || 'dist/BE-KOBE-v0.5.0.html')).href + '?seed=341'
+const file = process.argv[2] || path.join(__dirname, 'dist/BE-KOBE-v0.5.0-CN.html')
+const url = pathToFileURL(file).href + '?seed=341'
 ;(async () => {
   const b = await chromium.launch({
     executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe',

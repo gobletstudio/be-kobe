@@ -16,7 +16,16 @@ function readLanguage() {
   } catch { /* Storage may be disabled for file URLs. */ }
   return 'cn'
 }
-export const lang = readLanguage()
+const standalone = typeof __KOBE_LANG__ === 'string'
+export const lang = standalone ? __KOBE_LANG__ : readLanguage()
+const lines = typeof __KOBE_LINES__ === 'undefined' ? [] : __KOBE_LINES__
+// An encoded line carries its translation, original length and personality mask.
+// Keep the prefix for a child's dynamic choice of parent until the final lookup.
+export function lineData(text) {
+  if (!lines.length) return
+  if (text[0] === '@') return lines[Number(text.slice(1))]
+  if (text[2] === '@' && /^(妈妈|爸爸|家长)/.test(text)) return lines[Number(text.slice(3))]
+}
 
 // Only use fragment substitution for composed UI text. Dialogue is matched as
 // a complete sentence so a person's name or a word in a reply stays intact.
@@ -29,7 +38,8 @@ export function translator(code) {
   if (code === 'cn') return source => source
   const en = code === 'en'
   const col = en ? 0 : 1
-  const lookup = key => (ui[key] ?? daily[key] ?? pairs[key] ?? stories[key])?.[col]
+  const lookup = key => /^(妈妈|爸爸)@/.test(key) ? undefined :
+    lineData(key)?.[0] ?? (ui[key] ?? daily[key] ?? pairs[key] ?? stories[key])?.[col]
   function translate(source) {
     if (!source || typeof source !== 'string') return source
     const value = lookup(source)
@@ -96,14 +106,27 @@ export function setupLanguage() {
   document.documentElement.lang = languageTags[lang]
   document.title = tr(document.title)
   localizeTree(document.body)
+  const offline = standalone && location.protocol === 'file:'
+  if (offline) {
+    const group = document.getElementById('edition')
+    group.removeAttribute('title')
+    group.removeAttribute('aria-label')
+  }
   for (const button of document.querySelectorAll('[data-language]')) {
+    if (offline) {
+      if (button.dataset.language !== lang) button.remove()
+      else button.disabled = true
+    }
     button.setAttribute('aria-pressed', String(button.dataset.language === lang))
     button.onclick = () => {
       const next = button.dataset.language
       if (next === lang) return
       try { localStorage.setItem(preference, next) } catch { /* URL is sufficient. */ }
       const url = new URL(location.href)
-      url.searchParams.set('lang', next)
+      if (standalone) {
+        url.pathname = new URL('BE-KOBE-v0.5.0-' + next.toUpperCase() + '.html', url).pathname
+        url.searchParams.delete('lang')
+      } else url.searchParams.set('lang', next)
       location.assign(url.href)
     }
   }

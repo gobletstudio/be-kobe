@@ -4,6 +4,11 @@ const { chromium } = require('playwright-core'),
   path = require('node:path'),
   { pathToFileURL } = require('node:url')
 ;(async () => {
+  const language = (process.env.DEMO_LANGUAGE || 'cn').toLowerCase()
+  assert.ok(['cn', 'jp', 'en'].includes(language), 'DEMO_LANGUAGE must be cn, jp or en')
+  const file = path.join(__dirname, 'dist', 'BE-KOBE-v0.5.0-' + language.toUpperCase() + '.html')
+  const url = pathToFileURL(file)
+  url.searchParams.set('seed', process.argv[2] || '347')
   const b = await chromium.launch({
     executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
     args: ['--enable-gpu', '--use-angle=d3d11', '--enable-webgl'],
@@ -11,7 +16,6 @@ const { chromium } = require('playwright-core'),
   })
   try {
     const errors = []
-    const language = process.env.DEMO_LANGUAGE || 'cn'
     const { translator } = await import('./i18n.js')
     const tr = translator(language)
     for (const small of [false, true]) {
@@ -25,8 +29,7 @@ const { chromium } = require('playwright-core'),
         console.error(e)
       })
       await p.context().setOffline(true)
-      const seed = process.argv[2] || '347'
-      await p.goto(pathToFileURL(path.resolve('dist/BE-KOBE-v0.5.0.html')).href + '?seed=' + seed + '&lang=' + language, { timeout: 90000 })
+      await p.goto(url.href, { timeout: 90000 })
       await p.waitForSelector('body.ready', { timeout: 60000 })
       p.setDefaultTimeout(24000)
       const key = async (k, dt = 300) => {

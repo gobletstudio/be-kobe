@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BE KOBE · 神户港的一天 / A Day at Kobe Harbor</title>
+<link rel="icon" href="data:,">
+<style>
+  body{margin:0;display:grid;place-content:center;min-height:100vh;color:#ffebbd;background:#102d40;font:16px system-ui;text-align:center}
+  h1{letter-spacing:.16em}a{color:white;margin:.6em}
+</style>
+<main>
+  <h1>BE KOBE</h1>
+  <a lang="zh-CN" href="BE-KOBE-v0.5.0-CN.html">中文</a>
+  <a lang="ja" href="BE-KOBE-v0.5.0-JP.html">日本語</a>
+  <a lang="en" href="BE-KOBE-v0.5.0-EN.html">English</a>
+</main>
+<script>
+  const url = new URL(location.href)
+  let lang = url.searchParams.get('lang')?.toLowerCase()
+  if (!lang) {
+    try { lang = localStorage.getItem('be-kobe.language') } catch {}
+  }
+  if (!['cn','en','jp'].includes(lang)) lang = 'cn'
+  const next = new URL('BE-KOBE-v0.5.0-' + lang.toUpperCase() + '.html', url)
+  url.searchParams.delete('lang')
+  next.search = url.search
+  next.hash = url.hash
+  location.replace(next.href)
+</script>
+</html>

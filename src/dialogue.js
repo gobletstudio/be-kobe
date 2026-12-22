@@ -1,4 +1,5 @@
-import { tr } from './i18n.js'
+import { tr, lineData } from './i18n.js'
+import { preferences, styleMask } from './line-style.js'
 import { Vector3 } from 'three'
 import { hotelSight, hotelGreetings, hotelRemarks, diningPairs, nightPeriod } from './hotel-people.js'
 import { finale } from './viewing.js'
@@ -378,7 +379,7 @@ export function makeDialogue({ life, camera, front, obstacles = [], seed = 1, na
     bubble.style.transform = 'translate3d(' + Math.round(left) + 'px,' + Math.round(max(12, y - h - 14)) + 'px,0)'
   }
   function say(a, text, kind = 'aside', reply = null) {
-    const end = now + min(4.8, 1.9 + text.length * 0.105)
+    const end = now + min(4.8, 1.9 + (lineData(text)?.[1] ?? text.length) * 0.105)
     const speaker = a.desk ? '酒店前台' : staff(a) ? '店员' : a.order ? '顾客' : undefined
     active = {
       a,
@@ -405,11 +406,8 @@ export function makeDialogue({ life, camera, front, obstacles = [], seed = 1, na
   // Keep the actual subject. Tone and choice of details may differ even
   // for two visitors looking in precisely the same direction.
   function line(a, list) {
-    const style = a.personality
-    const matches = style === 'curious' ? /[？猜]/ : style === 'artistic' ? /[色光影拍画云]/ :
-      style === 'thoughtful' ? /[你咱们]/ : style === 'friendly' ? /[！呀啦]/ :
-      style === 'quiet' || style === 'hurried' ? /^.{1,12}$/ : null
-    const liked = matches && list.filter(s => matches.test(s))
+    const preference = preferences[a.personality]
+    const liked = preference && list.filter(s => (lineData(s)?.[2] ?? styleMask(s)) & preference)
     if (liked?.length && random() < .65) {
       const fresh = liked.filter(s => !history.get(list)?.includes(s))
       if (fresh.length) {

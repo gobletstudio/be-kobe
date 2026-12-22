@@ -1,8 +1,20 @@
-# BE KOBE · 神户港的夏日花火 v0.5.0 内测版
+# BE KOBE · 神户港的夏日花火 / Summer Fireworks at Kobe Harbor
 
-[English overview and build instructions](../README.md#english-walkthrough)
+**v0.5.0 内测版 / Closed Beta** · [项目首页 / Overview](../README.md) · [English walkthrough](../README.md#english-walkthrough) · [从源码构建 / Build](#build)
 
-页面左上角可选 **CN / JP / EN**。切换会重新载入场景，浏览器允许时会保存选择。场景地名和店招保留当地语言。界面和对话在 `locales/`，每条中文原文对应的数组按英文、日文排列。运行 `npm run test:languages` 可核验词库与占位符。
+| 语言 / Language | 在线漫游 / Explore online | 离线下载 / Offline HTML |
+|---|---|---|
+| 中文 | [进入神户港](https://gobletstudio.github.io/be-kobe/?lang=cn) | [BE-KOBE-v0.5.0-CN.html](https://github.com/gobletstudio/be-kobe/releases/download/v0.5.0/BE-KOBE-v0.5.0-CN.html) |
+| English | [Explore Kobe Harbor](https://gobletstudio.github.io/be-kobe/?lang=en) | [BE-KOBE-v0.5.0-EN.html](https://github.com/gobletstudio/be-kobe/releases/download/v0.5.0/BE-KOBE-v0.5.0-EN.html) |
+| 日本語 | [神戸港を歩く](https://gobletstudio.github.io/be-kobe/?lang=jp) | [BE-KOBE-v0.5.0-JP.html](https://github.com/gobletstudio/be-kobe/releases/download/v0.5.0/BE-KOBE-v0.5.0-JP.html) |
+
+**在线与离线**　在线版默认中文，点击语言按钮会以所选语言重新载入场景。离线版每份都小于 **2 MB**，只需下载一份并在浏览器中直接打开。离线切换语言时，打开对应语言的 HTML 即可。
+
+**Online and offline.** The site defaults to Chinese. Use the language buttons to reload the scene in another language. Each offline edition is a self-contained HTML file **under 2 MB**. Download one and open it in a browser. To change languages offline, open the corresponding file.
+
+**译文维护**　场景地名和店招保留当地语言。界面和对话译文在 [`locales/`](locales/)，每条中文原文对应的数组按英文、日文排列。`npm run test:languages` 可核验 2,894 条对话模板的译文和占位符。
+
+**Translation files.** Local place names and storefront signs retain their original language. In [`locales/`](locales/), each Chinese source string maps to an array containing English first and Japanese second. Run `npm run test:languages` to check translations and placeholders for all 2,894 dialogue templates.
 
 ## 客房休息与夜间交谈
 
@@ -173,7 +185,9 @@ V4.3 清理了花坛边露出的装饰线，调整接驳区斑马线、虚线与
 
 ## 进入场景
 
-用支持 WebGL 2 且开启硬件加速的浏览器打开仓库根目录的 `index.html` 或构建后的 `dist/BE-KOBE-v0.5.0.html`。离线版已内嵌程序，浏览时无须网络、本地服务器或安装包。画面首次载入时会生成建筑、植物、动态角色、纹理与水面。推荐使用桌面版 Chrome 或 Edge。
+用支持 WebGL 2 且开启硬件加速的浏览器打开上表中的任一文件，推荐桌面版 Chrome 或 Edge。离线浏览无需联网、启动本地服务器或安装依赖。画面首次载入时会生成建筑、植物、动态角色、纹理与水面。
+
+如果下载了整个仓库，也可打开根目录的 [`index.html`](../index.html)。这是轻量跳转入口，需与相应语言的文件放在同一目录。只复制一份文件时，请选文件名以 `-CN.html`、`-EN.html` 或 `-JP.html` 结尾的独立版。
 
 点击场景进入第一人称，移动鼠标就能转头，按 Esc 释放鼠标。部分内嵌预览器会禁止锁定鼠标，请在独立浏览器打开文件。在禁用锁定的环境里也可以使用方向键转向。触屏使用左下摇杆行走，划动右侧转向，双指缩放。
 
@@ -229,18 +243,36 @@ V4.3 清理了花坛边露出的装饰线，调整接驳区斑马线、虚线与
 
 `lunar.js` 用重叠的月海轮廓、陨坑和放射纹生成一张 256 × 256 的单通道反照率图。月面细节为艺术化模拟，光晕和明暗在天空着色器里计算。两者使用固定种子以保持机位构图稳定，不需要外部图片。
 
-## 从源码构建
+<a id="build"></a>
+## 从源码构建 / Build from source
 
-安装 Node.js 和 npm 后，在仓库的 src 目录运行以下命令。初次安装依赖需要连接 npm 仓库。
+开发使用 Node.js 24 和 npm。在仓库的 `src/` 目录运行以下命令。初次安装依赖需要连接 npm 仓库。
+
+Development uses Node.js 24 and npm. Run these commands in `src/` with access to the npm registry for installation.
 
 ```sh
 npm ci
 npm run build
 ```
 
+[`build.cjs`](build.cjs) 以 `main.js` 为程序入口、`src/index.html` 为模板。构建后，`src/dist/` 中有四个文件。
+
+[`build.cjs`](build.cjs) uses `main.js` as the program entry point and `src/index.html` as the template. The build writes four files to `src/dist/`.
+
+| 文件 / File | 用途 | Purpose |
+|---|---|---|
+| `BE-KOBE-v0.5.0-CN.html` | 中文独立版 | Standalone Chinese edition |
+| `BE-KOBE-v0.5.0-EN.html` | 英文独立版 | Standalone English edition |
+| `BE-KOBE-v0.5.0-JP.html` | 日文独立版 | Standalone Japanese edition |
+| `index.html` | 按 `?lang=cn`、`?lang=en` 或 `?lang=jp` 跳转至同目录的对应文件 | Redirects to the matching sibling file based on the `lang` parameter. The default is `cn`. |
+
+在 `src/` 运行 `npm run test:split`，用浏览器测试三份独立离线文件。要更新仓库根目录，运行 `npm run publish:local`，将三份语言文件和跳转入口一并复制过去。
+
+From `src/`, run `npm run test:split` to test all three offline files in a browser. Run `npm run publish:local` to copy the three editions and the launcher to the repository root.
+
 开发检查可运行 `npm test`。在装有 Chrome 的 Windows 电脑上，`npm run test:hotel` 会构建离线版，检查酒店步行路线、三部电梯、寿司制作与补货、11 种食物的取用，以及离线 HTML 的键盘操作。还会检查烟火遮挡、两种电梯内的视角控制、骑车时滚轮调距、刹车和再次上车，并逐帧核对握把和脚踏的接触位置。
 
-生成的 `dist/BE-KOBE-v0.5.0.html` 可单独复制使用。项目使用 Three.js 0.180.0 和 esbuild 0.28.2。入口是 `main.js` 和 `index.html`。人群避让在 `crowd.js`，坐姿和合影动作在 `poses.js`，店员排班和路线在 `shifts.js`，柜台接待、商品和摊位在 `shops.js`、`purchases.js`、`daylight.js` 和 `yatai.js`。机位、行走和自动漫游在 `nav.js`。双人取景站位在 `photo-sites.js`。座位、驾驶和车内动作见 `cabin.js`、`upholstery.js`。昼夜在 `sun.js`。水面、云层、远山和海鸟在 `bay.js`。场景模型分布在 `promenade.js`、`park.js`、`quays.js`、`waterside.js`、`vehicles.js`、`okura.js`、`cafe.js`、`city.js`、`hotel.js`、`balconies.js`、`quay50.js`、`liners.js`、`restaurant.js`、`port-cars.js` 和 `skyline.js`。访客日程、步道和车辆调度分别见 `life.js`、`routes.js` 和 `transport.js`。人物骨架与着色在 `residents.js` 和 `portraits.js`，发型与手势由 `coiffure.js` 和 `hands.js` 生成。`wardrobe.js`、`garments.js`、`jewels.js` 负责服装和配饰。`books.js`、`props.js`、`dogs.js` 和 `seats.js` 负责随身物品、犬只和长椅。夜市摊位、野餐和花火在 `yatai.js`、`picnic.js` 和 `hanabi.js`。观赏区与花火中心使用 `viewing.js` 的位置，骑行几何由 `cycling.js` 定义，店员动作见 `service.js`。招牌文字由 `letters.js` 生成，色彩和光晕在 `cinema.js` 调整。环境音在 `sound.js`。
+项目使用 Three.js 0.180.0 和 esbuild 0.28.2。人群避让在 `crowd.js`，坐姿和合影动作在 `poses.js`，店员排班和路线在 `shifts.js`，柜台接待、商品和摊位在 `shops.js`、`purchases.js`、`daylight.js` 和 `yatai.js`。机位、行走和自动漫游在 `nav.js`。双人取景站位在 `photo-sites.js`。座位、驾驶和车内动作见 `cabin.js`、`upholstery.js`。昼夜在 `sun.js`。水面、云层、远山和海鸟在 `bay.js`。场景模型分布在 `promenade.js`、`park.js`、`quays.js`、`waterside.js`、`vehicles.js`、`okura.js`、`cafe.js`、`city.js`、`hotel.js`、`balconies.js`、`quay50.js`、`liners.js`、`restaurant.js`、`port-cars.js` 和 `skyline.js`。访客日程、步道和车辆调度分别见 `life.js`、`routes.js` 和 `transport.js`。人物骨架与着色在 `residents.js` 和 `portraits.js`，发型与手势由 `coiffure.js` 和 `hands.js` 生成。`wardrobe.js`、`garments.js`、`jewels.js` 负责服装和配饰。`books.js`、`props.js`、`dogs.js` 和 `seats.js` 负责随身物品、犬只和长椅。夜市摊位、野餐和花火在 `yatai.js`、`picnic.js` 和 `hanabi.js`。观赏区与花火中心使用 `viewing.js` 的位置，骑行几何由 `cycling.js` 定义，店员动作见 `service.js`。招牌文字由 `letters.js` 生成，色彩和光晕在 `cinema.js` 调整。环境音在 `sound.js`。
 
 互动入口在 play.js，选品与钱包在 market.js，第一人称持物在 held.js。车辆碰撞和让行见 traffic.js。dialogue.js 负责头顶气泡和对话调度，voices.js、exchanges.js、festival-pairs.js、service-lines.js 分别提供个人台词、双人对话和店员台词。
 

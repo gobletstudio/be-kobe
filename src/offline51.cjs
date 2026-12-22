@@ -1,4 +1,5 @@
 const { chromium } = require('playwright-core')
+const { join } = require('node:path')
 const { pathToFileURL } = require('node:url'),
   assert = require('node:assert/strict')
 ;(async () => {
@@ -14,7 +15,7 @@ const { pathToFileURL } = require('node:url'),
       if (m.type() === 'error') errors.push(m.text())
     })
     p.on('pageerror', (e) => errors.push(String(e)))
-    await p.goto(pathToFileURL('dist/BE-KOBE-v0.5.0.html').href + '?seed=341')
+    await p.goto(pathToFileURL(join(__dirname, 'dist/BE-KOBE-v0.5.0-CN.html')).href + '?seed=341')
     await p.waitForSelector('body.ready')
     const visit = async (i) => {
       await p.keyboard.press('v')

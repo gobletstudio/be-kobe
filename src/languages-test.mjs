@@ -2,6 +2,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import inspectDialogue from './tools/talk517.cjs'
 import { translator } from './i18n.js'
+import { styleMask } from './line-style.js'
+import build from './build.cjs'
+import { runInNewContext } from 'node:vm'
 
 const read = f => JSON.parse(readFileSync(f, 'utf8'))
 const ui = read('locales/ui.json')
@@ -48,4 +51,33 @@ assert.equal(en('喝　柠檬苏打　80%'), 'Drink · Lemon soda　80%')
 assert.equal(en('看海中'), 'Sea views')
 assert.equal(en('第 3 手　·　盲注 10 / 20'), 'Hand 3　· Blinds 10 / 20')
 assert.equal(jp('你出石头，我出布。这回我赢啦。'), 'あなたはグー、私はパー。今度は私の勝ち。')
+// Probe the same replacement and lookup path used by the distributed files.
+// Compiled foreign-language lines must retain both speaker preference and timing.
+for (const language of ['en', 'jp']) {
+  const source = `
+    import './dialogue.js'
+    import './poker-lines.js'
+    import { lang, tr, lineData } from './i18n.js'
+    globalThis.check = { lang, tr, lineData }
+  `
+  const context = { AbortController }
+  const bundle = await build.compile(language, source)
+  runInNewContext(bundle.outputFiles[0].text, context)
+  const { lang, tr, lineData } = context.check
+  assert.equal(lang, language)
+  const expected = translator(lang)
+  const fixed = ['daily','stories','pairs'].flatMap(f => Object.keys(read('locales/' + f + '.json')))
+    .filter(k => !k.includes('{商品名}'))
+  for (const [index, key] of fixed.entries()) {
+    const id = (key.startsWith('家长') ? '家长@' : '@') + index
+    assert.deepEqual([...lineData(id)], [expected(key), key.length, styleMask(key)])
+    assert.equal(tr(id), expected(key))
+    if (key.startsWith('家长')) for (const parent of ['妈妈','爸爸'])
+      assert.equal(tr(id.replace('家长', parent)), expected(key.replace('家长', parent)))
+  }
+  for (const name of [...shopNames, ...hotelNames]) {
+    const sale = '给您，' + name + '。谢谢光临！'
+    assert.equal(tr(sale), expected(sale))
+  }
+}
 console.log('CN/JP/EN verified for', rows.length, 'lines and', shopNames.length + hotelNames.length, 'menu entries.')
