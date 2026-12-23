@@ -67,22 +67,19 @@ try {
       if (!b) throw Error(m)
     }
     check(leaves.length === 8, 'missing door leaves')
-    check(menus.length === 2, 'missing counter menus')
+    check(menus.length === 3, 'missing counter menus')
+    check(foods.length === 3, 'missing service slots')
     const move = (dt, h, visible, ready) => {
       update(dt, 1, window.atHour(h))
       check(
         leaves.every((o) => o.visible === visible && o.scale.toArray().every((v) => v === 1)),
         'screen state at ' + h,
       )
-      check(
-        foods.every((f) => f.disabled !== ready),
-        'service at ' + h,
-      )
-      if (!ready)
-        check(
-          foods.every((f) => !f.available() && !f.take()),
-          'served through screens',
-        )
+      const count = ready ? (h >= 17 && h < 21 ? 2 : 3) : 0
+      foods.forEach((f, i) => {
+        check(f.disabled === (i >= count), 'slot ' + i + ' at ' + h)
+        if (f.disabled) check(!f.available() && !f.take(), 'served from an inactive slot')
+      })
     }
     const positions = () => leaves.map((o) => o.position.x)
     move(4, 6.49, true, false)
@@ -111,11 +108,32 @@ try {
     )
     move(2, 10.5, true, false)
     move(2, 11, false, true)
-    const sushi = foods[0].name
-    check(sushi !== '酱油拉面', 'wrong lunch')
+    const lunch = ['金枪鱼握寿司', '鲜虾握寿司', '海胆军舰寿司']
+    check(foods.every((f, i) => f.name === lunch[i]), 'wrong lunch')
     move(1.88, 14, true, false)
-    move(2, 17, false, true)
-    check(foods[0].name === sushi, 'wrong dinner')
+    move(1, 16.99, true, false)
+    move(0.94, 17, true, false)
+    move(0.94, 17, false, true)
+    const dinner = ['神户牛排', '大阪烧']
+    const plates = dinner.map((name, i) => {
+      const f = foods[i]
+      check(f.name === name && f.utensil === 'plate' && f.available(), 'wrong dinner ' + name)
+      const serving = f.take()
+      check(serving?.isGroup && serving.children.length >= 2, 'incomplete plate ' + name)
+      check(!f.available() && !f.take(), 'duplicate dinner ' + name)
+      return serving
+    })
+    move(16, 19, false, true)
+    plates.forEach((plate, i) => {
+      const refill = foods[i].take()
+      check(refill?.isGroup && refill !== plate, 'dinner refill ' + dinner[i])
+    })
+    move(4, 12, false, true)
+    check(foods.every((f, i) => f.name === lunch[i] && f.available()), 'lunch did not return')
+    move(4, 20.99, false, true)
+    check(dinner.every((name, i) => foods[i].name === name && foods[i].available()), 'late dinner')
+    move(1.88, 21, true, false)
+    move(1.88, 19, false, true)
     move(1.88, 7, true, false)
     move(1.88, 7, false, true)
     move(4, 21, true, false)

@@ -112,11 +112,11 @@ export function makeHand(renderer) {
     // Arita-style saucer in the left hand. The chopsticks and serving share
     // a pivot so that the tips stay together through the lift to the mouth.
     const p = draw(hand)
-    const egg = item.utensil === 'plate'
-    if (egg) {
+    const plated = item.utensil === 'plate'
+    if (plated) {
       const model = item.portion.clone()
       hand.add(model)
-      morsel = model.children[1]
+      morsel = model.getObjectByName('forkful') || model.children[1]
     } else {
       morsel = item.portion
       p.cyl(0x234758, 0, -0.011, 0, 0.142, 0.012, 0.142)
@@ -124,7 +124,7 @@ export function makeHand(renderer) {
       p.rim(0x315968, 0, 0.002, 0, 0.206, 0.206, 0.09, Math.PI / 2)
       p.rim(0xdab075, 0, 0.005, 0, 0.182, 0.182, 0.034, Math.PI / 2)
     }
-    wear(hand, dishHand(egg ? 'plate' : 'saucer', -1, skin), -1)
+    wear(hand, dishHand(plated ? 'plate' : 'saucer', -1, skin), -1)
     chop = new T.Group()
     grip = new T.Group()
     hand.add(chop)
@@ -353,10 +353,11 @@ export function makeHand(renderer) {
         hand.position.x = gripX
         hand.position.y -= lower * 0.225
         hand.rotation.y = -0.08
-        chop.position.set(0.089 * up, 0.008 + 0.258 * up, 0.31 * up)
+        const forkful = morsel.name === 'forkful'
+        chop.position.set(0.089 * up, (forkful ? 0.026 : 0.008) + 0.258 * up, 0.31 * up)
         chop.rotation.z = -0.1 * up
         morsel.scale.setScalar(1 - bite)
-        morsel.visible = bite < 0.998
+        morsel.visible = (!forkful || phase >= 0.15) && bite < 0.998
         day.intensity = 1.85
         key.intensity = 1.26
         day.color.setHex(0xfff6eb)

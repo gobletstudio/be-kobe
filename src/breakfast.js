@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { makeFoodStand } from './sushi.js'
+import { makeFoodStand, servingX } from './sushi.js'
 import { canvas, texture, randomize } from './surfaces.js'
 
 const { sin, cos, PI, max, sqrt } = Math
@@ -25,7 +25,7 @@ const plateX = 0.036,
   eggX = 0.38,
   waterX = -0.59,
   stockX = -0.259
-const slotX = (i) => (i - 1) * 0.414
+const slotX = (i) => servingX(i, menu.length)
 
 function ware(b, profile, color, x = 0, y = 0, z = 0) {
   b.part(
@@ -442,7 +442,7 @@ function tools(batch, gear) {
   }
 }
 
-function makeSteam(parent, count, seed) {
+export function makeSteam(parent, count, seed) {
   const rand = randomize(seed)
   const c = canvas(64)
   const grad = c.createRadialGradient(32, 32, 0, 32, 32, 32)

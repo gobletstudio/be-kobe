@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { makeScreens } from './island-screens.js'
 import { makeBreakfastIsland } from './breakfast.js'
+import { makeDinnerIsland } from './dinner.js'
 import { makeSushiIsland } from './sushi.js'
 
 export function mealAt(hour) {
@@ -12,11 +13,14 @@ export function mealAt(hour) {
 
 export function makeIsland() {
   const sushi = makeSushiIsland({ split: true })
-  const breakfast = makeBreakfastIsland()
+  const kitchens = { lunch: sushi, breakfast: makeBreakfastIsland(), dinner: makeDinnerIsland() }
+  const shifts = Object.values(kitchens)
   const group = new T.Group()
-  group.add(sushi.group, breakfast.group)
-  breakfast.base.visible = false
-  const screens = makeScreens(sushi.group, [sushi.sign.menu, breakfast.sign.menu])
+  for (const island of shifts) {
+    group.add(island.group)
+    island.base.visible = island === sushi
+  }
+  const screens = makeScreens(sushi.group, shifts.map(island => island.sign.menu))
   const duration = 1.88
   let current = sushi,
     shift = 'lunch',
@@ -26,35 +30,40 @@ export function makeIsland() {
 
   function display(sun) {
     screens(open, sun)
-    for (const island of [sushi, breakfast]) {
+    for (const island of shifts) {
       const present = island === current
       island.sign.noren.visible = island.chef.visible = island.gear.visible = present
-      // Both rollers show the same hours when fully closed.
+      // All rollers show the same hours when fully closed.
       island.sign.plate.visible = present || (!current && island === sushi)
     }
   }
   const ready = () => !!current && shift === target && open === 1
-  // Retain the exact same interactive slots for the whole session. A dish
-  // already in the visitor's hands is independent from the new service.
+  // The restaurant keeps these references across shifts. Dinner has two
+  // centred plates, so move their hit targets and retire the third slot.
   const foods = sushi.foods.map((slot, i) => {
-    const at = () => (current || sushi).foods[i]
+    const at = () => current?.foods[i]
     return {
-      x: slot.x,
+      get x() {
+        return at()?.x ?? slot.x
+      },
       z: slot.z,
       get y() {
-        return at().y
+        return at()?.y ?? slot.y
+      },
+      get aimRadius() {
+        return at()?.aimRadius
       },
       get name() {
-        return at().name
+        return at()?.name ?? '暂停供应'
       },
       get utensil() {
-        return at().utensil
+        return at()?.utensil
       },
       get disabled() {
-        return !ready()
+        return !ready() || !at()
       },
-      available: () => !!ready() && at().available(),
-      take: () => (ready() ? at().take() : null),
+      available: () => ready() && !!at()?.available(),
+      take: () => ready() ? at()?.take() ?? null : null,
     }
   })
   function update(dt = 0, sun = 1, service = 'lunch') {
@@ -74,10 +83,10 @@ export function makeIsland() {
       } else current.update(welcoming ? 0 : step, sun, step)
     }
     // Only exchange kitchens behind closed screens. A clock jump straight
-    // from lunch to dinner still replenishes every sushi plate once.
+    // from lunch to dinner still prepares a fresh set of plates.
     if (!current && target !== 'closed') {
       shift = target
-      current = shift === 'breakfast' ? breakfast : sushi
+      current = kitchens[shift]
       current.prepare()
       welcoming = true
     }

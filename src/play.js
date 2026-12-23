@@ -52,7 +52,7 @@ export function aimDish(foods, o, d) {
       if (t < 0.08) continue
       const dist = hypot(a - t * v.x, dy - t * v.y, b - t * v.z)
       const score = dist + 0.028 * t + 0.07 * shift
-      if (dist < (serving ? 0.184 : 0.274) && score < best) {
+      if (dist < (f.aimRadius ?? (serving ? 0.184 : 0.274)) && score < best) {
         best = score
         pick = f
       }
@@ -326,7 +326,9 @@ export function makePlay({ camera, front, renderer, nav, life, vehicles, dialogu
       }
       radius = 0.22
     }
-    heads.placePrompt(button, { actor: c.actor, anchor, radius })
+    // Keep the pickup prompt outside the row of plated dishes.
+    const side = c.dish && !food.buffet && food.x < 0 ? 'left' : 'right'
+    heads.placePrompt(button, { actor: c.actor, anchor, radius, side })
     if (nav.seat?.bed) heads.placePrompt(el('companion'), { anchor, radius })
   }
   function act(key) {

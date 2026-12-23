@@ -46,6 +46,18 @@ for (const name of new Set([...shopNames, ...hotelNames])) {
   }
 }
 assert.equal(en('取餐 · 鲜虾握寿司'), 'Take · Shrimp nigiri')
+for (const [name, english, japanese] of [
+  ['神户牛排', 'Kobe beef steak', '神戸牛ステーキ'],
+  ['大阪烧', 'Okonomiyaki', 'お好み焼き'],
+]) {
+  assert.ok(hotelNames.includes(name), 'Missing hotel menu item: ' + name)
+  assert.equal(en('取餐 · ' + name), 'Take · ' + english)
+  assert.equal(jp('取餐 · ' + name), '取る · ' + japanese)
+  assert.equal(en('吃　' + name), 'Eat · ' + english)
+  assert.equal(jp('吃　' + name), '食べる · ' + japanese)
+  assert.equal(en(name + ' · 已吃完'), 'Finished · ' + english)
+  assert.equal(jp(name + ' · 已吃完'), '完食 · ' + japanese)
+}
 assert.equal(jp('设定起床时间'), '起床時刻を設定')
 assert.equal(en('喝　柠檬苏打　80%'), 'Drink · Lemon soda　80%')
 assert.equal(en('看海中'), 'Sea views')

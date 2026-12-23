@@ -103,9 +103,9 @@ function timetable() {
   c.strokeRect(14, 14, 1508, 228)
   c.textAlign = 'center'
   const captions = {
-    cn: ['朝食   拉面 · 煎蛋', '午餐   手握寿司', '晚餐   手握寿司'],
-    en: ['Breakfast · Ramen & Eggs', 'Lunch · Nigiri Sushi', 'Dinner · Nigiri Sushi'],
-    jp: ['朝食　ラーメン・目玉焼き', '昼食　握り寿司', '夕食　握り寿司'],
+    cn: ['早餐   拉面 · 煎蛋', '午餐   手握寿司', '晚餐   神户牛排 · 大阪烧'],
+    en: ['Breakfast · Ramen & Eggs', 'Lunch · Nigiri Sushi', 'Dinner · Kobe beef & Okonomiyaki'],
+    jp: ['朝食　ラーメン・目玉焼き', '昼食　握り寿司', '夕食　神戸牛・お好み焼き'],
   }
   for (const [i, label] of captions[lang].entries()) {
     const x = 268 + 500 * i

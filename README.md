@@ -53,7 +53,7 @@ Each offline edition is **under 2 MB**. Download one file and open it in your br
 
 | ![两位游客凑在一起看刚拍的照片](docs/images/friends.jpg) | ![酒店寿司柜台](docs/images/chef.jpg) | ![游客坐在野餐垫上看海上花火](docs/images/fireworks.jpg) |
 |---|---|---|
-| **观察人的自主行为**　白天按 `V`，等「合影」亮起后点进去。快门一响，留意两个人会不会凑到相机前看照片，再并肩走开。 | **酒店料理岛台**　按 `V` 选「料理岛台」，再用 `T` 把时间从早上八点拨到中午。早上的拉面和煎蛋，到了午餐时段就换成了手握寿司。 | **花火大会**　按 `K` 到海边，再按 `V` 选「广场花火」，坐到观众身后。想看最后一轮，按 `T` 选「散场」，看大家收起地垫、结伴离开。 |
+| **观察人的自主行为**　白天按 `V`，等「合影」亮起后点进去。快门一响，留意两个人会不会凑到相机前看照片，再并肩走开。 | **酒店料理岛台**　按 `V` 选「料理岛台」，用 `T` 切换餐次。早上供应拉面和煎蛋，中午供应手握寿司。晚上七点再来，看厨师在铁板上煎神户牛排、做大阪烧。 | **花火大会**　按 `K` 到海边，再按 `V` 选「广场花火」，坐到观众身后。想看最后一轮，按 `T` 选「散场」，看大家收起地垫、结伴离开。 |
 
 ### 从一帧画面读懂港口
 
@@ -80,7 +80,7 @@ The photo captures one sunny moment at the harbor. I wanted the people here to h
 ### From an afternoon photo to the last fireworks
 
 1. **[Watch visitors make their own plans](docs/images/friends.jpg)** — Press `V` during the day and select **Group photos** when it becomes available. Once the shutter clicks, see if the two friends lean in to check the picture before walking away together.
-2. **[The hotel kitchen](docs/images/chef.jpg)** — Press `V` and select **Buffet counter**. Use `T` to move from 8 am to noon and watch the breakfast ramen counter turn into a sushi bar.
+2. **[The hotel kitchen](docs/images/chef.jpg)** — Press `V` and select **Buffet counter**. Use `T` to try ramen and eggs at 8 am, nigiri at noon, and Kobe beef steak and okonomiyaki from the griddle at 7 pm.
 3. **[Fireworks festival](docs/images/fireworks.jpg)** — Press `K` to head to the waterfront, then choose **Plaza fireworks** under `V` for a spot behind the crowd. Select **Departure** under `T` to catch the finale and watch groups pack up their mats and head home.
 
 ### Reading one frame of the simulation
@@ -107,11 +107,11 @@ These figures come from the inspection scripts run against v0.5.0. Capacity, cat
 | [城市与公园 / City and park](docs/items517.json) | 150 栋背景楼、57 棵树、29 盏路灯、6,257 丛草、14 只海鸥。地标另建。 | 150 background buildings, 57 trees, 29 lamps, 6,257 grass clumps and 14 gulls. Landmarks are modeled separately. |
 | [人物 / People](docs/people.json) | 253 个角色槽位、8 种性格、84 处日常活动位置。普通访客目标从中午 35 人降到 23 时 8 人、凌晨 2 时 2 人。 | 253 character slots, 8 personalities and 84 activity locations. The regular visitor target drops from 35 at noon to 8 at 11 pm and 2 at 2 am. |
 | [造型 / Appearance](src/wardrobe.js) | 50 款发型、15 种发色、10 档肤色。服饰与包袋 7 类各 50 档，饰物 4 类各 10 款。 | 50 hairstyles, 15 hair colors and 10 skin tones. Seven clothing and bag categories have 50 variants each. Four accessory categories have 10 each. |
-| [物品 / Items](docs/items517.json) | 34 项商品和 38 款酒店餐饮。两处都提供意式浓缩，共 71 个不同中文名。 | 34 retail items and 38 hotel food and drink options. Both offer espresso, giving 71 distinct Chinese labels. |
+| [物品 / Items](docs/items517.json) | 34 项商品和 40 款酒店餐饮。两处都提供意式浓缩，共 73 个不同中文名。 | 34 retail items and 40 hotel food and drink options. Both offer espresso, giving 73 distinct Chinese labels. |
 | [交互 / Interaction](docs/items517.json) | 175 个候选坐位、2 个躺位、5 段可倚栏杆、4 辆可骑单车、5 部直梯。 | 175 potential seats, 2 places to lie down, 5 rail sections to lean on, 4 rideable bikes and 5 elevators. |
 | [交通 / Transport](src/transport.js) | 75 套参数，含轿车 30、SUV 15、MPV 10、巴士 10、单车 10。 | 75 presets covering 30 sedans, 15 SUVs, 10 MPVs, 10 buses and 10 bikes. |
 | [花火 / Fireworks](src/hanabi.js) | 4 个方向、16 个定位点、5 种形态、9 套配色。每轮 15.15 秒有 117 个爆开时刻。 | 4 directions, 16 anchor points, 5 shapes and 9 palettes. Each 15.15-second cycle has 117 burst cues. |
-| [渲染 / Rendering](docs/scene.json) | 桌面端以种子 `341` 采样首帧主场景，得到 7 类材质、424 个材质对象、231 个纹理对象。 | The first desktop frame with seed `341` had 7 material types, 424 material objects and 231 textures in the main scene. |
+| [渲染 / Rendering](docs/scene.json) | 桌面端以种子 `341` 采样首帧主场景，得到 7 类材质、434 个材质对象、240 个纹理对象。 | The first desktop frame with seed `341` had 7 material types, 434 material objects and 240 textures in the main scene. |
 
 [台词分类 / Dialogue counts](docs/talk517.json) · [固定初始人物与车流参数](https://gobletstudio.github.io/be-kobe/?lang=cn&seed=341) · [Repeat with seed 341](https://gobletstudio.github.io/be-kobe/?lang=en&seed=341)
 

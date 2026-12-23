@@ -13,14 +13,17 @@ const editions = {
   cn: {
     tag: 'zh-CN', title: /^BE KOBE .*神户港.*一日漫游/,
     guide: '探索神户港', breakfast: '早餐 08:00', tower: '红色港塔', counter: '料理岛台', dish: '鲜虾握寿司',
+    dinner: /神户牛排|大阪烧/,
   },
   jp: {
     tag: 'ja', title: /^BE KOBE .*神戸港の一日/,
     guide: '神戸港を歩く', breakfast: '朝食 08:00', tower: 'ポートタワー', counter: '料理カウンター', dish: 'エビの握り',
+    dinner: /神戸牛ステーキ|お好み焼き/,
   },
   en: {
     tag: 'en', title: /^BE KOBE .*A Day at Kobe (Port|Harbor)/,
     guide: 'Explore Kobe Port', breakfast: 'Breakfast 08:00', tower: 'Port Tower', counter: 'Buffet counter', dish: 'Shrimp nigiri',
+    dinner: /Kobe beef steak|Okonomiyaki/,
   },
 }
 
@@ -51,7 +54,7 @@ async function checkInterface(page, code) {
   await page.locator('#timePanel [data-close]').click()
   await page.locator('#timePanel').waitFor({ state: 'hidden' })
 
-  for (const [id, label] of [[7, expected.tower], [47, expected.counter]]) {
+  async function visit(id, label) {
     await page.keyboard.press('v')
     await page.locator('#views').waitFor()
     const spot = page.locator('#viewgrid button[data-place="' + id + '"]')
@@ -60,12 +63,24 @@ async function checkInterface(page, code) {
     await page.locator('#views').waitFor({ state: 'hidden' })
     assert.equal(await page.locator('#toast').textContent(), label)
   }
-  // The buffet interaction is rendered by the simulation on the next frame.
-  await page.locator('#action').filter({ hasText: expected.dish }).waitFor()
-  await page.keyboard.press('f')
-  await page.locator('#use').filter({ hasText: expected.dish }).waitFor()
-  await page.keyboard.press('e')
-  await page.locator('#use').waitFor({ state: 'hidden' })
+  async function eat(hasText) {
+    const prompt = page.locator('#action').filter({ hasText })
+    await prompt.waitFor()
+    const name = typeof hasText === 'string' ? hasText : (await prompt.innerText()).match(hasText)[0]
+    await page.keyboard.press('f')
+    await page.locator('#use').filter({ hasText: name }).waitFor()
+    await page.keyboard.press('e')
+    await page.locator('#use').waitFor({ state: 'hidden' })
+    await page.locator('#toast').filter({ hasText: name }).waitFor()
+  }
+  await visit(7, expected.tower)
+  await visit(47, expected.counter)
+  await eat(expected.dish)
+  await page.keyboard.press('t')
+  await page.locator('#presets [data-hour="19"]').click()
+  await page.locator('#timePanel [data-close]').click()
+  await visit(47, expected.counter)
+  await eat(expected.dinner)
 }
 
 async function exercise(browser, url, code, switchTo) {

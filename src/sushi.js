@@ -294,9 +294,24 @@ function text(ctx, copy, x, y, size, color, family = 'Microsoft YaHei, Meiryo, s
   ctx.fillStyle = color
   ctx.fillText(copy, x, y, maxWidth)
 }
+const signs = {
+  breakfast: {
+    name: '神戸朝食処 · 现做早餐', cloth: '#732d25', wave: '#a74735', ground: '#6f291f',
+    title: '神戸朝食処', jp: '港の朝食', jpX: 369, en: 'BREAKFAST', enX: 1004, size: 74,
+  },
+  lunch: {
+    name: '鮨処 港 · 手握寿司', cloth: '#142f40', wave: '#2a4855', ground: '#162f40',
+    title: '神戸鮨処港', jp: '握 り 寿 司', jpX: 510, en: 'S U S H I', enX: 1106, size: 84,
+  },
+  dinner: {
+    name: '神戸鉄板焼 · 铁板晚餐', cloth: '#462035', wave: '#85414a', ground: '#422033',
+    title: '神戸鉄板焼', jp: '鉄 板 焼', jpX: 338, en: 'TEPPANYAKI', enX: 971, size: 78,
+  },
+}
+
 // The timber frame and lanterns stay in place as the kitchens change over.
-function stand({ base, gear, sign }, utensils, batch, menu) {
-  const breakfast = menu !== labels
+function stand({ base, gear, sign }, utensils, batch, menu, service) {
+  const style = signs[service]
   const frame = batch()
   let b = frame
   const rng = randomize(59)
@@ -339,10 +354,10 @@ function stand({ base, gear, sign }, utensils, batch, menu) {
   for (let i = -10; i <= 10; i++) b.box(i * 0.2, 2.628, -0.36, 0.103, 0.047, 2.08, oak)
   // Continuous seigaiha wave print across a five-panel split noren.
   const cloth = canvas(2048, 256)
-  cloth.fillStyle = breakfast ? '#732d25' : '#142f40'
+  cloth.fillStyle = style.cloth
   cloth.fillRect(0, 0, 2048, 256)
   cloth.lineWidth = 2.8
-  cloth.strokeStyle = breakfast ? '#a74735' : '#2a4855'
+  cloth.strokeStyle = style.wave
   for (let j = 0; j < 5; j++)
     for (let i = -1; i < 26; i++) {
       const x = i * 85 + (j % 2) * 42.5,
@@ -353,7 +368,7 @@ function stand({ base, gear, sign }, utensils, batch, menu) {
         cloth.stroke()
       }
     }
-  for (const [i, c] of [...(breakfast ? '神戸朝食処' : '神戸鮨処港')].entries()) {
+  for (const [i, c] of [...style.title].entries()) {
     const u = 205 + i * 409.6
     text(cloth, c, u, 94, 119, '#f1d9ab', '"Yu Mincho","SimSun",serif')
     for (let j = -2; j <= 2; j++) {
@@ -453,29 +468,13 @@ function stand({ base, gear, sign }, utensils, batch, menu) {
   frame.finish(base, '檜の屋台・提灯')
   // Main sign, brass inlay and seal.
   const marque = canvas(1536, 256)
-  marque.fillStyle = breakfast ? '#6f291f' : '#162f40'
+  marque.fillStyle = style.ground
   marque.fillRect(0, 0, 1536, 256)
   marque.strokeStyle = '#b08a54'
   marque.lineWidth = 3
   marque.strokeRect(14, 14, 1508, 228)
-  text(
-    marque,
-    breakfast ? '港の朝食' : '握 り 寿 司',
-    breakfast ? 369 : 510,
-    128,
-    131,
-    '#f4ddb1',
-    '"Yu Mincho", SimSun, serif',
-  )
-  text(
-    marque,
-    breakfast ? 'BREAKFAST' : 'S U S H I',
-    breakfast ? 1004 : 1106,
-    128,
-    breakfast ? 74 : 84,
-    '#f4ddb1',
-    'Georgia,serif',
-  )
+  text(marque, style.jp, style.jpX, 128, 131, '#f4ddb1', '"Yu Mincho", SimSun, serif')
+  text(marque, style.en, style.enX, 128, style.size, '#f4ddb1', 'Georgia,serif')
   marque.fillStyle = '#a6372d'
   marque.fillRect(1344, 66, 83, 126)
   text(marque, '神', 1386, 101, 52, '#f7d7b5')
@@ -484,7 +483,7 @@ function stand({ base, gear, sign }, utensils, batch, menu) {
   const rim = batch()
   rim.box(0, 0.495, 1.32, 1.64, 0.29, 0.054, gold)
   rim.finish(sign.plate, '看板')
-  if (!breakfast) cuttingBoard(b, rng)
+  if (service === 'lunch') cuttingBoard(b, rng)
   servicePass(gear, b, menu)
 }
 
@@ -522,10 +521,12 @@ function cuttingBoard(b, rng) {
   }
 }
 
+export const servingX = (i, count) => (i - (count - 1) / 2) * 0.414
+
 function servicePass(group, b, menu) {
   b.box(0, 0.949, 1.08, 1.346, 0.046, 0.35, charcoal)
   for (const [i, [name, jp, latin, hue]] of menu.entries()) {
-    const x = (i - 1) * 0.414
+    const x = servingX(i, menu.length)
     if (menu === labels) plate(b, x, 1.11)
     const placard = canvas(768, 208)
     placard.fillStyle = '#f2deb8'
@@ -716,7 +717,7 @@ function makeChef(group, batch) {
   const welcomeRight = v(),
     welcomeLeft = v()
   return (t, gaze, lean, dx, bow, r, l, grip, squeeze, holding) => {
-    // Both shifts greet the guest with empty hands, then reach for their tools.
+    // Each shift greets the guest with empty hands, then reaches for the tools.
     const { welcome = 0, bow: dip = 0 } = group.userData
     if (welcome > 0) {
       gaze *= 1 - welcome
@@ -758,9 +759,9 @@ function knifeModel(batch, group) {
   return blade.finish(group, '柳刃包丁')
 }
 
-export function makeFoodStand(menu, split = true) {
+export function makeFoodStand(menu, split = true, service = 'breakfast') {
   const { batch, mat } = counterKit()
-  const group = node(null, menu === labels ? '鮨処 港 · 手握寿司' : '神戸朝食処 · 现做早餐', 0, 0, Z)
+  const group = node(null, signs[service].name, 0, 0, Z)
   const blocks = [[-2.4, 2.4, Z - 1.35, Z + 1.35]]
   const base = node(group, '屋台')
   const sign = node(group, '屋号')
@@ -770,12 +771,12 @@ export function makeFoodStand(menu, split = true) {
   const chef = split ? node(group, '料理人') : group
   const fixed = batch()
   const shell = { group, blocks, base, sign, gear, chef }
-  stand(shell, fixed, batch, menu)
+  stand(shell, fixed, batch, menu, service)
   return { shell, fixed, batch, mat, pose: makeChef(chef, batch) }
 }
 
 export function makeSushiIsland({ split = false } = {}) {
-  const { shell, fixed, batch, mat, pose: chef } = makeFoodStand(labels, split)
+  const { shell, fixed, batch, mat, pose: chef } = makeFoodStand(labels, split, 'lunch')
   const group = shell.gear
   const knife = knifeModel(batch, group)
   const portions = makeNigiri(batch)
@@ -798,7 +799,7 @@ export function makeSushiIsland({ split = false } = {}) {
   const slots = portions.map(({ make }, i) =>
     [0, 1].map((j) => {
       const piece = make()
-      piece.position.set((i - 1) * 0.414, riceY, 1.11 + (j ? -0.041 : 0.041))
+      piece.position.set(servingX(i, labels.length), riceY, 1.11 + (j ? -0.041 : 0.041))
       piece.rotation.y = -0.05
       piece.visible = j === 0
       group.add(piece)
@@ -806,7 +807,7 @@ export function makeSushiIsland({ split = false } = {}) {
     }),
   )
   const foods = slots.map((pair, i) => ({
-    x: (i - 1) * 0.414,
+    x: servingX(i, labels.length),
     y: riceY + 0.03,
     z: Z + 1.11,
     name: labels[i][0],

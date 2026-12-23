@@ -57,7 +57,7 @@
 | --- | --- | --- |
 | 06:30–10:30 | 酱油拉面、味噌拉面、太阳煎蛋 | 葱花玉子烧、枫糖松饼、燕麦酸奶挞 |
 | 11:00–14:00 | 金枪鱼握寿司、鲜虾握寿司、海胆军舰寿司 | 番茄鲜酪、炙烤牛排、香煎三文鱼 |
-| 17:00–21:00 | 金枪鱼握寿司、鲜虾握寿司、海胆军舰寿司 | 迷迭香羊排、蒲烧鳗鱼饭、玫瑰马卡龙 |
+| 17:00–21:00 | 神户牛排、大阪烧 | 迷迭香羊排、蒲烧鳗鱼饭、玫瑰马卡龙 |
 
 - 对准成品、餐盘或菜牌按 **F** 免费取餐，按 **E** 吃。可以把食物带到窗边，瞄准空座按 **F** 坐下。手里一次只能拿一份，换餐时已拿到的食物会保留。
 - 30 个自助餐盘每餐提供 8 道菜，三餐共 24 道。每盘 8 份，取空后约 11 秒补齐。闭餐后餐盘加盖，厨师离开岛台。
@@ -270,7 +270,7 @@ npm run build
 
 From `src/`, run `npm run test:split` to test all three offline files in a browser. Run `npm run publish:local` to copy the three editions and the launcher to the repository root.
 
-开发检查可运行 `npm test`。在装有 Chrome 的 Windows 电脑上，`npm run test:hotel` 会构建离线版，检查酒店步行路线、三部电梯、寿司制作与补货、11 种食物的取用，以及离线 HTML 的键盘操作。还会检查烟火遮挡、两种电梯内的视角控制、骑车时滚轮调距、刹车和再次上车，并逐帧核对握把和脚踏的接触位置。
+开发检查可运行 `npm test`。在装有 Chrome 的 Windows 电脑上，`npm run test:hotel` 会构建离线版，检查酒店步行路线、三部电梯、三餐的制作与补餐、11 种午餐菜品和 2 种晚餐特色菜的取用，以及离线 HTML 的键盘操作。还会检查烟火遮挡、两种电梯内的视角控制、骑车时滚轮调距、刹车和再次上车，并逐帧核对握把和脚踏的接触位置。
 
 项目使用 Three.js 0.180.0 和 esbuild 0.28.2。人群避让在 `crowd.js`，坐姿和合影动作在 `poses.js`，店员排班和路线在 `shifts.js`，柜台接待、商品和摊位在 `shops.js`、`purchases.js`、`daylight.js` 和 `yatai.js`。机位、行走和自动漫游在 `nav.js`。双人取景站位在 `photo-sites.js`。座位、驾驶和车内动作见 `cabin.js`、`upholstery.js`。昼夜在 `sun.js`。水面、云层、远山和海鸟在 `bay.js`。场景模型分布在 `promenade.js`、`park.js`、`quays.js`、`waterside.js`、`vehicles.js`、`okura.js`、`cafe.js`、`city.js`、`hotel.js`、`balconies.js`、`quay50.js`、`liners.js`、`restaurant.js`、`port-cars.js` 和 `skyline.js`。访客日程、步道和车辆调度分别见 `life.js`、`routes.js` 和 `transport.js`。人物骨架与着色在 `residents.js` 和 `portraits.js`，发型与手势由 `coiffure.js` 和 `hands.js` 生成。`wardrobe.js`、`garments.js`、`jewels.js` 负责服装和配饰。`books.js`、`props.js`、`dogs.js` 和 `seats.js` 负责随身物品、犬只和长椅。夜市摊位、野餐和花火在 `yatai.js`、`picnic.js` 和 `hanabi.js`。观赏区与花火中心使用 `viewing.js` 的位置，骑行几何由 `cycling.js` 定义，店员动作见 `service.js`。招牌文字由 `letters.js` 生成，色彩和光晕在 `cinema.js` 调整。环境音在 `sound.js`。
 
@@ -278,7 +278,7 @@ From `src/`, run `npm run test:split` to test all three offline files in a brows
 
 ## 复测
 
-运行 `npm run test:hotel` 构建并验证酒店和港区，覆盖视角远近、楼层通行、岛台换班、三餐供应、饮料机出杯、厨师动作、空气墙、连廊通行、两座直梯和离线浏览器交互。港区边界与禁止提示见 `harbor-access.js`，港塔及客运码头见 `port-tower.js` 和 `naka-terminal.js`，连廊碰撞与直梯见 `skywalk.js` 和 `skywalk-lifts.js`。角色骨架及镜头在 `walking-guest.js` 和 `player-view.js`，时段控制在 `island-service.js`，厨师和菜品见 `breakfast.js`、`sushi.js`、`buffet.js`、`hotel-meals.js` 和 `drinks.js`。
+运行 `npm run test:hotel` 构建并验证酒店和港区，覆盖视角远近、楼层通行、岛台换班、三餐供应、饮料机出杯、厨师动作、空气墙、连廊通行、两座直梯和离线浏览器交互。港区边界与禁止提示见 `harbor-access.js`，港塔及客运码头见 `port-tower.js` 和 `naka-terminal.js`，连廊碰撞与直梯见 `skywalk.js` 和 `skywalk-lifts.js`。角色骨架及镜头在 `walking-guest.js` 和 `player-view.js`，时段控制在 `island-service.js`，厨师和菜品见 `breakfast.js`、`sushi.js`、`dinner.js`、`dinner-dishes.js`、`buffet.js`、`hotel-meals.js` 和 `drinks.js`。
 
 新增的 `node pier-test.mjs` 和 `node parking-test.mjs` 已纳入 `npm test`，分别检查桥上下层与车主往返。运行 `node hotel-test.cjs` 需要安装 Chrome 和 playwright-core，会从引桥走到海景餐厅，乘直梯往返 12 楼并进出客房。在阳台上检查 W 和 S 与准星的方向、最高速度和 Tab 返回位置。酒店外壳开口及局部坐标在 `hotel-plan.js`，移动门和电梯在 `hotel-visit.js`，大堂、客房和人物在 `lobby.js`、`suite.js` 和 `hotel-people.js`，停车逻辑在 `parking.js`。
 

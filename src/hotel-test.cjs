@@ -240,12 +240,12 @@ const html = fs
       const point = (x, y, z) => nav.visit.group.localToWorld(visitor.clone().set(x, 8.15 + y, z))
       let t = 0
       const step = (dt) => play.update((t += dt), dt, day.state)
-      for (const plate of nav.visit.foods) {
+      const sample = (plate) => {
         const { name, x, y, z, yaw = 0 } = plate
-        if (loaded.has(name)) continue
+        if (loaded.has(name)) return
         const eye = point(x + 1.13 * Math.sin(yaw), 1.62, z + 1.13 * Math.cos(yaw))
         const pos = front.worldToLocal(eye.clone())
-        if (nav.visit.blocked(pos.x, pos.z, pos.y, false)) continue
+        if (nav.visit.blocked(pos.x, pos.z, pos.y, false)) return
         visitor.copy(pos)
         camera.position.copy(eye)
         camera.clearViewOffset()
@@ -259,10 +259,12 @@ const html = fs
         play.act('E')
         step(0.5)
         if (!play.purse.held) throw Error('portion disappeared before bite')
+        if (plate.utensil === 'plate') play.draw(0.03)
         step(0.6)
         if (play.purse.held || money !== play.purse.money) throw Error('finish ' + name)
         loaded.add(name)
       }
+      nav.visit.foods.forEach(sample)
       visitor.copy(origin)
       if (loaded.size !== 11) throw Error('found only ' + loaded.size + ' food types')
       const buffet = nav.visit.foods[3]
@@ -271,7 +273,11 @@ const html = fs
       if (taken !== 7 || buffet.available()) throw Error('buffet count')
       nav.visit.updateDay(day.state.day, 11.1)
       if (!buffet.available()) throw Error('buffet refill')
-      console.log('Hotel food OK · 11 menu entries, aim, take, eat, refill and balance')
+      nav.visit.updateDay(0.2, 4.1, 19)
+      nav.visit.foods.filter((f) => !f.buffet && !f.disabled).forEach(sample)
+      if (!loaded.has('神户牛排') || !loaded.has('大阪烧')) throw Error('missing dinner interaction')
+      visitor.copy(origin)
+      console.log('Hotel food OK · 11 lunch items and both dinner specials, aim, take, eat, refill and balance')
     })
     await p.evaluate(() => {
       const { nav, play, camera, front } = qa
@@ -285,15 +291,22 @@ const html = fs
         service(h)
         const closed = ![6.5, 11, 17].includes(h)
         const ready = restaurant.foods.filter((f) => f.available())
-        test(closed ? !ready.length : ready.length === 33, 'opening hours ' + h)
-        for (const f of ready.slice(3)) menu.add(f.name)
+        test(ready.length === (closed ? 0 : h === 17 ? 32 : 33), 'opening hours ' + h)
+        for (const f of ready) if (f.buffet) menu.add(f.name)
         if (closed)
           test(
             restaurant.foods.every((f) => f.disabled && f.take() === null),
             'closed meal',
           )
-        else test(ready[1].name === (h === 6.5 ? '味噌拉面' : '鲜虾握寿司'), 'wrong kitchen')
+        else if (h === 17) {
+          const specials = ready.filter((f) => !f.buffet)
+          test(specials.map((f) => f.name).join() === '神户牛排,大阪烧', 'wrong dinner')
+          test(specials.every((f) => f.utensil === 'plate'), 'missing dinner plates')
+          test(!play.purse.serve(specials[0]), 'take steak before closing')
+        } else test(ready[1].name === (h === 6.5 ? '味噌拉面' : '鲜虾握寿司'), 'wrong kitchen')
       }
+      test(play.purse.held?.name === '神户牛排' && play.purse.held.portion, 'lost dinner on closing')
+      play.purse.use()
       test(menu.size === 24, 'buffet rotation')
       service(8)
       test(!play.purse.serve(restaurant.foods[2]), 'egg')

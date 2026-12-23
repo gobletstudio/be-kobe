@@ -27,10 +27,9 @@ export function makeHeadlines(life, camera, front, dialogue) {
   let greeting
   // Use the same projection as the name tags. Held props have their own
   // camera and supply a clip-space point directly.
-  function placePrompt(node, { actor, anchor, clip, radius = 0.08 }) {
+  function placePrompt(node, { actor, anchor, clip, radius = 0.08, side = 'right' }) {
     if (node.hidden) return
-    let side = 'right',
-      gap = 16
+    let gap = 16
     if (clip) {
       point.copy(clip)
       gap += min(0.14 * innerWidth, 0.19 * innerHeight)
