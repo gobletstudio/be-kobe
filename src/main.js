@@ -1,3 +1,5 @@
+import './webkit-compat.js'
+import { handheld as lite } from './raster.js'
 import { setupLanguage, localizeTree, tr, lang } from './i18n.js'
 import * as T from 'three'
 import { makeFront, bearing, origin, local } from './promenade.js'
@@ -27,23 +29,34 @@ import { makeCinema } from './cinema.js'
 import { makeHanabi } from './hanabi.js'
 
 import { makeYatai } from './yatai.js'
-setupLanguage()
 const frame = document.querySelector('canvas')
+const loading = document.getElementById('loading')
+let failed = false
 function error() {
-  document.getElementById('loading').innerHTML =
-    '<strong>暂时无法启动 3D 画面</strong><span>请用支持 WebGL 2 的 Chrome 或 Edge 打开，并启用硬件加速。</span><button onclick="location.reload()">重新加载</button>'
-  localizeTree(document.getElementById('loading'))
+  if (failed) return
+  failed = true
+  loading.innerHTML =
+    '<strong>暂时无法启动 3D 画面</strong><span>请关闭其他标签页后重试。如果仍然打不开，请确认浏览器支持 WebGL 2。</span><button onclick="location.reload()">重新加载</button>'
+  localizeTree(loading)
   document.body.classList.remove('ready')
 }
 frame.addEventListener('webglcontextlost', (e) => {
   e.preventDefault()
   error()
 })
+// Let the browser paint the loader and reclaim temporary buffers between builders.
+async function stage(step) {
+  if (failed) throw new Error('WebGL context lost')
+  loading.querySelector('span').textContent = tr('正在载入神户港') + ' · ' + step + ' / 8'
+  await new Promise(resolve => setTimeout(resolve, 20))
+  if (failed) throw new Error('WebGL context lost')
+}
 async function main() {
-  const lite = matchMedia('(pointer:coarse)').matches
+  setupLanguage()
+  if (lite) await stage(1)
   const renderer = new T.WebGLRenderer({
     canvas: frame,
-    antialias: true,
+    antialias: !lite,
     powerPreference: 'high-performance',
     alpha: false,
     preserveDrawingBuffer: false,
@@ -74,19 +87,24 @@ async function main() {
   scene.add(sun, ambient, sun.target)
   const front = makeFront()
   scene.add(front)
+  if (lite) await stage(2)
   const params = new URLSearchParams(location.search)
   const seed = params.has('seed') ? Number(params.get('seed')) >>> 0 : crypto.getRandomValues(new Uint32Array(1))[0]
   const life = makeLife(seed),
     vehicles = makeVehicles(seed)
   const fireworks = makeHanabi(lite)
+  if (lite) await stage(3)
   const park = makePark(lite),
-    city = makeCity(),
-    people = makeResidents(life, park.ground, fireworks.focus),
-    piers = makeQuays(),
+    city = makeCity()
+  if (lite) await stage(4)
+  const people = makeResidents(life, park.ground, fireworks.focus)
+  if (lite) await stage(5)
+  const piers = makeQuays(),
     cafe = makeCafe()
   const quay = makeQuay50(vehicles)
   const extras = [quay, city, park, people, piers, cafe, vehicles, makePier(), makeOkura()]
   for (const o of extras) front.add(o.group)
+  if (lite) await stage(6)
   const obstacles = [[-7.23, 7.23, -0.94, 0.94], ...extras.flatMap((o) => o.obstacles)]
   const yatai = makeYatai(lite)
   obstacles.push(...yatai.obstacles)
@@ -106,6 +124,7 @@ async function main() {
   const sound = createSound()
   const day = makeDay(scene, sun, ambient, renderer, camera, hotel, skyline.group, front)
   const walls = [...obstacles, ...(cafe.doorBounds || [])]
+  if (lite) await stage(7)
   const visit = makeHotelVisit(sound)
   front.add(visit.group)
   const nav = controls(camera, renderer, sound, day, walls, life, vehicles, visit, piers.lifts)
@@ -136,7 +155,7 @@ async function main() {
     const w = innerWidth,
       h = innerHeight
     const pixelRatio =
-      Math.min(devicePixelRatio, 2, Math.sqrt((lite ? 1650000 : 4400000) / Math.max(1, w * h))) * resolution
+      Math.min(devicePixelRatio, lite ? 1.35 : 2, Math.sqrt((lite ? 640000 : 4400000) / Math.max(1, w * h))) * resolution
     renderer.setPixelRatio(pixelRatio)
     renderer.setSize(w, h, false)
     nav.resize(w, h)
@@ -148,6 +167,7 @@ async function main() {
     if (!document.hidden) nav.release()
   })
   function render(time) {
+    if (failed) return
     const dt = Math.min(0.158, Math.max(0, (time - prev) / 1000))
     prev = time
     if (document.hidden) {
@@ -191,6 +211,7 @@ async function main() {
     const eye = local(camera.position)
     camera.userData.spectator = !nav.player
     const room = insidePoint(eye.x, eye.z)
+    if (lite) visit.restaurant.details.visible = Math.hypot(room.x, room.z + 59, eye.y - 10) < 65
     const clearance = Math.min(17.5 - Math.abs(room.x), 1 - room.z, room.z + 73, eye.y - 7.4, 39.5 - eye.y)
     state.interior = T.MathUtils.smoothstep(clearance, -0.5, 1.35)
     waves(t, state)
@@ -205,6 +226,7 @@ async function main() {
     play.draw(dt)
     nav.afterFrame()
     if (frames === 0) {
+      if (renderer.getContext().isContextLost()) return error()
       document.body.classList.add('ready')
       console.info('Kobe | WebGL 2', renderer.info.render.triangles, 'triangles', renderer.info.render.calls, 'draws')
     }
@@ -226,6 +248,7 @@ async function main() {
     }
     requestAnimationFrame(render)
   }
+  if (lite) await stage(8)
   render(prev)
 }
 main().catch((e) => {

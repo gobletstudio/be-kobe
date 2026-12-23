@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { raster as canvas } from './raster.js'
 import { towerBase } from './port-tower.js'
 import { addClosed } from './door-signs.js'
 
@@ -81,12 +82,6 @@ export function makeCity() {
       group.add(mesh)
     }
     batches.clear()
-  }
-  function canvas(w, h) {
-    const node = document.createElement('canvas')
-    node.width = w
-    node.height = h
-    return node.getContext('2d')
   }
   function map(c) {
     const t = new T.CanvasTexture(c.canvas)

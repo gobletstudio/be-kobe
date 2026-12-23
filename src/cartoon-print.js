@@ -1,10 +1,9 @@
+import { raster } from './raster.js'
 // One continuous four-gore repeat. The top converges at the ferrule, so the
 // faces, paws and boats sit on the more vertical, wider part of the canopy.
 export function cartoonPrint(kind) {
-  const canvas = document.createElement('canvas')
-  canvas.width = 2048
-  canvas.height = 640
-  const c = canvas.getContext('2d')
+  const c = raster(2048, 640)
+  const canvas = c.canvas
   c.lineCap = c.lineJoin = 'round'
   const milk = '#fff9e8',
     gold = '#ffbd45',

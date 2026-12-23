@@ -35,16 +35,16 @@ export function makeCinema(renderer, lite, front) {
     }
     return focus
   }
-  const target = (samples = 0) =>
+  const target = (samples = 0, depthBuffer = false) =>
     new T.WebGLRenderTarget(1, 1, {
       colorSpace: T.SRGBColorSpace,
       samples,
-      depthBuffer: !!samples,
+      depthBuffer,
       generateMipmaps: false,
       minFilter: T.LinearFilter,
       magFilter: T.LinearFilter,
     })
-  const source = target(lite ? 2 : 4),
+  const source = target(lite ? 0 : 4, true),
     pyramid = Array.from({ length: 4 }, () => target())
   if (!lite) source.depthTexture = new T.DepthTexture(1, 1, T.UnsignedIntType)
   const ortho = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1),

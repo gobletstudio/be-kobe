@@ -35,6 +35,10 @@ See the hotel behind the white BE KOBE letters? You can walk there from the sign
 
 Each offline edition is **under 2 MB**. Download one file and open it in your browser.
 
+**手机体验**　直接打开[神户港](https://gobletstudio.github.io/be-kobe/)。手机会自动分 8 步载入场景。用左侧摇杆移动，滑动右侧画面转向。横屏可以看到更宽的海岸线。
+
+**On a phone**　[Open the harbor](https://gobletstudio.github.io/be-kobe/?lang=en). The scene loads in eight stages. Use the joystick on the left to walk and swipe on the right to look around. Rotate your phone for a wider view of the waterfront.
+
 [中文开发分享](#中文开发分享) · [English walkthrough](#english-walkthrough) · [场景数据 / Scene data](#scene-data) · [本地构建 / Build](#build)
 
 ![黄昏，从 1206 客房阳台看向美利坚公园和神户港塔 / Meriken Park and Kobe Port Tower at dusk from the balcony of room 1206](docs/images/balcony.jpg)

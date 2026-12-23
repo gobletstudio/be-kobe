@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { handheld, raster } from './raster.js'
 
 // Original miniature editions. Each illustration is reused on the cover,
 // as a chapter plate, and as an engraving in the corresponding newspaper.
@@ -174,10 +175,8 @@ const roman = 'Georgia,serif',
 let sharedMap
 function printShop() {
   if (sharedMap) return sharedMap
-  const sheet = document.createElement('canvas')
-  sheet.width = 5 * width
-  sheet.height = 8 * height
-  const c = sheet.getContext('2d')
+  const density = handheld ? 0.25 : 1
+  const c = raster(5 * width, 8 * height, density)
   function box(x, y, w, h, col) {
     c.fillStyle = col
     c.fillRect(x, y, w, h)
@@ -224,7 +223,7 @@ function printShop() {
     return words
   }
   function tile(id) {
-    c.setTransform(1, 0, 0, 1, 0, 0)
+    c.setTransform(density, 0, 0, density, 0, 0)
     const ox = width * (id % 5),
       oy = height * Math.floor(id / 5)
     box(ox, oy, width, height, '#fff')
@@ -518,7 +517,7 @@ function printShop() {
       c.restore()
     }
   }
-  sharedMap = new T.CanvasTexture(sheet)
+  sharedMap = new T.CanvasTexture(c.canvas)
   sharedMap.colorSpace = T.SRGBColorSpace
   sharedMap.anisotropy = 4
   return sharedMap

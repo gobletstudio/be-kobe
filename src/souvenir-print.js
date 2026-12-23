@@ -1,10 +1,9 @@
+import { raster } from './raster.js'
 // Four gores are printed twice around each umbrella. The upper edge of the
 // sheet meets at the ferrule, so the wider lettering stays near the hem.
 export function souvenirPrint(kind) {
-  const page = document.createElement('canvas')
-  page.width = 2048
-  page.height = 640
-  const p = page.getContext('2d')
+  const p = raster(2048, 640)
+  const page = p.canvas
   const cream = '#fff1d6',
     honey = '#e3b876',
     pine = '#183e35',

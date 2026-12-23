@@ -37,7 +37,7 @@ function weatherField() {
 // Bake the cloud cover and the two sides' light transmission into a skydome
 // once. A separate layer of ice clouds can drift at its own altitude and speed.
 export function makeClouds(renderer, lite) {
-  const width = Math.min(renderer.capabilities.maxTextureSize, lite ? 2048 : 4096)
+  const width = Math.min(renderer.capabilities.maxTextureSize, lite ? 1024 : 4096)
   const target = new T.WebGLRenderTarget(width, width / 4, {
     depthBuffer: false,
     wrapS: T.RepeatWrapping,

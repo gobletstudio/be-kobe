@@ -7,6 +7,7 @@
   "scripts": {
     "test:languages": "node languages-test.mjs",
     "test:split": "node split-test.cjs",
+    "test:mobile": "node mobile-test.cjs",
     "test:hotel": "node build.cjs && node hotel-test.cjs && node lift-test.cjs && node sushi-test.js && node breakfast-test.js && node offline51.cjs",
     "build": "node build.cjs",
     "publish:local": "node build.cjs --publish",

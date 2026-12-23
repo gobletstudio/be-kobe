@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { addClosed } from './door-signs.js'
+import { copyArea } from './raster.js'
 
 const { PI, sin, cos, hypot } = Math
 const ivory = 0xf9f7eb,
@@ -57,7 +58,7 @@ function paintPanels(canvas) {
   emblem(145, 124, 181, '#ff5846')
   text('KOBE PORT TOWER', 1122, 129, 175, 1702, '#fff8e9')
   glow.globalAlpha = 0.89
-  glow.drawImage(c.canvas, 0, 0, 2048, 246, 0, 0, 2048, 246)
+  copyArea(glow, c.canvas, 2048, 1024, 0, 0, 2048, 246)
   glow.globalAlpha = 1
 
   for (let i = 0; i < 4; i++) {
@@ -97,7 +98,7 @@ function paintPanels(canvas) {
     text(i ? 'T O W E R' : 'K O B E  P O R T', x + (i ? 84 : 149), 682, 18, 173, '#fffef3')
   }
   glow.globalAlpha = 0.62
-  glow.drawImage(c.canvas, 0, 512, 512, 438, 0, 512, 512, 438)
+  copyArea(glow, c.canvas, 2048, 1024, 0, 512, 512, 438)
   glow.globalAlpha = 1
 
   rect('#f4eddf', 512, 512, 304, 438)
@@ -124,9 +125,9 @@ function paintPanels(canvas) {
   text('神 戸 夜 景', 984, 558, 38, 248, '#ffeac2')
   text('KOBE AT NIGHT', 984, 903, 27, 270, '#ffecd0')
   glow.globalAlpha = 0.76
-  glow.drawImage(c.canvas, 512, 512, 304, 438, 512, 512, 304, 438)
+  copyArea(glow, c.canvas, 2048, 1024, 512, 512, 304, 438)
   glow.globalAlpha = 0.92
-  glow.drawImage(c.canvas, 832, 512, 304, 438, 832, 512, 304, 438)
+  copyArea(glow, c.canvas, 2048, 1024, 832, 512, 304, 438)
   glow.globalAlpha = 1
   rect('#deded7', 1152, 512, 496, 436)
   for (let i = 0; i < 20; i++) rect(fade(514 + i * 21, 21, '#5a656b', '#c2c5c7'), 1152, 514 + i * 21, 496, 20)

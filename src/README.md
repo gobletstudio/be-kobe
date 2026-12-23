@@ -270,6 +270,10 @@ npm run build
 
 From `src/`, run `npm run test:split` to test all three offline files in a browser. Run `npm run publish:local` to copy the three editions and the launcher to the repository root.
 
+用 `npm run test:mobile` 在 Chrome 模拟触屏环境中检查首帧画布占用、机位切换、餐厅近景、横屏和 WebGL 中断提示。安装 Playwright 的 WebKit 后可运行 `npm run test:mobile -- --webkit`，同时测试旧版浏览器缺少部分接口时的兼容处理。模拟环境无法重现 iPhone 的进程内存限制。
+
+Run `npm run test:mobile` in Chrome to check the canvas budget, touch controls, restaurant close-ups, rotation and WebGL loss handling. With Playwright WebKit installed, `npm run test:mobile -- --webkit` also exercises older browser API fallbacks. Emulation does not reproduce iPhone process memory limits.
+
 开发检查可运行 `npm test`。在装有 Chrome 的 Windows 电脑上，`npm run test:hotel` 会构建离线版，检查酒店步行路线、三部电梯、三餐的制作与补餐、11 种午餐菜品和 2 种晚餐特色菜的取用，以及离线 HTML 的键盘操作。还会检查烟火遮挡、两种电梯内的视角控制、骑车时滚轮调距、刹车和再次上车，并逐帧核对握把和脚踏的接触位置。
 
 项目使用 Three.js 0.180.0 和 esbuild 0.28.2。人群避让在 `crowd.js`，坐姿和合影动作在 `poses.js`，店员排班和路线在 `shifts.js`，柜台接待、商品和摊位在 `shops.js`、`purchases.js`、`daylight.js` 和 `yatai.js`。机位、行走和自动漫游在 `nav.js`。双人取景站位在 `photo-sites.js`。座位、驾驶和车内动作见 `cabin.js`、`upholstery.js`。昼夜在 `sun.js`。水面、云层、远山和海鸟在 `bay.js`。场景模型分布在 `promenade.js`、`park.js`、`quays.js`、`waterside.js`、`vehicles.js`、`okura.js`、`cafe.js`、`city.js`、`hotel.js`、`balconies.js`、`quay50.js`、`liners.js`、`restaurant.js`、`port-cars.js` 和 `skyline.js`。访客日程、步道和车辆调度分别见 `life.js`、`routes.js` 和 `transport.js`。人物骨架与着色在 `residents.js` 和 `portraits.js`，发型与手势由 `coiffure.js` 和 `hands.js` 生成。`wardrobe.js`、`garments.js`、`jewels.js` 负责服装和配饰。`books.js`、`props.js`、`dogs.js` 和 `seats.js` 负责随身物品、犬只和长椅。夜市摊位、野餐和花火在 `yatai.js`、`picnic.js` 和 `hanabi.js`。观赏区与花火中心使用 `viewing.js` 的位置，骑行几何由 `cycling.js` 定义，店员动作见 `service.js`。招牌文字由 `letters.js` 生成，色彩和光晕在 `cinema.js` 调整。环境音在 `sound.js`。

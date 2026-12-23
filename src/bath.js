@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { Reflector } from 'three/addons/objects/Reflector.js'
+import { handheld as lite } from './raster.js'
 
 export const reflectionLayer = 7
 
@@ -197,12 +198,11 @@ export function installBath({ group, solid, glass, box, soft, mesh, cylinder, li
   // secondary camera sees just this floor and the guest, never the sea pass.
   const width = 1.123,
     height = 1.049
-  const lite = matchMedia('(pointer:coarse)').matches
   const mirror = new Reflector(new T.PlaneGeometry(width, height), {
     color: 0xbcbdbd,
     textureWidth: 1,
     textureHeight: 1,
-    multisample: lite ? 2 : 4,
+    multisample: lite ? 0 : 4,
   })
   const target = mirror.getRenderTarget()
   target.texture.type = T.UnsignedByteType
@@ -252,7 +252,7 @@ export function installBath({ group, solid, glass, box, soft, mesh, cylinder, li
     )
     // Use physical pixels, quantised to avoid reallocating on head bob.
     const focal = renderer.getDrawingBufferSize(pixels).y * camera.projectionMatrix.elements[5] * 0.5
-    const desired = T.MathUtils.clamp((1.12 * width * focal) / distance, 384, lite ? 1152 : 2048)
+    const desired = T.MathUtils.clamp((1.12 * width * focal) / distance, 384, lite ? 768 : 2048)
     if (desired > target.width * 1.04 || desired < target.width * 0.7) {
       const size = Math.ceil(desired / 128) * 128
       target.setSize(size, Math.round((size * height) / width))

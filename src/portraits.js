@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { handheld, raster } from './raster.js'
 
 // The six independent selectors use the same shelf order. 0–19 are adult
 // women, 20–37 adult men, 38–49 children. Slot zero retains the promenade
@@ -245,16 +246,15 @@ export function portrait(feminine = false) {
     portraits.set(feminine, map)
     return map
   }
-  const sheet = document.createElement('canvas')
-  sheet.width = 3840
-  sheet.height = 1920
-  const c = sheet.getContext('2d')
+  const density = handheld ? 0.25 : 1
+  const c = raster(3840, 1920, density)
   for (let look = 0; look < appearanceCount; look++) {
     const feminine = look < 20,
       kid = look >= 38,
       classic = look === 0
     const lashes = feminine || (kid && look % 2 === 0)
-    const tile = (x, y, s) => c.setTransform(s, 0, 0, s, 384 * (look % 10) + x, 384 * Math.floor(look / 10) + y)
+    const tile = (x, y, s) => c.setTransform(s * density, 0, 0, s * density,
+      (384 * (look % 10) + x) * density, (384 * Math.floor(look / 10) + y) * density)
     const round = look % 5,
       row = Math.floor(look / 5)
     const oval = (x, y, a, b, col) => {
@@ -613,7 +613,7 @@ export function portrait(feminine = false) {
       for (let k = 0; k < 3; k++)
         line('#cf645768', 0.54, -4 + k * 3.4, 1.5, -3 + k * 3.4, 0.13, -3 + k * 3.4, 0.01, -2 + k * 3.4, -1.8)
   }
-  const map = new T.CanvasTexture(sheet)
+  const map = new T.CanvasTexture(c.canvas)
   map.userData.faces = true
   map.userData.feminine = feminine
   map.colorSpace = T.SRGBColorSpace

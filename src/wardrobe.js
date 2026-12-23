@@ -523,8 +523,9 @@ function fabricAtlas() {
     atlas.beginPath()
     atlas.rect(x - 8, y - 8, 256, 256)
     atlas.clip()
-    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) atlas.drawImage(c.canvas, x + i * N, y + j * N)
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) atlas.drawImage(c.canvas, x + i * N, y + j * N, N, N)
     atlas.restore()
+    c.canvas.width = 1
   }
   return texture(atlas.canvas)
 }

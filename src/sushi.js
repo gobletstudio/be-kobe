@@ -287,7 +287,7 @@ function art(g, ctx, x, y, z, w, h, tilt = 0) {
   g.add(panel)
   return panel
 }
-function text(ctx, copy, x, y, size, color, family = 'Microsoft YaHei, Meiryo, sans-serif', maxWidth = ctx.canvas.width) {
+function text(ctx, copy, x, y, size, color, family = 'Microsoft YaHei, Meiryo, sans-serif', maxWidth = ctx.canvas.width / ctx.getTransform().a) {
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.font = 'bold ' + size + 'px ' + family

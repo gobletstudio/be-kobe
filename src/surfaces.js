@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { handheld, raster } from './raster.js'
 export function randomize(seed) {
   return () => {
     seed = (Math.imul(1664525, seed) + 1013904223) | 0
@@ -9,22 +10,19 @@ export function texture(canvas, repeat = 1, linear = false) {
   const t = new T.CanvasTexture(canvas)
   t.wrapS = t.wrapT = T.RepeatWrapping
   t.repeat.set(repeat, repeat)
-  t.anisotropy = 8
+  t.anisotropy = handheld ? 2 : 8
   if (!linear) t.colorSpace = T.SRGBColorSpace
   return t
 }
-export function canvas(w, h = w) {
-  const c = document.createElement('canvas')
-  c.width = w
-  c.height = h
-  return c.getContext('2d', { willReadFrequently: true })
+export function canvas(w, h = w, density) {
+  return raster(w, h, density, { willReadFrequently: true })
 }
 export function materialMap(size, draw, noise = 0) {
   const ctx = canvas(size)
   draw(ctx)
   if (noise) {
     const rng = randomize(79242),
-      image = ctx.getImageData(0, 0, size, size),
+      image = ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height),
       d = image.data
     for (let i = 0; i < d.length; i += 4) {
       let v = (rng() + rng() - 1) * noise
@@ -99,7 +97,7 @@ export function paving() {
   return map
 }
 export function stone() {
-  const n = 1024,
+  const n = handheld ? 384 : 1024,
     m = 23,
     u = n / m,
     rng = randomize(917),
@@ -110,7 +108,7 @@ export function stone() {
     rng() ** 0.66 * 67 + 176,
     rng() * 19 - 10,
   ])
-  const c = canvas(n),
+  const c = canvas(n, n, 1),
     img = c.createImageData(n, n),
     d = img.data
   for (let y = 0; y < n; y++)
@@ -132,7 +130,7 @@ export function stone() {
             hit = pt
           } else b = Math.min(b, dist)
         }
-      const gap = (Math.sqrt(b) - Math.sqrt(a)) * u,
+      const gap = (Math.sqrt(b) - Math.sqrt(a)) * u * (1024 / n),
         edge = Math.min(1, Math.max(0, gap - 2.79 - rng() * 1.3))
       let v = hit[2] + (rng() + rng() - 1) * 23 + (gap < 5 ? 14 : 0),
         k = (1 - edge) * (13 + 14 * rng()),

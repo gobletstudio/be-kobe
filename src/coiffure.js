@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { handheld } from './raster.js'
 
 // One shared head of hair per cut. Positions below are in millimetres.
 // The locks are lenticular sweeps, with slim tapered strokes following
@@ -92,6 +93,8 @@ export function haircut(style = 'part') {
   const gaussian = (s) => exp(-s * s)
   const shake = (n) => 0.5 + 0.5 * sin(n * 1487.73 + 731.429)
   function surface(n, m, get, flip = false) {
+    // Only decimate along the lock. The cross section has a fixed sample table.
+    if (handheld && n >= 10) n = max(8, Math.ceil(n * 0.55))
     const first = points.length / 3
     for (let i = 0; i <= n; i++)
       for (let j = 0; j <= m; j++) {

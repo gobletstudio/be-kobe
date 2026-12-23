@@ -20,6 +20,7 @@ import {
 } from './poses.js'
 import * as T from 'three'
 import { haircut } from './coiffure.js'
+import { handheld } from './raster.js'
 import { daylight } from './daylight.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
@@ -366,7 +367,8 @@ export function makeResidents(life, groundY, focus) {
   detailMats.broadFace = detailMats.head
   for (const style of ['hat', ...Array.from({ length: 50 }, (_, i) => i)]) {
     const key = 'hair-' + style
-    shape[key] = haircut(style)
+    // Share the hat cut until a close-up actually needs this visitor's hair.
+    shape[key] = handheld && style !== 'hat' ? shape['hair-hat'] : haircut(style)
     detailMats[key] = detailMats.hair
     simplified[key] = 'broadHair'
   }
@@ -418,6 +420,8 @@ export function makeResidents(life, groundY, focus) {
       if (dynamic) {
         mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
         mesh.frustumCulled = false
+        if (handheld && level === 1 && key.startsWith('hair-') && key !== 'hair-hat')
+          mesh.userData.pendingCut = Number(key.slice(5))
         batches.push([mesh, arr, level, new Int32Array(arr.length).fill(-1)])
       }
       for (let i = 0; i < arr.length; i++) {
@@ -1243,6 +1247,10 @@ export function makeResidents(life, groundY, focus) {
       }
       mesh.count = n
       mesh.visible = n > 0
+      if (n && mesh.userData.pendingCut !== undefined) {
+        mesh.geometry = haircut(mesh.userData.pendingCut)
+        delete mesh.userData.pendingCut
+      }
       if (n) mesh.instanceMatrix.needsUpdate = true
       if (changed) mesh.instanceColor.needsUpdate = true
     }

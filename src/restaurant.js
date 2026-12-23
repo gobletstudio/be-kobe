@@ -5,6 +5,7 @@ import { makeIsland, mealAt } from './island-service.js'
 import { lang } from './i18n.js'
 import * as T from 'three'
 import { canvas, texture, randomize } from './surfaces.js'
+import { handheld } from './raster.js'
 
 const { PI, sin, cos, abs, sqrt, max, min } = Math
 const tau = PI * 2
@@ -229,7 +230,7 @@ function panorama(port) {
   paper.addColorStop(0.77, 'rgba(254,227,183,.13)')
   paper.addColorStop(1, 'rgba(255,242,199,.69)')
   rect(0, 0, 2048, 384, paper)
-  const img = c.getImageData(0, 0, 2048, 384)
+  const img = c.getImageData(0, 0, c.canvas.width, c.canvas.height)
   for (let i = 0; i < img.data.length; i += 4) {
     const v = (rnd() + rnd() - 1) * 46
     img.data[i] += v
@@ -777,7 +778,11 @@ export function makeRestaurant() {
   vestibule()
   const { platter, plates, crock, foods, restock } = makeBuffet({ draw, box, disc, oval, mat, body, panel, repeat })
   const island = makeIsland(), bar = makeDrinks()
-  group.add(island.group, bar.group)
+  // Keep the windows, terrace and building silhouette in distant views.
+  // A parent switch preserves the individual serving and restocking states.
+  const details = handheld ? new T.Group() : group
+  if (handheld) group.add(details)
+  details.add(island.group, bar.group)
   blocks.push(...island.blocks)
   foods.push(...island.foods)
   pool(0, -55.75, 3.38, 2)
@@ -913,7 +918,7 @@ export function makeRestaurant() {
       const mesh = (s.mesh = new T.InstancedMesh(s.g, s.m, matrices.length))
       matrices.forEach((pose, i) => mesh.setMatrixAt(i, pose))
       mesh.name = key
-      group.add(mesh)
+      details.add(mesh)
     }
   }
   bins.clear()
@@ -928,5 +933,5 @@ export function makeRestaurant() {
     island.update(dt, sun, service)
     bar.update(dt, sun)
   }
-  return { group, blocks, seats, foods, drinks: bar.drinks, update }
+  return { group, details, blocks, seats, foods, drinks: bar.drinks, update }
 }

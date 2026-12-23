@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { souvenirDisplay } from './souvenir-display.js'
 import { ao, canvas, texture, planeUV, randomize, materialMap } from './surfaces.js'
+import { copyArea } from './raster.js'
 
 export function makeCafe() {
   const group = new T.Group(),
@@ -435,7 +436,7 @@ export function makeCafe() {
       K = X + 192
     plate(X, 0, 384, 512, parchment)
     caption(K, 49, 'H A R B O R   C O F F E E', 23, inks[i])
-    paperArt.drawImage(c.canvas, 0, 590, 900, 544, X + 19, 86, 346, 206)
+    copyArea(paperArt, c.canvas, 2048, 2048, 0, 590, 900, 544, X + 19, 86, 346, 206)
     plate(X + 19, 291, 346, 57, inks[i])
     caption(K, 322, '0' + (i + 1) + '    /    K O B E', 27, cream)
     caption(K, 398, roastNames[i], 48, inks[i])

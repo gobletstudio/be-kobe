@@ -179,9 +179,9 @@ export function makeScreens(parent, menus) {
   const hours = timetable()
   const rollers = menus.map(({ material }) => {
     const map = material.map
-    const strip = canvas(hours.width, hours.height * 2)
-    strip.drawImage(map.image, 0, 0)
-    strip.drawImage(hours, 0, hours.height)
+    const strip = canvas(1536, 512)
+    strip.drawImage(map.image, 0, 0, 1536, 256)
+    strip.drawImage(hours, 0, 256, 1536, 256)
     map.image = strip.canvas
     map.repeat.y = 0.5
     map.needsUpdate = true

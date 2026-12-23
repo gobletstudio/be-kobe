@@ -1347,9 +1347,9 @@
   "Unable to start the 3D scene",
   "3D表示を開始できません"
  ],
- "请用支持 WebGL 2 的 Chrome 或 Edge 打开，并启用硬件加速。": [
-  "Open in Chrome or Edge with WebGL 2 and hardware acceleration enabled.",
-  "WebGL 2 対応の Chrome または Edge でハードウェアアクセラレーションを有効にしてください。"
+ "请关闭其他标签页后重试。如果仍然打不开，请确认浏览器支持 WebGL 2。": [
+  "Close other tabs and try again. If the scene still won’t load, check that your browser supports WebGL 2.",
+  "他のタブを閉じて、もう一度お試しください。開けない場合は、ブラウザが WebGL 2 に対応しているかご確認ください。"
  ],
  "重新加载": [
   "Reload",

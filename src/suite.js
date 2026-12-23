@@ -143,7 +143,7 @@ export function makeSuite() {
     const a = canvas(w, h)
     draw(a, w, h)
     if (noise) {
-      const data = a.getImageData(0, 0, w, h),
+      const data = a.getImageData(0, 0, a.canvas.width, a.canvas.height),
         ch = data.data
       for (let i = 0; i < ch.length; i += 4) {
         const k = (rand() - 0.5) * noise
