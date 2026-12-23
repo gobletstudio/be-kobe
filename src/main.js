@@ -31,10 +31,22 @@ import { makeHanabi } from './hanabi.js'
 import { makeYatai } from './yatai.js'
 const frame = document.querySelector('canvas')
 const loading = document.getElementById('loading')
+const track = document.getElementById('loadTrack')
+const steps = [
+  '绘制天空与海岸',
+  '准备港口交通',
+  '搭建公园与街区',
+  '生成行人',
+  '布置码头与咖啡馆',
+  '搭建夜市与天际线',
+  '布置酒店内景',
+  '渲染第一帧',
+]
 let failed = false
 function error() {
   if (failed) return
   failed = true
+  loading.setAttribute('role', 'alert')
   loading.innerHTML =
     '<strong>暂时无法启动 3D 画面</strong><span>请关闭其他标签页后重试。如果仍然打不开，请确认浏览器支持 WebGL 2。</span><button onclick="location.reload()">重新加载</button>'
   localizeTree(loading)
@@ -44,16 +56,24 @@ frame.addEventListener('webglcontextlost', (e) => {
   e.preventDefault()
   error()
 })
-// Let the browser paint the loader and reclaim temporary buffers between builders.
+// The document is the first completed task. Only a successful render earns 100%.
+function progress(step) {
+  const percent = Math.round(100 * step / (steps.length + 1))
+  document.getElementById('loadLabel').textContent = tr(steps[step - 1] ?? '欢迎来到神户港')
+  document.getElementById('loadPercent').textContent = percent + '%'
+  track.setAttribute('aria-valuenow', percent)
+  track.style.setProperty('--loaded', percent / 100)
+}
 async function stage(step) {
   if (failed) throw new Error('WebGL context lost')
-  loading.querySelector('span').textContent = tr('正在载入神户港') + ' · ' + step + ' / 8'
-  await new Promise(resolve => setTimeout(resolve, 20))
+  progress(step)
+  // Give the browser a paint between synchronous scene builders.
+  await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)))
   if (failed) throw new Error('WebGL context lost')
 }
 async function main() {
   setupLanguage()
-  if (lite) await stage(1)
+  await stage(1)
   const renderer = new T.WebGLRenderer({
     canvas: frame,
     antialias: !lite,
@@ -87,24 +107,24 @@ async function main() {
   scene.add(sun, ambient, sun.target)
   const front = makeFront()
   scene.add(front)
-  if (lite) await stage(2)
+  await stage(2)
   const params = new URLSearchParams(location.search)
   const seed = params.has('seed') ? Number(params.get('seed')) >>> 0 : crypto.getRandomValues(new Uint32Array(1))[0]
   const life = makeLife(seed),
     vehicles = makeVehicles(seed)
   const fireworks = makeHanabi(lite)
-  if (lite) await stage(3)
+  await stage(3)
   const park = makePark(lite),
     city = makeCity()
-  if (lite) await stage(4)
+  await stage(4)
   const people = makeResidents(life, park.ground, fireworks.focus)
-  if (lite) await stage(5)
+  await stage(5)
   const piers = makeQuays(),
     cafe = makeCafe()
   const quay = makeQuay50(vehicles)
   const extras = [quay, city, park, people, piers, cafe, vehicles, makePier(), makeOkura()]
   for (const o of extras) front.add(o.group)
-  if (lite) await stage(6)
+  await stage(6)
   const obstacles = [[-7.23, 7.23, -0.94, 0.94], ...extras.flatMap((o) => o.obstacles)]
   const yatai = makeYatai(lite)
   obstacles.push(...yatai.obstacles)
@@ -124,7 +144,7 @@ async function main() {
   const sound = createSound()
   const day = makeDay(scene, sun, ambient, renderer, camera, hotel, skyline.group, front)
   const walls = [...obstacles, ...(cafe.doorBounds || [])]
-  if (lite) await stage(7)
+  await stage(7)
   const visit = makeHotelVisit(sound)
   front.add(visit.group)
   const nav = controls(camera, renderer, sound, day, walls, life, vehicles, visit, piers.lifts)
@@ -227,6 +247,7 @@ async function main() {
     nav.afterFrame()
     if (frames === 0) {
       if (renderer.getContext().isContextLost()) return error()
+      progress(steps.length + 1)
       document.body.classList.add('ready')
       console.info('Kobe | WebGL 2', renderer.info.render.triangles, 'triangles', renderer.info.render.calls, 'draws')
     }
@@ -248,7 +269,7 @@ async function main() {
     }
     requestAnimationFrame(render)
   }
-  if (lite) await stage(8)
+  await stage(8)
   render(prev)
 }
 main().catch((e) => {

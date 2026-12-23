@@ -3,15 +3,15 @@
     "edition": "cn",
     "releaseFile": "dist/BE-KOBE-v0.5.0-CN.html",
     "projectModules": 116,
-    "sourceBytes": 1991455,
-    "lines": 48669,
-    "total": 1778791,
+    "sourceBytes": 1992087,
+    "lines": 48690,
+    "total": 1781995,
     "distribution": {
-      "project": 1153875,
+      "project": 1154334,
       "three": 570472,
       "bundler": 12,
       "gamesCss": 9271,
-      "htmlWithInlineCssAndNotices": 45161
+      "htmlWithInlineCssAndNotices": 47906
     }
   },
   "result": {

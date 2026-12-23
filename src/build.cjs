@@ -68,10 +68,16 @@ async function build(publish) {
   const notices = '<!-- Gimei | https://github.com/willnet/gimei\n' + read('Gimei-LICENSE.txt') +
     ' -->\n<!-- Three.js | ' + read('node_modules/three/LICENSE') + ' -->\n'
   const output = {}
+  const loadingText = '正在载入神户港'
+  const [en, jp] = JSON.parse(read('locales/ui.json'))[loadingText]
+  const loader = { cn: loadingText, en, jp }
   for (const lang of editions) {
     const bundle = (await compile(lang)).outputFiles[0].text
     const name = 'BE-KOBE-v0.5.0-' + lang.toUpperCase() + '.html'
-    output[name] = html.replace('<!-- BUNDLE -->', () =>
+    // The loading screen is visible while the single-file script is still in transit.
+    const page = html.replace(loadingText, loader[lang])
+      .replace('<html lang="zh-CN">', '<html lang="' + ({ cn: 'zh-CN', jp: 'ja', en: 'en' })[lang] + '">')
+    output[name] = page.replace('<!-- BUNDLE -->', () =>
       notices + '<script>' + bundle.replace(/<\/script/gi, '<\\/script') + '</script>')
   }
   output['index.html'] = read('entry.html')

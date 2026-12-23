@@ -7,6 +7,42 @@
   "Loading Kobe Port",
   "神戸港を読み込み中"
  ],
+ "绘制天空与海岸": [
+  "Painting the sky and coast",
+  "空と海岸を描画中"
+ ],
+ "准备港口交通": [
+  "Setting up traffic",
+  "港の交通を準備中"
+ ],
+ "搭建公园与街区": [
+  "Building the park and streets",
+  "公園と街並みを生成中"
+ ],
+ "生成行人": [
+  "Creating pedestrians",
+  "通行人を生成中"
+ ],
+ "布置码头与咖啡馆": [
+  "Setting up the pier and café",
+  "桟橋とカフェを準備中"
+ ],
+ "搭建夜市与天际线": [
+  "Building the stalls and skyline",
+  "屋台と遠景を生成中"
+ ],
+ "布置酒店内景": [
+  "Furnishing the hotel",
+  "ホテルの内装を準備中"
+ ],
+ "渲染第一帧": [
+  "Rendering the first frame",
+  "最初の画面を描画中"
+ ],
+ "欢迎来到神户港": [
+  "Welcome to Kobe Harbor",
+  "神戸港へようこそ"
+ ],
  "禁止通行": [
   "No entry",
   "通行禁止"

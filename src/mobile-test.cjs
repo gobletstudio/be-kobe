@@ -71,6 +71,22 @@ async function run() {
       delete Object.hasOwn
       delete CanvasRenderingContext2D.prototype.roundRect
     })
+    const bar = page.locator('#loading [role="progressbar"]')
+    assert.ok(await bar.isVisible(), 'The loader must appear before the scene script arrives')
+    assert.equal(await bar.getAttribute('aria-valuemin'), '0')
+    assert.equal(await bar.getAttribute('aria-valuemax'), '100')
+    assert.equal(await bar.getAttribute('aria-valuenow'), null, 'Download progress should be indeterminate')
+    await bar.evaluate(element => {
+      window.loadSteps = []
+      const observer = new MutationObserver(() => {
+        window.loadSteps.push({
+          value: Number(element.getAttribute('aria-valuenow')),
+          text: document.getElementById('loadPercent').textContent.trim(),
+          ready: document.body.classList.contains('ready'),
+        })
+      })
+      observer.observe(element, { attributeFilter: ['aria-valuenow'] })
+    })
     await page.addScriptTag({ content: bundle.outputFiles[0].text })
     await page.waitForFunction(() => window.firstFrame || document.querySelector('#loading button'), null, { timeout: 90000 })
     assert.deepEqual(errors, [])
@@ -81,7 +97,16 @@ async function run() {
     assert.ok(stats.canvasMiB > 0 && stats.canvasMiB <= 100, 'Scene CanvasTexture budget exceeded or unavailable')
     assert.equal(stats.diningDetails, false, 'Close-up restaurant details should start hidden')
     assert.ok(stats.frame[0] * stats.frame[1] <= 640000, 'Drawing buffer budget exceeded')
-    assert.match(await page.locator('#loading span').textContent(), /8 \/ 8$/)
+    const steps = await page.evaluate(() => window.loadSteps)
+    assert.equal(steps.length, 9, 'Expected eight loading stages and the first frame')
+    let previous = -1
+    for (const { value, text, ready } of steps) {
+      assert.ok(value > previous && value <= 100, 'Loading progress must increase')
+      assert.equal(text, value + '%')
+      assert.equal(ready, value === 100, 'Completion must coincide with the first frame')
+      previous = value
+    }
+    assert.equal(previous, 100)
     await page.locator('#dock #viewBtn').tap()
     await page.locator('#views').waitFor()
     await page.locator('#views [data-close]').tap()
@@ -99,6 +124,7 @@ async function run() {
       document.querySelector('canvas').dispatchEvent(new Event('webglcontextlost', { cancelable: true }))
     })
     await page.locator('#loading button').waitFor()
+    assert.equal(await bar.count(), 0, 'The retry screen should replace the progress bar')
     assert.equal(await page.locator('body.ready').count(), 0)
     assert.deepEqual(errors, [])
     console.log('Touch toolbar, landscape resize and context loss UI OK')

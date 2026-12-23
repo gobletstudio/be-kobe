@@ -44,15 +44,14 @@
         align-content: center;
         justify-items: center;
         gap: 10px;
-        background: linear-gradient(#0a4d82, #318abe 71%, #71b6d9);
-        transition: opacity 0.48s;
+        background: linear-gradient(#093f70, #15699e 62%, #65b3d8);
         z-index: 10;
       }
       #loading strong {
         letter-spacing: 4px;
         font-size: 21px;
       }
-      #loading span {
+      #loading > span {
         text-align: center;
         max-width: 34em;
         font-variant-numeric: tabular-nums;
@@ -68,10 +67,70 @@
         height: 44px;
         margin-top: 12px;
       }
-      #loading svg {
+      #loading > svg {
         width: 48px;
         height: 48px;
         animation: rock 1.9s infinite ease-in-out;
+      }
+      #loadMeter {
+        width: min(300px, 76vw);
+        margin-top: 38px;
+      }
+      #loadTrack {
+        position: relative;
+        height: 6px;
+        background: #032d5366;
+        border-radius: 6px;
+      }
+      #loadTrack::before,
+      #loadTrack::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+      }
+      #loadTrack::before {
+        background: linear-gradient(90deg, #ffcf7c, #fff1be);
+        box-shadow: 0 0 10px #ffd89566;
+        transform-origin: left;
+        transform: scaleX(var(--loaded, 0));
+      }
+      #loadTrack:not([aria-valuenow])::after {
+        background: linear-gradient(90deg, transparent 28%, #ffedb7 50%, transparent 72%) 100% 0 / 250% 100%;
+        animation: loadSweep 1.6s ease-in-out infinite;
+      }
+      @keyframes loadSweep {
+        to { background-position: 0 0; }
+      }
+      #loadFerry {
+        position: absolute;
+        bottom: 11px;
+        width: 100%;
+        line-height: 0;
+        transform: translateX(calc(100% * var(--loaded, 0)));
+      }
+      #loadFerry svg {
+        width: 36px;
+        height: 18px;
+        margin-left: -18px;
+      }
+      #loadTrack::before, #loadFerry {
+        transition: transform 0.24s ease-out;
+      }
+      #loadCaption {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+        margin-top: 12px;
+        font-size: 14px;
+        line-height: 1.5;
+        letter-spacing: 0.04em;
+      }
+      #loadPercent {
+        font-variant-numeric: tabular-nums;
+        color: #ffedb7;
+        font-weight: 600;
       }
       @keyframes rock {
         50% {
@@ -81,6 +140,17 @@
       .ready #loading {
         opacity: 0;
         pointer-events: none;
+        visibility: hidden;
+        transition: opacity 0.48s, visibility 0s 0.48s;
+      }
+      .ready #loading > svg {
+        animation-play-state: paused;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ready #loading, #loading > svg, #loadFerry, #loadTrack::before, #loadTrack:not([aria-valuenow])::after {
+          animation: none;
+          transition: none;
+        }
       }
       svg {
         fill: none;
@@ -1141,8 +1211,25 @@
       </defs>
     </svg>
     <canvas aria-label="神户港可漫游三维场景" tabindex="0"></canvas>
-    <div id="loading" role="status">
-      <svg><use href="#mark" /></svg><strong>BE KOBE</strong><span>正在载入神户港</span>
+    <div id="loading">
+      <svg aria-hidden="true"><use href="#mark" /></svg><strong>BE KOBE</strong>
+      <div id="loadMeter">
+        <div id="loadTrack" role="progressbar" aria-labelledby="loadLabel" aria-valuemin="0" aria-valuemax="100">
+          <div id="loadFerry" aria-hidden="true">
+            <svg viewBox="0 0 48 24">
+              <g stroke="none" fill="currentColor">
+                <path d="M3 15h28l4-2h12l-7 8H8zM8 8h26l5 5H8zM20 3h10l3 4H20z"/>
+                <path fill="#ffcf7c" d="M11 3h6l1 4h-6z"/>
+                <path fill="#15699e" d="M11 10h4v2h-4zm6 0h4v2h-4zm6 0h4v2h-4zm6 0h4v2h-4z"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div id="loadCaption">
+          <span id="loadLabel">正在载入神户港</span>
+          <span id="loadPercent" aria-hidden="true"></span>
+        </div>
+      </div>
     </div>
     <svg id="noEntry" viewBox="0 0 100 100" role="img" aria-label="禁止通行">
       <circle cx="50" cy="50" r="43" stroke="#fff9ef" stroke-width="12" fill="#351b2a" fill-opacity=".24" />
