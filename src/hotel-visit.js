@@ -37,6 +37,7 @@ export const hotelViews = [
   view('1206 电视', 1, -3.24, -19.35, -1.747, -19.35, 1.44, 1.34),
 ]
 export const islandView = view('岛台全景', 0, 0, -50.6, 0, -55.2, 1.38, 1.14)
+export const oceanView = view('1213 海景套房', 1, 12.23, -55.095, 14.29, -58.037, 1.137, 0.86)
 function lookout(label, x, z, y, u, v, h, k) {
   const a = hotelPoint(x, z, y),
     b = hotelPoint(u, v, h)
@@ -298,11 +299,18 @@ export function makeHotelVisit(sound) {
     }
   bins.clear()
   cube.dispose()
+  const oceanDoor = door.clone()
+  oceanDoor.rotation.y = PI
+  oceanDoor.position.set(10.59, floors[1], -52.1)
+  group.add(oceanDoor)
+  const doors = [
+    { leaf: door, no: 1206, x: -4, z: -24.1, side: 1, open: 0, wanted: false },
+    { leaf: oceanDoor, no: 1213, x: 10.59, z: -52.1, side: -1, open: 0, wanted: false },
+  ]
 
   // Circulation uses the same local frame and door positions as the rendering.
   let entryOpen = 0,
-    roomOpen = 0,
-    roomWanted = false,
+    roomNumber = null,
     ride = null
   function blocked(X, Z, eye, riding) {
     if (eye < 6.5 || Z > -68) return
@@ -323,10 +331,16 @@ export function makeHotelVisit(sound) {
       return false
     }
     if (top) {
-      if (z > -11.546 || abs(x) > 11.9 - r || z < -52.1 + r) return true
+      if (z < -52.1) {
+        if (x < 7.3 + r || x > 18.42 - r || z < -64.93 + r) return true
+      } else if (z > -11.546 || abs(x) > 11.9 - r) return true
       if (abs(x) < 8.95 + r && z < -27 + r && z > -49.2 - r) return true
       if (z > -24.08 && (x < -7.04 || x > -1.76)) return true
-      if (abs(z + 24.1) < 0.306 && (x < -4.64 + r + 1.29 * (1 - roomOpen) || x > -3.36 - r)) return true
+      for (const d of doors) {
+        const u = d.side * (x - d.x)
+        if (abs(z - d.z) < 0.306 && (u < -0.64 + r + 1.29 * (1 - d.open) || u > 0.64 - r)) return true
+      }
+      if (suite.controls.blocked(x, z, r)) return true
     } else {
       if (abs(x) > (z < -71 ? 17.4 : 16.375) - r || z < -79 + r) return true
       if (z > -0.32 && abs(x - 4) + r > 1.78 * entryOpen) return true
@@ -349,7 +363,7 @@ export function makeHotelVisit(sound) {
     const i = +(p.y > 23),
       { x, z } = insidePoint(p.x, p.z)
     if (i) {
-      if (z < -24.08) return null
+      if (z < -24.08 && z > -52.1) return null
       // Aim through the actual camera, including the shoulder offset in TPS.
       const origin = insidePoint(eye.x, eye.z)
       ray.origin.set(origin.x, eye.y - floors[i], origin.z)
@@ -397,7 +411,7 @@ export function makeHotelVisit(sound) {
     }
     return found
   }
-  function nearby(p) {
+  function nearby(p, direction, eye = p, held) {
     if (!p || p.z > -67 || p.y < 6.5 || ride) return null
     const { x, z } = insidePoint(p.x, p.z)
     const car = nearest(x)
@@ -407,45 +421,76 @@ export function makeHotelVisit(sound) {
         label: car.name + (p.y > 23 ? ' 梯下楼 · 3F 大堂' : ' 梯上楼 · 12F 客房'),
         anchor: hotelPoint(car.center, liftPlan.front, floors[+(p.y > 23)] + 1.35),
       }
-    if (p.y > 23 && abs(z + 24.1) < 1.85 && x > -5 && x < -2.98 && abs(z + 24.1) > 0.32)
-      return {
-        hotel: 'room',
-        label: roomWanted ? '关上房门' : z < -24.1 ? '打开 1206 房门' : '打开房门 · 走廊',
-        anchor: hotelPoint(-4, -24.1, floors[1] + 1.35),
+    if (p.y > 23) {
+      if (direction && (z > -24.08 || z < -52.1)) {
+        const origin = insidePoint(eye.x, eye.z)
+        ray.origin.set(origin.x, eye.y - floors[1], origin.z)
+        ray.direction.copy(direction).applyAxisAngle(up, -lobbyAngle)
+        const fixture = suite.controls.target(ray, held, x, z)
+        if (fixture) return fixture
       }
+      for (const d of doors) {
+        if (abs(z - d.z) >= 1.85 || abs(x - d.x) > 1 || abs(z - d.z) < 0.32) continue
+        return {
+          hotel: 'room', door: d,
+          label: d.wanted ? '关上房门' : (z - d.z) * d.side > 0 ? '打开房门 · 走廊' :
+            d.no === 1206 ? '打开 1206 房门' : '打开 1213 海景套房',
+          anchor: hotelPoint(d.x, d.z, floors[1] + 1.35),
+        }
+      }
+    }
     return null
   }
-  function use(p) {
-    const q = nearby(p)
+  function use(p, q = nearby(p), purse, nav) {
     if (!q) return
+    if (q.hotel === 'fixture') return q.act(purse, nav)
     if (q.hotel === 'room') {
-      roomWanted = !roomWanted
+      const d = q.door
+      d.wanted = !d.wanted
+      if (d.wanted && roomNumber !== d.no) {
+        roomNumber = d.no
+        nav?.toast('已领取房卡 · ' + roomNumber)
+      }
       return
     }
     const { x, z } = insidePoint(p.x, p.z)
     ride = { age: 0, x, z, from: +(p.y > 23), car: nearest(x), ring: false }
+    ride.car.from = ride.from
   }
   function reset() {
     ride = null
-    roomWanted = false
-    roomOpen = entryOpen = 0
+    entryOpen = 0
+    for (const d of doors) {
+      d.wanted = false
+      d.open = 0
+      d.leaf.position.x = d.x
+    }
     for (const car of cars) car.open = 0
   }
   const approach = (v, t, d) => v + clamp(t - v, -d, d)
   function update(p, dt, toast) {
     const { x, z } = insidePoint(p.x, p.z)
     const top = p.y > 23
+    // A direct room preset skips the entrance lock. Keep the same check-in
+    // status as a visitor who walked through the gallery.
+    if (top && x > 7.3 && x < 18.42 && z < -52.41 && z > -64.93) roomNumber = 1213
+    if (top && x > -7.3 && x < -1.5 && z > -23.79 && z < -11.27) roomNumber = 1206
     const entrance = dinersAtDoor || (p.y > 6.5 && !top && abs(x - 4) < 2.6 && abs(z) < 3.2)
     entryOpen = approach(entryOpen, entrance ? 1 : 0, dt * 2.1)
-    if (abs(z + 24.1) > 3.2) roomWanted = false
-    if (top && abs(z + 24.1) < 0.325 && abs(x + 4) < 0.75) roomWanted = true
-    roomOpen = approach(roomOpen, roomWanted ? 1 : 0, dt * 1.92)
-    door.position.x = -4 - 1.294 * smooth(roomOpen, 0, 1)
+    for (const d of doors) {
+      if (!top || hypot(x - d.x, z - d.z) > 3.2) d.wanted = false
+      if (top && abs(z - d.z) < 0.325 && abs(x - d.x) < 0.75) d.wanted = true
+      d.open = approach(d.open, d.wanted ? 1 : 0, dt * 1.92)
+      d.leaf.position.x = d.x - d.side * 1.294 * smooth(d.open, 0, 1)
+    }
+    suite.controls.step(dt, x, z, top)
     leaves.forEach((v, i) => (v.position.x = (2 * i - 1) * (0.9 + 1.81 * smooth(entryOpen, 0, 1))))
     let travel = 0,
       turn = null
-    const active = ride?.car
-    if (ride) {
+    // Finish boarding on the current floor before accepting a second
+    // call. The player keeps the queued ride without pressing the key again.
+    const active = ride?.age === 0 && ride.car.npcCall ? null : ride?.car
+    if (active) {
       const { cab, center, open } = active
       active.floor = ride.from
       const a = (ride.age += dt),
@@ -468,7 +513,7 @@ export function makeHotelVisit(sound) {
         if (!ride.ring) {
           ride.ring = true
           sound.ding()
-          toast(to ? '12F　·　出梯右转，前往 1206' : '3F　·　大堂与海景餐厅', 2450)
+          toast(to ? (roomNumber === 1213 ? '12F　·　左转沿海湾长廊前往 1213' : '12F　·　出梯右转，前往 1206') : '3F　·　大堂与海景餐厅', 2450)
         }
       }
       if (a >= 6.93) ride = null
@@ -482,6 +527,7 @@ export function makeHotelVisit(sound) {
         const margin = hold ? 0.12 : 0
         const call =
           !ride &&
+          !(car.npcCall && car.floor !== +top && car.open > 0) &&
           p.y > 6.5 &&
           (car === closest || hold) &&
           abs(x - car.center) <= 1.48 + margin &&
@@ -489,11 +535,12 @@ export function makeHotelVisit(sound) {
           z > -29.6
         // Reposition idle cars only behind closed doors. Neighbouring cars
         // never show their leaves moving with the car that was summoned.
-        if (call && car.floor !== +top) {
-          car.floor = +top
+        const destination = call ? +top : (car.npcFloor ?? 0)
+        if ((call || car.npcCall) && car.floor !== destination) {
+          car.floor = destination
           car.open = 0
         }
-        car.open = approach(car.open, call ? 1 : 0, dt * 1.67)
+        car.open = approach(car.open, call || car.npcCall ? 1 : 0, dt * 1.67)
         car.cab.position.y = floors[car.floor]
       }
       const { cab, inner, landing, open, floor, setDisplay } = car
@@ -515,9 +562,22 @@ export function makeHotelVisit(sound) {
     restaurant,
     foods: restaurant.foods,
     suite,
+    cars,
+    get lift() { return ride?.age ? ride.car : null },
+    get roomNumber() { return roomNumber },
+    set roomNumber(no) { roomNumber = no },
+    seaSound(p) {
+      if (!p || p.y < 35 || p.y > 38.1) return 1
+      const { x, z } = insidePoint(p.x, p.z)
+      return suite.controls.seaSound(x, z)
+    },
+    wake() {
+      suite.controls.restock()
+      sound.ding()
+    },
     updateDay(day, dt, hour) {
       restaurant.update(day, dt, hour)
-      suite.update(1 - day)
+      suite.update(1 - day, hour)
     },
     seatAt,
     blocked,

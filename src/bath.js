@@ -198,78 +198,82 @@ export function installBath({ group, solid, glass, box, soft, mesh, cylinder, li
   // secondary camera sees just this floor and the guest, never the sea pass.
   const width = 1.123,
     height = 1.049
-  const mirror = new Reflector(new T.PlaneGeometry(width, height), {
-    color: 0xbcbdbd,
-    textureWidth: 1,
-    textureHeight: 1,
-    multisample: lite ? 0 : 4,
-  })
-  const target = mirror.getRenderTarget()
-  target.texture.type = T.UnsignedByteType
-  target.texture.colorSpace = T.SRGBColorSpace
-  const view = new T.PerspectiveCamera()
-  const pixels = new T.Vector2()
-  let release,
-    lastDraw = 0
-  function idle() {
-    if (performance.now() - lastDraw < 3000) release = setTimeout(idle, 3000)
-    else {
-      target.setSize(1, 1)
-      release = null
-    }
-  }
-  mirror.name = '1206 · vanity mirror'
-  mirror.rotation.y = PI / 2
-  mirror.position.set(-7.036, 1.625, mirrorZ)
-  group.add(mirror)
-  mirror.camera.layers.set(reflectionLayer)
   const softbox = new T.HemisphereLight(0xfff9f6, 0xcfbcbb, 1.69)
   const fill = new T.DirectionalLight(0xfff6ee, 1.91)
   fill.position.set(-1.27, 1.18, -0.71)
   for (const o of [softbox, fill, fill.target]) o.layers.set(reflectionLayer)
   group.add(softbox, fill, fill.target)
-  const reflect = mirror.onBeforeRender
-  const eye = new T.Vector3()
-  mirror.onBeforeRender = function (renderer, scene, camera, ...rest) {
-    group.worldToLocal(eye.setFromMatrixPosition(camera.matrixWorld))
-    const distance = eye.x - mirror.position.x
-    if (eye.distanceToSquared(mirror.position) > 25 || distance < 0.01) return
-    // Aim the secondary frustum through the four edges of the glass. Unlike
-    // a full-screen reflection, this spends every texel on the mirror and
-    // retains the correct parallax when looking from either side.
-    const x = mirror.position.z - eye.z,
-      y = mirror.position.y - eye.y
-    view.matrixWorld.copy(this.matrixWorld).copyPosition(camera.matrixWorld)
-    view.near = distance
-    view.far = camera.far
-    view.projectionMatrix.makePerspective(
-      x - width / 2,
-      x + width / 2,
-      y + height / 2,
-      y - height / 2,
-      distance,
-      camera.far,
-    )
-    // Use physical pixels, quantised to avoid reallocating on head bob.
-    const focal = renderer.getDrawingBufferSize(pixels).y * camera.projectionMatrix.elements[5] * 0.5
-    const desired = T.MathUtils.clamp((1.12 * width * focal) / distance, 384, lite ? 768 : 2048)
-    if (desired > target.width * 1.04 || desired < target.width * 0.7) {
-      const size = Math.ceil(desired / 128) * 128
-      target.setSize(size, Math.round((size * height) / width))
+  addMirror(1206, 0, 0)
+  addMirror(1213, 14.6, -31.65)
+  function addMirror(number, dx, dz) {
+    const mirror = new Reflector(new T.PlaneGeometry(width, height), {
+      color: 0xbcbdbd,
+      textureWidth: 1,
+      textureHeight: 1,
+      multisample: lite ? 0 : 4,
+    })
+    const target = mirror.getRenderTarget()
+    target.texture.type = T.UnsignedByteType
+    target.texture.colorSpace = T.SRGBColorSpace
+    const view = new T.PerspectiveCamera()
+    const pixels = new T.Vector2()
+    let release,
+      lastDraw = 0
+    function idle() {
+      if (performance.now() - lastDraw < 3000) release = setTimeout(idle, 3000)
+      else {
+        target.setSize(1, 1)
+        release = null
+      }
     }
-    lastDraw = performance.now()
-    if (!release) release = setTimeout(idle, 3000)
-    const actor = camera.userData.actorForMirror?.()
-    const shown = actor?.visible
-    if (actor) {
-      actor.traverse((o) => o.layers.enable(reflectionLayer))
-      actor.visible = true
-      actor.updateMatrixWorld(true)
-    }
-    try {
-      reflect.call(this, renderer, scene, view, ...rest)
-    } finally {
-      if (actor) actor.visible = shown
+    mirror.name = number + ' · vanity mirror'
+    mirror.rotation.y = PI / 2
+    mirror.position.set(-7.036 + dx, 1.625, mirrorZ + dz)
+    group.add(mirror)
+    mirror.camera.layers.set(reflectionLayer)
+    const reflect = mirror.onBeforeRender
+    const eye = new T.Vector3()
+    mirror.onBeforeRender = function (renderer, scene, camera, ...rest) {
+      group.worldToLocal(eye.setFromMatrixPosition(camera.matrixWorld))
+      const distance = eye.x - mirror.position.x
+      if (eye.distanceToSquared(mirror.position) > 25 || distance < 0.01) return
+      // Aim the secondary frustum through the four edges of the glass. Unlike
+      // a full-screen reflection, this spends every texel on the mirror and
+      // retains the correct parallax when looking from either side.
+      const x = mirror.position.z - eye.z,
+        y = mirror.position.y - eye.y
+      view.matrixWorld.copy(this.matrixWorld).copyPosition(camera.matrixWorld)
+      view.near = distance
+      view.far = camera.far
+      view.projectionMatrix.makePerspective(
+        x - width / 2,
+        x + width / 2,
+        y + height / 2,
+        y - height / 2,
+        distance,
+        camera.far,
+      )
+      // Use physical pixels, quantised to avoid reallocating on head bob.
+      const focal = renderer.getDrawingBufferSize(pixels).y * camera.projectionMatrix.elements[5] * 0.5
+      const desired = T.MathUtils.clamp((1.12 * width * focal) / distance, 384, lite ? 768 : 2048)
+      if (desired > target.width * 1.04 || desired < target.width * 0.7) {
+        const size = Math.ceil(desired / 128) * 128
+        target.setSize(size, Math.round((size * height) / width))
+      }
+      lastDraw = performance.now()
+      if (!release) release = setTimeout(idle, 3000)
+      const actor = camera.userData.actorForMirror?.()
+      const shown = actor?.visible
+      if (actor) {
+        actor.traverse((o) => o.layers.enable(reflectionLayer))
+        actor.visible = true
+        actor.updateMatrixWorld(true)
+      }
+      try {
+        reflect.call(this, renderer, scene, view, ...rest)
+      } finally {
+        if (actor) actor.visible = shown
+      }
     }
   }
 

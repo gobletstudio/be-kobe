@@ -10,8 +10,12 @@ const source = buildSync({
     contents: `
 import * as T from 'three'
 import {makeBreakfastIsland} from './breakfast.js'
+import {makeDinnerIsland} from './dinner.js'
+import {makeRestaurant} from './restaurant.js'
 import {makeIsland, mealAt} from './island-service.js'
 window.service=makeIsland
+window.dinner=makeDinnerIsland
+window.restaurant=makeRestaurant
 window.atHour=mealAt
 window.newIsland=makeBreakfastIsland
 const island = window.island = makeBreakfastIsland()
@@ -141,6 +145,72 @@ try {
   })
   assert.equal(transitions, true)
   console.log('Island opening, closing, reversal and meal changes passed')
+  const cooking = await p.evaluate(() => {
+    const check = (ok, what) => { if (!ok) throw Error(what) }
+    const dinner = window.dinner()
+    const food = name => dinner.gear.getObjectByName(name)
+    const fillet = food('神戸牛・霜降り')
+    const hue = () => fillet.children[0].geometry.attributes.color.getX(1)
+    const fresh = hue()
+    dinner.foods.forEach(f => f.take())
+    dinner.update(1.82)
+    check(dinner.sizzle > 0 && food('生地').scale.x < 1 && !food('お好みソース').visible, 'fresh batter')
+    dinner.update(1.26)
+    check(hue() < fresh && fillet.rotation.x > 1 && fillet.rotation.x < 2, 'steak sear and flip')
+    dinner.update(1.67)
+    check(food('お好みソース').visible && !food('マヨネーズ').geometry.drawRange.count, 'sauce before mayo')
+    dinner.update(2.51)
+    check(fillet.children.every(m => !m.visible), 'uncut steak')
+    check(food('マヨネーズ').geometry.drawRange.count && !food('かつお節・ねぎ').geometry.drawRange.count, 'mayo before toppings')
+    dinner.update(0.67)
+    check(dinner.foods[0].available() && !dinner.foods[1].available(), 'steak plating')
+    check(dinner.foods[0].take() && !dinner.foods[0].take(), 'duplicate steak')
+    dinner.update(3)
+    check(!dinner.foods[0].available() && dinner.foods[1].available() && !dinner.sizzle, 'pancake plating')
+    const hands = dinner.chef.children.filter(o => o.name === '手のひら')
+    for (let frame = 0; frame < 1200; frame++) {
+      const before = hands.map(h => h.position.clone())
+      dinner.update(0.02)
+      for (let i = 0; i < hands.length; i++)
+        check(hands[i].position.distanceTo(before[i]) < 0.1, 'dinner hand jump at frame ' + frame)
+      check(dinner.sizzle >= 0 && dinner.sizzle <= 1, 'invalid grill sound level')
+    }
+    const breakfast = window.newIsland()
+    breakfast.foods[0].take()
+    breakfast.update(8.6)
+    const toppings = breakfast.gear.children.filter(o => o.name === '酱油拉面').at(-1).children[3]
+    const egg = toppings.getObjectByName('目玉焼き')
+    check(egg.visible && egg.position.x > 0.3 && breakfast.sizzle, 'egg must fry on the iron')
+    breakfast.update(3)
+    const placed = toppings.children.filter(o => o.position.length() < 0.001)
+    check(placed.length === 2 && placed.every(o => o.name === '叉焼'), 'individual transfers')
+    breakfast.update(5.4)
+    check(egg.position.x < 0.1 && egg.position.y > 0.1 && !breakfast.sizzle, 'egg must land on noodles')
+    const restaurant = window.restaurant()
+    const all = new Set()
+    for (const hour of [8, 12, 19]) {
+      restaurant.update(1, 5, hour)
+      const trays = restaurant.foods.filter(f => f.buffet)
+      check(trays.length === 30 && new Set(trays.map(f => f.name)).size === 30, 'repeated tray')
+      for (const tray of trays) {
+        all.add(tray.name)
+        for (let j = 0; j < 8; j++) {
+          const meal = tray.take()
+          check(meal?.children[0].geometry.attributes.position.count > 0, 'missing serving ' + tray.name)
+        }
+        check(!tray.available() && !tray.take(), 'overdraw ' + tray.name)
+      }
+      restaurant.update(1, 10, hour)
+      check(!trays.some(f => f.available()), 'early buffet refill')
+      restaurant.update(1, 1.1, hour)
+      check(trays.every(f => f.available()), 'missing refill')
+    }
+    restaurant.update(1, 4, 22)
+    check(!restaurant.sizzle && restaurant.foods.every(f => !f.available()), 'closed restaurant')
+    return all.size
+  })
+  assert.equal(cooking, 90)
+  console.log('Cooking stages, 90 buffet recipes, depletion and restocking passed')
   const shot = async (dt, name, view) => {
     await p.evaluate(
       ([dt, view]) => {
@@ -161,14 +231,16 @@ try {
       [1.27, 'sieve'],
       [2.21, 'strain'],
       [4.21, 'broth'],
-      [5.58, 'topping'],
-      [7.86, 'deliver'],
-      [20.07, 'tap'],
-      [20.75, 'crack'],
-      [22.88, 'season'],
-      [24.22, 'spatula'],
-      [25, 'plate'],
-      [26.73, 'close'],
+      [7.4, 'crack-ramen'],
+      [11.6, 'topping'],
+      [16.38, 'egg-ramen'],
+      [18.6, 'deliver'],
+      [41.51, 'tap'],
+      [42.23, 'crack'],
+      [44.36, 'season'],
+      [45.7, 'spatula'],
+      [46.48, 'plate'],
+      [48.21, 'close'],
     ]) {
       await shot(at - t, name)
       await shot(0, name + '-detail', close)
@@ -208,9 +280,9 @@ try {
       group.traverseVisible((o) => {
         if (o.matrixWorld.elements.some((x) => !Number.isFinite(x))) throw Error('Bad matrix ' + o.name)
       })
-      if (frame < 1400)
+      if (frame < 2480)
         foods.forEach((f, i) => {
-          const t = i * 9.32 + 8.25
+          const t = [18.99, 39.05, 48.37][i]
           check(f.available() === (frame + 1) * 0.02 > t, 'early/late serving at ' + frame + ' for ' + f.name)
         })
     }

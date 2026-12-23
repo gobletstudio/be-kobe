@@ -146,8 +146,12 @@ async function main() {
   const walls = [...obstacles, ...(cafe.doorBounds || [])]
   await stage(7)
   const visit = makeHotelVisit(sound)
+  life.visit = visit
+  life.vehicles = vehicles
   front.add(visit.group)
   const nav = controls(camera, renderer, sound, day, walls, life, vehicles, visit, piers.lifts)
+  life.nav = nav
+  const space = { nav, life, vehicles, visit, camera, ground: park.ground }
   const dialogue = makeDialogue({ life, camera, front, obstacles: walls, seed, nav })
   const play = makePlay({
     openSleep: makeAlarm(day, nav),
@@ -238,7 +242,10 @@ async function main() {
     quay.ferry.getWorldPosition(steer).sub(camera.position)
     const stand = steer.length()
     const pan = steer.normalize().applyQuaternion(camera.quaternion.clone().invert()).x
-    sound.update(t, dt, stand * 0.55, nav.speed, pan, life.show)
+    if (sound.enabled) {
+      Object.assign(space, { eye, room, state })
+      sound.update(t, dt, stand * 0.55, nav.speed, pan, life.show, space)
+    }
     dialogue.update(t, dt, state)
     play.update(t, dt, state)
     visit.suite.television.update(renderer, scene, camera, visit.group, fireworks, life.show, state, t, lite)

@@ -2238,5 +2238,469 @@
  "切换语言会重新载入场景": [
   "Changing language reloads the scene",
   "言語を変更するとシーンが再読み込みされます"
+ ],
+ "菠菜焗蘑菇": [
+  "Spinach stuffed mushrooms",
+  "ほうれん草の詰め物焼き"
+ ],
+ "厚切培根": [
+  "Thick-cut bacon",
+  "厚切りベーコン"
+ ],
+ "芝士薯饼": [
+  "Cheese hash browns",
+  "チーズハッシュポテト"
+ ],
+ "芝麻饭团": [
+  "Sesame rice ball",
+  "ごまおにぎり"
+ ],
+ "奶黄包": [
+  "Custard bun",
+  "カスタードまん"
+ ],
+ "芦笋火腿卷": [
+  "Ham and asparagus rolls",
+  "アスパラのハム巻き"
+ ],
+ "嫩滑炒蛋": [
+  "Soft scrambled eggs",
+  "スクランブルエッグ"
+ ],
+ "南瓜沙拉": [
+  "Pumpkin salad",
+  "かぼちゃサラダ"
+ ],
+ "香煎鲭鱼": [
+  "Pan-seared mackerel",
+  "サバの塩焼き"
+ ],
+ "鲜蔬三明治": [
+  "Salad sandwich",
+  "野菜サンド"
+ ],
+ "黄桃可丽饼": [
+  "Peach crêpe",
+  "黄桃クレープ"
+ ],
+ "葡萄干司康": [
+  "Raisin scone",
+  "レーズンスコーン"
+ ],
+ "蜂蜜华夫饼": [
+  "Honey waffle",
+  "はちみつワッフル"
+ ],
+ "杏仁面包": [
+  "Almond bun",
+  "アーモンドパン"
+ ],
+ "牛奶甜甜圈": [
+  "Milk doughnut",
+  "ミルクドーナツ"
+ ],
+ "红豆大福": [
+  "Red bean daifuku",
+  "豆大福"
+ ],
+ "蜜柑果冻": [
+  "Mandarin jelly",
+  "みかんゼリー"
+ ],
+ "梨片佐蜂蜜": [
+  "Honey pear",
+  "洋梨の蜂蜜がけ"
+ ],
+ "香蕉燕麦球": [
+  "Banana oat bites",
+  "バナナオーツボール"
+ ],
+ "牛油果沙拉": [
+  "Avocado salad",
+  "アボカドサラダ"
+ ],
+ "烟熏鸡胸": [
+  "Smoked chicken breast",
+  "スモークチキン"
+ ],
+ "柚香萝卜": [
+  "Yuzu pickled daikon",
+  "ゆず大根"
+ ],
+ "杏仁豆腐": [
+  "Almond tofu",
+  "杏仁豆腐"
+ ],
+ "照烧鸡腿": [
+  "Teriyaki chicken",
+  "鶏の照り焼き"
+ ],
+ "牛肉可乐饼": [
+  "Beef croquettes",
+  "牛肉コロッケ"
+ ],
+ "梅子饭团": [
+  "Pickled plum rice ball",
+  "梅おにぎり"
+ ],
+ "神户猪肉包": [
+  "Kobe pork bun",
+  "神戸豚まん"
+ ],
+ "培根四季豆": [
+  "Bacon-wrapped beans",
+  "いんげんのベーコン巻き"
+ ],
+ "奶油焗花菜": [
+  "Cauliflower gratin",
+  "カリフラワーグラタン"
+ ],
+ "金枪鱼土豆泥": [
+  "Tuna potato salad",
+  "ツナポテトサラダ"
+ ],
+ "香煎鳕鱼": [
+  "Pan-seared cod",
+  "タラのソテー"
+ ],
+ "火腿芝士三明治": [
+  "Ham and cheese sandwich",
+  "ハムチーズサンド"
+ ],
+ "鸡肉卷饼": [
+  "Chicken wrap",
+  "チキンラップ"
+ ],
+ "巧克力司康": [
+  "Chocolate chip scone",
+  "チョコスコーン"
+ ],
+ "森林莓果华夫饼": [
+  "Berry waffle",
+  "ベリーワッフル"
+ ],
+ "香葱面包": [
+  "Scallion bun",
+  "ねぎパン"
+ ],
+ "巧克力甜甜圈": [
+  "Chocolate doughnut",
+  "チョコドーナツ"
+ ],
+ "草莓大福": [
+  "Strawberry daifuku",
+  "いちご大福"
+ ],
+ "青提果冻": [
+  "Grape jelly",
+  "ぶどうゼリー"
+ ],
+ "蜜瓜生火腿": [
+  "Prosciutto and melon",
+  "生ハムメロン"
+ ],
+ "芝麻团": [
+  "Sesame balls",
+  "ごま団子"
+ ],
+ "凯撒沙拉": [
+  "Caesar salad",
+  "シーザーサラダ"
+ ],
+ "香草鸭胸": [
+  "Herb duck breast",
+  "鴨のハーブ焼き"
+ ],
+ "芝麻黄瓜": [
+  "Sesame cucumber",
+  "きゅうりのごま和え"
+ ],
+ "抹茶羊羹": [
+  "Matcha yōkan",
+  "抹茶ようかん"
+ ],
+ "蜜汁排骨": [
+  "Honey glazed ribs",
+  "スペアリブの蜂蜜焼き"
+ ],
+ "酥炸蟹饼": [
+  "Crab cakes",
+  "カニコロッケ"
+ ],
+ "鲑鱼饭团": [
+  "Salmon rice ball",
+  "鮭おにぎり"
+ ],
+ "香菇菜包": [
+  "Mushroom vegetable bun",
+  "きのこ野菜まん"
+ ],
+ "和牛金针菇卷": [
+  "Wagyu enoki rolls",
+  "えのきの和牛巻き"
+ ],
+ "芝士焗扇贝": [
+  "Scallop gratin",
+  "ホタテのグラタン"
+ ],
+ "松露土豆泥": [
+  "Truffle mash",
+  "トリュフマッシュポテト"
+ ],
+ "西京烧银鳕鱼": [
+  "Miso black cod",
+  "銀だらの西京焼き"
+ ],
+ "厚切猪排三明治": [
+  "Pork cutlet sandwich",
+  "カツサンド"
+ ],
+ "香草烤鸭卷": [
+  "Roast duck wraps",
+  "鴨肉の薄餅巻き"
+ ],
+ "抹茶司康": [
+  "Matcha scone",
+  "抹茶スコーン"
+ ],
+ "焦糖坚果华夫饼": [
+  "Praline waffle",
+  "プラリネワッフル"
+ ],
+ "番茄佛卡夏": [
+  "Tomato focaccia",
+  "トマトフォカッチャ"
+ ],
+ "开心果甜甜圈": [
+  "Pistachio doughnut",
+  "ピスタチオドーナツ"
+ ],
+ "抹茶大福": [
+  "Matcha daifuku",
+  "抹茶大福"
+ ],
+ "红茶果冻": [
+  "Black tea jelly",
+  "紅茶ゼリー"
+ ],
+ "香槟葡萄奶酪": [
+  "Grapes and brie",
+  "ぶどうとブリー"
+ ],
+ "黑松露芝士球": [
+  "Truffle cheese bites",
+  "トリュフチーズボール"
+ ],
+ "甜菜根沙拉": [
+  "Beetroot salad",
+  "ビーツサラダ"
+ ],
+ "烤牛肉薄片": [
+  "Roast beef slices",
+  "ローストビーフ"
+ ],
+ "醋渍莲藕": [
+  "Pickled lotus root",
+  "酢れんこん"
+ ],
+ "黑糖蕨饼": [
+  "Brown sugar warabi mochi",
+  "黒糖わらび餅"
+ ],
+ "入住 1206": [
+  "Check in · 1206",
+  "1206号室にチェックイン"
+ ],
+ "入住 1213 海景套房": [
+  "Check in · Ocean Suite 1213",
+  "1213号室 オーシャンスイートに宿泊"
+ ],
+ "1213 房的客人，这么晚还没休息吗？": [
+  "Room 1213, isn't it? Still up this late?",
+  "1213号室のお客様、まだお休みではないのですね。"
+ ],
+ "1206 房的客人，这么晚还没休息吗？": [
+  "Room 1206, isn't it? Still up this late?",
+  "1206号室のお客様、まだお休みではないのですね。"
+ ],
+ "刚才那边的花火，你也看到了吗？": [
+  "Did you catch the fireworks over there earlier?",
+  "さっきの花火、そちらからも見えましたか？"
+ ],
+ "你还没回酒店呀？": [
+  "Still out? I thought you'd be back at the hotel.",
+  "まだホテルに戻ってなかったんですね。"
+ ],
+ "又遇到你了，海风真舒服。": [
+  "You again! Nice sea breeze today.",
+  "また会いましたね。潮風が気持ちいいです。"
+ ],
+ "啊，又见面了。": [
+  "Oh, hello again!",
+  "あ、また会いましたね。"
+ ],
+ "不好意思，借过一下。": [
+  "Excuse me, could I squeeze past?",
+  "すみません、ちょっと通ります。"
+ ],
+ "麻烦让一下，谢谢！": [
+  "Could you let me through? Thanks!",
+  "道を空けてもらえますか？ありがとう！"
+ ],
+ "你是不是想问路？": [
+  "Are you looking for directions?",
+  "道をお探しですか？"
+ ],
+ "嗯？我脸上沾了什么吗？": [
+  "Hmm? Is there something on my face?",
+  "ん？顔に何かついてます？"
+ ],
+ "能帮我拍一张吗？把港塔也拍进去吧。": [
+  "Could you take a photo of me with the tower?",
+  "ポートタワーを入れて一枚撮ってもらえますか？"
+ ],
+ "好，往左半步。看这里！": [
+  "Sure. Half a step left. Look here!",
+  "はい、半歩左に。こっち見て！"
+ ],
+ "别跑到水边去，回来啦！": [
+  "Come back! Stay away from the water!",
+  "海のそばは危ないよ。戻っておいで！"
+ ],
+ "洒了一点，等我擦一下。": [
+  "Oops, a little spill. Let me wipe that up.",
+  "少しこぼれましたね。今拭きます。"
+ ],
+ "你说五分钟，我都看了三趟船了。": [
+  "Five minutes, you said. I've watched three ferries come and go.",
+  "あと5分って言ったのに、船がもう3隻も通ったよ。"
+ ],
+ "对不起，给你买冰淇淋排了好久。": [
+  "Sorry! There was a long line for your ice cream.",
+  "ごめん、君のアイスを買うのに並んでたんだ。"
+ ],
+ "这条长椅，咱们坐了多少年了？": [
+  "How many years have we sat on this bench?",
+  "このベンチ、もう何年座ってるかね。"
+ ],
+ "明天还是这个点出来散步吧。": [
+  "Another walk tomorrow, same time?",
+  "明日もこの時間に散歩しようか。"
+ ],
+ "你们俩又碰到啦。": [
+  "You two found each other again!",
+  "またお友達に会えたね。"
+ ],
+ "好啦，再闻一会儿就走哦。": [
+  "One last sniff, then we're off.",
+  "あと少しだけ嗅いだら行くよ。"
+ ],
+ "哎，我的帽子！": [
+  "Hey, my hat!",
+  "あっ、帽子が！"
+ ],
+ "请问去港塔走哪边？": [
+  "Excuse me, which way to the tower?",
+  "すみません、ポートタワーはどっちですか？"
+ ],
+ "沿着海边走，过了咖啡厅就能看见。": [
+  "Follow the waterfront. You'll see it past the café.",
+  "海沿いを歩いて、カフェを過ぎたら見えますよ。"
+ ],
+ "那只海鸥在等我！": [
+  "That gull is waiting for me!",
+  "あのカモメ、僕を待ってるよ！"
+ ],
+ "1213 海景套房": [
+  "1213 Ocean Suite",
+  "1213 オーシャンスイート"
+ ],
+ "打开 1213 海景套房": [
+  "Open suite 1213",
+  "1213号室を開ける"
+ ],
+ "已领取房卡": [
+  "Key card issued",
+  "ルームキーを受け取りました"
+ ],
+ "12F　·　左转沿海湾长廊前往 1213": [
+  "12F · Turn left, then follow the bay gallery to 1213",
+  "12F　·　左へ進み、海側の廊下を通って1213号室へ"
+ ],
+ "关闭落地灯": [
+  "Switch off floor lamp",
+  "フロアランプを消す"
+ ],
+ "打开落地灯": [
+  "Switch on floor lamp",
+  "フロアランプをつける"
+ ],
+ "关闭床头灯": [
+  "Switch off bedside light",
+  "ベッドライトを消す"
+ ],
+ "打开床头灯": [
+  "Switch on bedside light",
+  "ベッドライトをつける"
+ ],
+ "整理发型": [
+  "Change hairstyle",
+  "髪型を変える"
+ ],
+ "更换西装": [
+  "Change suit",
+  "スーツを着替える"
+ ],
+ "关闭浴室灯": [
+  "Switch off bathroom light",
+  "浴室の照明を消す"
+ ],
+ "打开浴室灯": [
+  "Switch on bathroom light",
+  "浴室の照明をつける"
+ ],
+ "打开冰箱": [
+  "Open minibar",
+  "冷蔵庫を開ける"
+ ],
+ "取出柚子汽水": [
+  "Take a yuzu soda",
+  "ゆずソーダを取る"
+ ],
+ "关上冰箱": [
+  "Close minibar",
+  "冷蔵庫を閉める"
+ ],
+ "关上阳台门": [
+  "Close balcony door",
+  "バルコニーの扉を閉める"
+ ],
+ "打开阳台门": [
+  "Open balcony door",
+  "バルコニーの扉を開ける"
+ ],
+ "拉上窗帘": [
+  "Close curtains",
+  "カーテンを閉める"
+ ],
+ "拉开窗帘": [
+  "Open curtains",
+  "カーテンを開ける"
+ ],
+ "打开电视 · 港口实况": [
+  "TV on · Harbor cam",
+  "テレビをつける · 神戸港ライブ"
+ ],
+ "换台 · 天气预报": [
+  "Switch to weather",
+  "天気予報を見る"
+ ],
+ "换台 · 花火频道": [
+  "Switch to fireworks",
+  "花火チャンネルを見る"
+ ],
+ "关闭电视": [
+  "Turn TV off",
+  "テレビを消す"
  ]
 }

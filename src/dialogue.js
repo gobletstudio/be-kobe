@@ -2,6 +2,7 @@ import { tr, lineData } from './i18n.js'
 import { preferences, styleMask } from './line-style.js'
 import { Vector3 } from 'three'
 import { hotelSight, hotelGreetings, hotelRemarks, diningPairs, nightPeriod } from './hotel-people.js'
+import { encounters } from './encounters.js'
 import { finale } from './viewing.js'
 import { voices } from './voices.js'
 import { exchanges } from './exchanges.js'
@@ -476,8 +477,11 @@ export function makeDialogue({ life, camera, front, obstacles = [], seed = 1, na
     address(other, line(other, list))
     approaches.set(other, { generation: other.generation, welcomed: true, until: now + 8 })
   }
+  const meetings = encounters(life, nav, canSee)
   function talk(a) {
     if (!a || !present(a)) return ''
+    const recognition = meetings.greet(a,hour)
+    if (recognition) return address(a,recognition)
     if (a.kind === 'hotel') return address(a, draw(hotelGreetings(a, hour, life.show)))
     if (staff(a)) {
       welcomes.set(a, a.welcomeAt)
@@ -560,6 +564,12 @@ export function makeDialogue({ life, camera, front, obstacles = [], seed = 1, na
         crowd.push({ a, score: gap(a, eye) + abs(point.x) * 2 + random() * 0.8 - notice })
       }
     const neighbors = crowd.sort((a, b) => a.score - b.score).map((s) => s.a)
+    const reacting = neighbors.find(a => a.remark?.until > life.time && !(a.remark.after > life.time))
+    if (reacting && !active) {
+      say(reacting,reacting.remark.text,'chat')
+      reacting.remark = null
+      return
+    }
     if (neighbors.some((a) => staff(a) && counter(a, neighbors))) return
     if (active || now < next) return
     next = now + 0.38
@@ -614,6 +624,7 @@ export function makeDialogue({ life, camera, front, obstacles = [], seed = 1, na
     }
     camera.updateMatrixWorld()
     front.worldToLocal(eye.copy(camera.position))
+    meetings.notice(eye,point,t,hour,project)
     if (life.table?.joined || life.benchNeighbor?.(nav?.seat)?.conversation?.duel) {
       active = null
       bubble.hidden = true

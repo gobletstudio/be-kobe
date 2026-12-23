@@ -181,7 +181,7 @@ export function buildFacade(parent) {
     add(bed, 1.83, z - 3.637, 1.422, 0.106, 0.014, 0xf0bc83, m)
   }
   function bay(a, b, depth, h, closed, skip, omitLeft = false, omitRight = false) {
-    if (skip) return // 1206 has a navigable furnished interior and its own patio.
+    if (skip) return // Both accessible rooms provide their own glazing, decks and rails.
     const w = b - a,
       mid = (a + b) / 2
     add(mid, 0.005, -depth / 2, w - 0.016, 0.025, depth, 0xffffff, teak)
@@ -243,15 +243,27 @@ export function buildFacade(parent) {
       // takes the place of the standard module on the 12th floor.
       basis(0, y, sign === 1 ? -z : -span + z, sign === 1 ? 0 : PI)
       for (let j = 0; j < bays.length - 1; j++) {
-        const real = i === 6 && sign === 1
+        const real = i === 6 && sign === 1,
+          ocean = i === 6 && sign === -1
         const hidden = rand() < 0.47 || j === 0 || j === 6
-        bay(bays[j], bays[j + 1], depth, h, hidden, real && j === 2, real && j === 3, real && j === 1)
+        bay(
+          bays[j],
+          bays[j + 1],
+          depth,
+          h,
+          hidden,
+          (real && j === 2) || (ocean && j < 2),
+          j === 0 || (real && j === 3),
+          j === 6 || (real && j === 1),
+        )
       }
       for (const s of [1, -1]) {
+        if (i === 6 && sign === -1 && s === -1) continue
         rail(s * (half + 16.1) * 0.5, 0, half - 16.1)
         rail(s * half, -depth / 2, depth, PI / 2)
-        add(s * (half + 16.1) * 0.5, 0, -depth * 0.5, half - 16.1, 0.025, depth, 0xf2efdf)
-        add(s * half, 1.055, 0, 0.073, 0.064, 0.073, 0x99ffff, light)
+        add(s * (half + 16.1) * 0.5, 0.005, -depth * 0.5, half - 16.1, 0.025, depth, 0xffffff, teak)
+        bush(s * (half - 0.61), -0.61, 0, 1.24)
+        add(s * half, 1.055, 0, 0.073, 0.064, 0.073, alum)
       }
       const n = Math.max(5, Math.round((len - depth * 2) / 4.62))
       const step = (len - depth * 2) / n
@@ -260,7 +272,7 @@ export function buildFacade(parent) {
         const a = (j - n * 0.5) * step
         const end = -span / 2 - sign * (a + step * 0.5)
         const closed = rand() < 0.45 || j === 0 || j === n - 1 || (i === 6 && sign === -1 && end > -30)
-        bay(a, a + step, half - 16.1, h, closed, false)
+        bay(a, a + step, half - 16.1, h, closed, i === 6 && sign === 1 && j >= n - 2, j === 0, j === n - 1)
       }
     }
   }

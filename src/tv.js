@@ -9,7 +9,7 @@ const W = 1600,
   H = 900
 const sans = 'Arial, "Yu Gothic", "Microsoft YaHei", sans-serif'
 const serif = 'Georgia, "Yu Mincho", serif'
-function station(c, mode) {
+function station(c, mode, room, hour) {
   c.clearRect(0, 0, W, H)
   const text = (str, x, y, font, color, tracking = 0) => {
     c.fillStyle = color
@@ -41,12 +41,39 @@ function station(c, mode) {
     g.addColorStop(1, bottom)
     return g
   }
-  if (mode === 'live') {
+  if (mode === 'weather') {
+    const night = hour < 5.5 || hour >= 18.75
+    block(0, 0, W, H, ramp(0, H, night ? '#162647' : '#285574', night ? '#355876' : '#65b4bb'))
+    text('KOBE   /   WEATHER', 94, 121, 'bold 48px ' + serif, '#ffecb9', 6)
+    const clock = Math.floor(hour).toString().padStart(2, '0') + ':00'
+    text(clock, 1300, 123, 'bold 56px ' + sans, '#ffffff', 2)
+    line(91, 186, 1509, 186, '#e5fbff87')
+    circle(1228, 346, 103, night ? '#fff0bf' : '#ffcf7b')
+    for (const [x, y, r] of [
+      [1147, 440, 45],
+      [1214, 410, 74],
+      [1275, 417, 59],
+      [1327, 449, 35],
+    ])
+      circle(x, y, r, '#f4f3e8')
+    block(1150, 430, 176, 54, '#f4f3e8')
+    text('神戸港', 104, 348, 'bold 85px ' + sans, '#ffffff', 7)
+    text(night ? '晴れ時々曇り  •  24°C' : '晴れ時々曇り  •  29°C', 101, 489, 'bold 58px ' + sans, '#fff2cf', 2)
+    block(0, 603, W, 297, '#0e2845b0')
+    for (const [i, item] of ['06:00', '12:00', '18:00', '24:00'].entries()) {
+      const x = 112 + i * 389
+      text(item, x, 704, 'bold 42px ' + sans, '#a7dbdf', 2)
+      text([23, 29, 27, 24][i] + '°C', x, 809, 'bold 66px ' + sans, '#faf7ec', 1)
+      if (i) line(x - 91, 662, x - 91, 849, '#f3f9ffa0')
+    }
+    return
+  }
+  if (mode === 'live' || mode === 'harbor') {
     block(0, 0, W, 155, ramp(0, 155, '#03081f90', '#03081f00'))
     block(54, 44, 124, 51, '#bd3246')
     circle(76, 69, 6, '#fff8ed')
     text('LIVE', 92, 79, 'bold 27px ' + sans, '#ffffff', 2)
-    text('神戸港  みなと花火', 201, 81, 'bold 32px ' + sans, '#fff7e8', 2)
+    text(mode === 'live' ? '神戸港  みなと花火' : '神戸港   /   HARBOR CAM', 201, 81, 'bold 32px ' + sans, '#fff7e8', 2)
     text('KOBE', 1397, 82, 'bold 38px ' + serif, '#ffeccb', 6)
     return
   }
@@ -150,7 +177,7 @@ function station(c, mode) {
     const reflection = Math.abs(x - 1220) < 38 + (y - 630) * 0.32
     block(x, y, 5 + rnd() * (reflection ? 58 : 88), 1 + rnd() * 3, reflection ? '#ffb984aa' : '#fbf4d42c')
   }
-  text('ORIENTAL HOTEL    /    1206', 105, 124, 'bold 26px ' + sans, ink, 5)
+  text('ORIENTAL HOTEL    /    ' + room, 105, 124, 'bold 26px ' + sans, ink, 5)
   text('KOBE', 87, 346, '209px ' + serif, ink, 10)
   line(106, 403, 192, 403, accent, 4)
   text('ようこそ、神戸へ', 219, 419, 'bold 41px ' + sans, ink, 6)
@@ -205,6 +232,16 @@ export function makeTelevision(group) {
   panel.position.set(-1.747, 1.44, -19.35)
   panel.rotation.y = -Math.PI / 2
   group.add(panel)
+  const ocean = panel.clone()
+  ocean.name = '1213 · Kobe TV'
+  ocean.position.set(11.891, 1.405, -58.05)
+  ocean.rotation.y = Math.PI / 2
+  ocean.scale.setScalar(1.371)
+  group.add(ocean)
+  const channels = [2, -1]
+  const harbor = new T.PerspectiveCamera(52, 16 / 9, 0.6, 1500)
+  harbor.position.copy(world(new T.Vector3(24, 29, -80)))
+  harbor.lookAt(world(new T.Vector3(-28, 14, 57)))
   const frustum = new T.Frustum(),
     clip = new T.Matrix4(),
     eye = new T.Vector3()
@@ -228,22 +265,36 @@ export function makeTelevision(group) {
     // Skip capture entirely when the bedroom is out of reach or behind us.
     if (camera.position.y < 35 || camera.position.y > 38.1) return
     group.worldToLocal(eye.copy(camera.position))
-    if (eye.x > -1.747 || eye.x < -7.3 || eye.z < -24.1 || eye.z > -11) return
-    if (eye.x < -5.045 && eye.z < -21.368) return
+    const sea = eye.z < -52.1
+    if (sea) {
+      if (eye.x < 11.89 || eye.x > 18.42 || eye.z < -64.93) return
+    } else {
+      if (eye.x > -1.747 || eye.x < -7.3 || eye.z < -24.1 || eye.z > -11) return
+      if (eye.x < -5.045 && eye.z < -21.368) return
+    }
+    const index = +sea,
+      channel = channels[index]
+    if (channel < 0) return
     camera.updateMatrixWorld()
     frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
-    if (!frustum.intersectsObject(panel)) return
+    if (!frustum.intersectsObject(sea ? ocean : panel)) return
     const hour = state.hour
-    const next = show
-      ? 'live'
-      : hour >= finale
-        ? 'reprise'
-        : hour < 5.5 || hour >= 18.8
-          ? 'night'
-          : hour >= 16.7
-            ? 'sunset'
-            : 'day'
-    if (next !== mode) {
+    const next =
+      channel === 0
+        ? 'harbor'
+        : channel === 1
+          ? 'weather'
+          : show
+            ? 'live'
+            : hour >= finale
+              ? 'reprise'
+              : hour < 5.5 || hour >= 18.8
+                ? 'night'
+                : hour >= 16.7
+                  ? 'sunset'
+                  : 'day'
+    const stamp = next + index + (channel === 1 ? '-' + Math.floor(hour) : '')
+    if (stamp !== mode) {
       if (!art) {
         const width = Math.min(renderer.capabilities.maxTextureSize, lite ? 1920 : 3072)
         art = canvas(width, (width * 9) / 16)
@@ -251,14 +302,14 @@ export function makeTelevision(group) {
         titles.value = texture(art.canvas)
         titles.value.wrapS = titles.value.wrapT = T.ClampToEdgeWrapping
       }
-      station(art, next)
+      station(art, next, sea ? 1213 : 1206, hour)
       titles.value.needsUpdate = true
-      live.value = show
-      mode = next
+      live.value = next === 'live' || next === 'harbor'
+      mode = stamp
       last = -1
       start = t
     }
-    if (!show || t - last < 1 / (lite ? 18 : 30)) return
+    if (!live.value || t - last < 1 / (lite ? 14 : 24)) return
     if (!target) {
       target = new T.WebGLRenderTarget(lite ? 864 : 1440, lite ? 486 : 810, {
         colorSpace: T.SRGBColorSpace,
@@ -278,7 +329,7 @@ export function makeTelevision(group) {
       renderer.shadowMap.needsUpdate = false
       viewport.value = target.height
       renderer.setRenderTarget(target)
-      renderer.render(scene, cameras[Math.floor((t - start) / 16) % cameras.length])
+      renderer.render(scene, next === 'harbor' ? harbor : cameras[Math.floor((t - start) / 16) % cameras.length])
       last = t
     } finally {
       renderer.setRenderTarget(output)
@@ -287,5 +338,16 @@ export function makeTelevision(group) {
       renderer.shadowMap.needsUpdate = needsShadow
     }
   }
-  return { update }
+  ocean.visible = false
+  return {
+    update,
+    label(i) {
+      return ['打开电视 · 港口实况', '换台 · 天气预报', '换台 · 花火频道', '关闭电视'][channels[i] + 1]
+    },
+    next(i) {
+      channels[i] = channels[i] === 2 ? -1 : channels[i] + 1
+      ;(i ? ocean : panel).visible = channels[i] >= 0
+      mode = null
+    },
+  }
 }

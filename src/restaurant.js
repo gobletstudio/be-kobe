@@ -13,20 +13,9 @@ const windowTables = [-8, 0, 8]
 const sides = [-1, 1]
 const seatOffset = 0.885
 
-// Shared with the actors. The aisles at x=±4 go all the way out onto
-// the deck. From each chair, stand up into the space beside the table.
+// Reserved window seats. The aisle and service routes are in hotel-service.
 export const diningSeats = windowTables.flatMap((x) =>
-  sides.map((side) => {
-    const chair = x + side * seatOffset,
-      aisle = x > 0 ? 4 : -4
-    const via = [
-      [chair, -65.72],
-      [aisle, -65.72],
-      [aisle, -50.14],
-    ]
-    if (aisle > 0) via.push([-4, -50.14])
-    return { x: chair, z: -68, yaw: (-side * PI) / 2, via }
-  }),
+  sides.map((side) => ({ x: x + side * seatOffset, z: -68, yaw: (-side * PI) / 2 })),
 )
 
 // Original ink panoramas in the warm sepia palette of the pre-renovation
@@ -880,7 +869,7 @@ export function makeRestaurant() {
       const a = (j * tau) / 16,
         X = x + 1.925 * sin(a),
         Z = z + 2.039 * cos(a)
-      if (j % 2 === 0) platter(X, 0.901, Z, a, (j / 2 + (s > 0 ? 2 : 0)) % 6)
+      if (j % 2 === 0) platter(X, 0.901, Z, a)
       else if (j % 4 === 1) crock(X, 0.901, Z, j)
       else for (const o of sides) plates(X + o * 0.15 * cos(a), 0.901, Z - o * 0.15 * sin(a), 4 + (j % 5))
     }
@@ -893,7 +882,7 @@ export function makeRestaurant() {
   disc(8.77, 0.854, -52.296, 1.423, 0.105, 0.849, coffee, 1, 32)
   for (let j = -1; j <= 1; j++)
     for (const side of sides)
-      platter(8.77 + j * 0.666, 0.91, -52.296 + side * 0.299, side < 0 ? PI : 0, j === 0 ? 2 : side * j < 0 ? 6 : 7)
+      platter(8.77 + j * 0.666, 0.91, -52.296 + side * 0.299, side < 0 ? PI : 0)
   for (const s of sides) {
     const x = 15.559 * s
     pool(x, -57.55, 1.64, 6.872)
@@ -908,7 +897,7 @@ export function makeRestaurant() {
       if (s < 0 && j < 8) continue
       if (j % 4 === 0) plates(u, 1.011, z, 9)
       else if (j % 2 === 0) crock(u, 1.011, z, j + 1)
-      else platter(u - s * 0.016, 1.011, z, (-s * PI) / 2, (j + s) % 8)
+      else platter(u - s * 0.016, 1.011, z, (-s * PI) / 2)
     }
   }
 
@@ -933,5 +922,5 @@ export function makeRestaurant() {
     island.update(dt, sun, service)
     bar.update(dt, sun)
   }
-  return { group, details, blocks, seats, foods, drinks: bar.drinks, update }
+  return { group, details, blocks, seats, foods, drinks: bar.drinks, update, get sizzle() { return island.sizzle } }
 }

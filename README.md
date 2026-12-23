@@ -25,15 +25,33 @@ See the hotel behind the white BE KOBE letters? You can walk there from the sign
 
 ## 走进神户港 / Explore Kobe Harbor
 
-| 语言 / Language | 在线漫游 / Explore online | 离线下载 / Offline HTML |
+**体验 `feature/living-harbor` 请下载下表右列的单文件。** 在线链接仍指向主分支。
+
+**Download a standalone file from the right column to try this branch.** The online links still open the main site.
+
+| 语言 / Language | 线上主版 / Main site | 本分支下载 / Branch HTML |
 |---|---|---|
-| 中文 | [进入神户港](https://gobletstudio.github.io/be-kobe/?lang=cn) | [BE-KOBE-v0.5.0-CN.html](https://github.com/gobletstudio/be-kobe/releases/download/v0.5.0/BE-KOBE-v0.5.0-CN.html) |
-| English | [Explore Kobe Harbor](https://gobletstudio.github.io/be-kobe/?lang=en) | [BE-KOBE-v0.5.0-EN.html](https://github.com/gobletstudio/be-kobe/releases/download/v0.5.0/BE-KOBE-v0.5.0-EN.html) |
-| 日本語 | [神戸港を歩く](https://gobletstudio.github.io/be-kobe/?lang=jp) | [BE-KOBE-v0.5.0-JP.html](https://github.com/gobletstudio/be-kobe/releases/download/v0.5.0/BE-KOBE-v0.5.0-JP.html) |
+| 中文 | [进入神户港](https://gobletstudio.github.io/be-kobe/?lang=cn) | [BE-KOBE-v0.5.0-CN.html](https://github.com/gobletstudio/be-kobe/raw/refs/heads/feature/living-harbor/BE-KOBE-v0.5.0-CN.html) |
+| English | [Explore Kobe Harbor](https://gobletstudio.github.io/be-kobe/?lang=en) | [BE-KOBE-v0.5.0-EN.html](https://github.com/gobletstudio/be-kobe/raw/refs/heads/feature/living-harbor/BE-KOBE-v0.5.0-EN.html) |
+| 日本語 | [神戸港を歩く](https://gobletstudio.github.io/be-kobe/?lang=jp) | [BE-KOBE-v0.5.0-JP.html](https://github.com/gobletstudio/be-kobe/raw/refs/heads/feature/living-harbor/BE-KOBE-v0.5.0-JP.html) |
 
 每份离线版都小于 **2 MB**。选一种语言，下载后直接打开即可。
 
 Each offline edition is **under 2 MB**. Download one file and open it in your browser.
+
+### 从早餐到夜景 / From breakfast to the evening lights
+
+| 海景餐厅 / Terrace dining | 1213 海景套房 / Ocean Suite 1213 |
+|---|---|
+| ![住客在海边用餐 / Guests sharing a table by the water](docs/images/living-terrace.jpg) | ![客厅与连通的海景阳台 / Lounge and wraparound balcony](docs/images/living-suite.jpg) |
+
+- **在三楼看厨师备餐。** 按 `V` 选「料理岛台」。早餐看厨师煎蛋、给拉面逐样加料，午餐是手握寿司，晚餐能看到雪花牛排翻面、大阪烧淋酱。每餐另有 30 种自助菜品。按 `F` 取餐，按 `E` 吃一口，盘里的食物会少四分之一。留意端着盘子走向露台的住客，等他们离席，服务员就会过来收拾。
+- **入住 1213。** 走近前台，按 `B` 领取套房房卡，也可以按 `V` 直达「1213 海景套房」。推开阳台门，从客厅绕到卧室。在镜子上方整理头发，下方更换西装。电视有港口实景、模拟天气预报和演出时段的花火转播。
+- **听听这里的一天。** 按 `M` 开启环境声，对比街边、轿厢和关上阳台门后的海声。再遇到刚聊过的行人时，听听对方这次会说什么。
+
+- **Visit the third-floor kitchen.** Press `V` and choose the cooking counter. Watch the chef fry an egg for ramen at breakfast, shape nigiri at lunch, or turn marbled beef and drizzle sauce over okonomiyaki at dinner. Each service also has 30 buffet dishes. Take food with `F` and eat with `E`. Each bite removes a quarter of the food. Follow a guest to the terrace and watch the server clear the table after they leave.
+- **Check into 1213.** Press `B` at reception for a suite key or use `V` to visit Ocean Suite 1213. Walk around the balcony from the lounge to the bedroom. Aim high in the mirror to style your hair or lower down to change your suit. The TV shows a live harbor view, a simulated forecast and fireworks during the show.
+- **Listen along the way.** Turn on sound with `M`. Compare the waterfront with the elevator cabin and the suite behind a closed balcony door. Greet a familiar passerby again to see how they respond.
 
 **手机体验**　直接打开[神户港](https://gobletstudio.github.io/be-kobe/)。手机会自动分 8 步载入场景。用左侧摇杆移动，滑动右侧画面转向。横屏可以看到更宽的海岸线。
 
@@ -109,13 +127,13 @@ These figures come from the inspection scripts run against v0.5.0. Capacity, cat
 | 范围 / Scope | 中文 | English |
 |---|---|---|
 | [城市与公园 / City and park](docs/items517.json) | 150 栋背景楼、57 棵树、29 盏路灯、6,257 丛草、14 只海鸥。地标另建。 | 150 background buildings, 57 trees, 29 lamps, 6,257 grass clumps and 14 gulls. Landmarks are modeled separately. |
-| [人物 / People](docs/people.json) | 253 个角色槽位、8 种性格、84 处日常活动位置。普通访客目标从中午 35 人降到 23 时 8 人、凌晨 2 时 2 人。 | 253 character slots, 8 personalities and 84 activity locations. The regular visitor target drops from 35 at noon to 8 at 11 pm and 2 at 2 am. |
+| [人物 / People](docs/people.json) | 公园 233 个、酒店 23 个角色槽位、8 种性格、84 处日常活动位置。普通访客目标从中午 35 人降到 23 时 8 人、凌晨 2 时 2 人。 | 233 park and 23 hotel character slots, 8 personalities and 84 activity locations. The regular visitor target drops from 35 at noon to 8 at 11 pm and 2 at 2 am. |
 | [造型 / Appearance](src/wardrobe.js) | 50 款发型、15 种发色、10 档肤色。服饰与包袋 7 类各 50 档，饰物 4 类各 10 款。 | 50 hairstyles, 15 hair colors and 10 skin tones. Seven clothing and bag categories have 50 variants each. Four accessory categories have 10 each. |
-| [物品 / Items](docs/items517.json) | 34 项商品和 40 款酒店餐饮。两处都提供意式浓缩，共 73 个不同中文名。 | 34 retail items and 40 hotel food and drink options. Both offer espresso, giving 73 distinct Chinese labels. |
-| [交互 / Interaction](docs/items517.json) | 175 个候选坐位、2 个躺位、5 段可倚栏杆、4 辆可骑单车、5 部直梯。 | 175 potential seats, 2 places to lie down, 5 rail sections to lean on, 4 rideable bikes and 5 elevators. |
+| [物品 / Items](docs/items517.json) | 34 项商品和 106 款酒店餐饮。两处都提供意式浓缩，共 139 个不同中文名。 | 34 retail items and 106 hotel food and drink options. Both offer espresso, giving 139 distinct Chinese labels. |
+| [交互 / Interaction](docs/items517.json) | 176 个候选坐位、4 个躺位、5 段可倚栏杆、4 辆可骑单车、5 部直梯。 | 176 potential seats, 4 places to lie down, 5 rail sections to lean on, 4 rideable bikes and 5 elevators. |
 | [交通 / Transport](src/transport.js) | 75 套参数，含轿车 30、SUV 15、MPV 10、巴士 10、单车 10。 | 75 presets covering 30 sedans, 15 SUVs, 10 MPVs, 10 buses and 10 bikes. |
 | [花火 / Fireworks](src/hanabi.js) | 4 个方向、16 个定位点、5 种形态、9 套配色。每轮 15.15 秒有 117 个爆开时刻。 | 4 directions, 16 anchor points, 5 shapes and 9 palettes. Each 15.15-second cycle has 117 burst cues. |
-| [渲染 / Rendering](docs/scene.json) | 桌面端以种子 `341` 采样首帧主场景，得到 7 类材质、434 个材质对象、240 个纹理对象。 | The first desktop frame with seed `341` had 7 material types, 434 material objects and 240 textures in the main scene. |
+| [渲染 / Rendering](docs/scene.json) | 桌面端以种子 `341` 采样首帧主场景，得到 7 类材质、548 个材质对象、267 个纹理对象。 | The first desktop frame with seed `341` had 7 material types, 548 material objects and 267 textures in the main scene. |
 
 [台词分类 / Dialogue counts](docs/talk517.json) · [固定初始人物与车流参数](https://gobletstudio.github.io/be-kobe/?lang=cn&seed=341) · [Repeat with seed 341](https://gobletstudio.github.io/be-kobe/?lang=en&seed=341)
 
@@ -140,6 +158,7 @@ npm run test:languages
 
 | 在 `src/` 内运行 / Run in `src/` | 用途 | Purpose |
 |---|---|---|
+| `npm run test:living` | 测试行人反应、112 种食物的切分、两间客房和酒店客流。 | Test pedestrian reactions, four bites for 112 foods, both rooms and hotel traffic. |
 | `npm run test:split` | 在浏览器中测试三份独立离线版。 | Test all three standalone editions offline in a browser. |
 | `npm run publish:local` | 将三份 HTML 和入口复制到[仓库](https://github.com/gobletstudio/be-kobe)根目录，更新 [`index.html`](index.html) 及其跳转目标。 | Copy all four files to the [repository](https://github.com/gobletstudio/be-kobe) root, updating [`index.html`](index.html) and the three editions it opens. |
 

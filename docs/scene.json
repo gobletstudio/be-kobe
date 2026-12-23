@@ -2,13 +2,13 @@
   "files": {
     "edition": "cn",
     "releaseFile": "dist/BE-KOBE-v0.5.0-CN.html",
-    "projectModules": 116,
-    "sourceBytes": 1992087,
-    "lines": 48690,
-    "total": 1781995,
+    "projectModules": 126,
+    "sourceBytes": 2121584,
+    "lines": 52017,
+    "total": 1851486,
     "distribution": {
-      "project": 1154334,
-      "three": 570472,
+      "project": 1223732,
+      "three": 570565,
       "bundler": 12,
       "gamesCss": 9271,
       "htmlWithInlineCssAndNotices": 47906
@@ -16,41 +16,41 @@
   },
   "result": {
     "seed": 341,
-    "nodes": 2253,
+    "nodes": 2683,
     "nodeTypes": {
       "Scene": 1,
-      "Mesh": 1795,
+      "Mesh": 2097,
       "DirectionalLight": 2,
       "HemisphereLight": 2,
       "Object3D": 2,
-      "Group": 391,
+      "Group": 517,
       "SkinnedMesh": 3,
       "Bone": 44,
       "LineSegments": 1,
-      "Points": 10,
+      "Points": 11,
       "LOD": 1,
-      "Reflector": 1
+      "Reflector": 2
     },
-    "meshes": 1799,
-    "instanced": 632,
-    "instanceCount": 74510,
-    "geometries": 1575,
-    "materials": 434,
+    "meshes": 2102,
+    "instanced": 702,
+    "instanceCount": 74187,
+    "geometries": 1806,
+    "materials": 548,
     "materialTypes": {
-      "ShaderMaterial": 9,
+      "ShaderMaterial": 10,
       "MeshStandardMaterial": 9,
-      "MeshLambertMaterial": 144,
-      "MeshBasicMaterial": 232,
-      "MeshPhongMaterial": 30,
+      "MeshLambertMaterial": 146,
+      "MeshBasicMaterial": 343,
+      "MeshPhongMaterial": 29,
       "LineBasicMaterial": 1,
-      "PointsMaterial": 9
+      "PointsMaterial": 10
     },
-    "textures": 240,
-    "canvasTextures": 231,
-    "renderTargets": 4,
+    "textures": 267,
+    "canvasTextures": 257,
+    "renderTargets": 5,
     "frame": {
-      "triangles": 4027300,
-      "calls": 1150
+      "triangles": 4188214,
+      "calls": 1500
     }
   }
 }

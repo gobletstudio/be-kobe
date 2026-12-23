@@ -364,6 +364,7 @@ export function fleetFlow(group, renderModel, lotCollision) {
         b.prevZ = z
       }
       const phase = isBike ? b.travel / bikeFit.rollout : 0
+      if (b.isBus) b.aperture = progress
       animate(isBike ? b.travel : z, progress, count, phase, stopped, b, now)
       if (isBike) {
         const mounted = arrival ? now < b.transfer[0] : now >= b.transfer[0]
@@ -381,6 +382,7 @@ export function fleetFlow(group, renderModel, lotCollision) {
   }
   return {
     trip,
+    fleet: bookings,
     traffic: road.traffic,
     collides: road.collides,
     rider: (id) => riders.get(id) ?? null,

@@ -58,6 +58,7 @@ export function makeAlarm(day, nav) {
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
     await wait(250)
     alarm.classList.add('waking')
+    nav.visit?.wake()
     await wait(550)
     alarm.close()
     alarm.classList.remove('waking', 'asleep')

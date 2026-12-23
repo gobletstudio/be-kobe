@@ -280,7 +280,7 @@ export function makeHanabi(lite) {
         const distance = Math.max(1, view.length())
         const volume = Math.min(1, R / 29) * Math.min(1, 160 / distance)
         if (age <= Math.min(0.17, dt + 0.002) && volume > 0.22 && clock - lastBoom > 0.28) {
-          sound.fire(view.dot(cameraRight) / distance, volume)
+          sound.fire(view.dot(cameraRight) / distance, volume, distance)
           lastBoom = clock
         }
         s.played = true

@@ -240,9 +240,9 @@ for (const reason of ['curfew', 'timeout', 'reassigned']) {
   assert(t.reports.every((r) => r.reason === 'late'))
 }
 {
-  // Use the actual park, paths and visitor scheduler. Seed 341 loses one
+  // Use the actual park, paths and visitor scheduler. Seed 350 loses one
   // opponent to the stop-loss rule when we go all-in on the first hand.
-  const life = makeLife(341)
+  const life = makeLife(350)
   const flow = fleetFlow(new Group(), () => ({ root: new Group(), animate() {} }))
   life.init(JSON.parse(readFileSync(new URL('./boxes.json', import.meta.url))), { ...flow, step: flow.tick })
   const tick = (dt = 0.5) => life.update({ hour: 14, seek: 1, speed: 1 }, dt)

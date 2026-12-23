@@ -69,8 +69,11 @@ async function checkInterface(page, code) {
     const name = typeof hasText === 'string' ? hasText : (await prompt.innerText()).match(hasText)[0]
     await page.keyboard.press('f')
     await page.locator('#use').filter({ hasText: name }).waitFor()
-    await page.keyboard.press('e')
-    await page.locator('#use').waitFor({ state: 'hidden' })
+    for (const percent of [100,75,50,25]) {
+      await page.locator('#use').filter({ hasText:percent+'%' }).waitFor()
+      await page.keyboard.press('e')
+      await page.locator('#use').waitFor({ state: 'hidden' })
+    }
     await page.locator('#toast').filter({ hasText: name }).waitFor()
   }
   await visit(7, expected.tower)

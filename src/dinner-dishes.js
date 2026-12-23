@@ -15,6 +15,11 @@ function dish(batch, beef) {
   for (const [r, y, color] of [[0.124, 0.03, 0xe2ae5c], [0.113, 0.026, beef ? 0x224364 : 0xc45a31]]) {
     b.part(new T.TorusGeometry(r, 0.0013, 5, 48), 0, y, 0, 1, 0.91, 1, color, 0, PI / 2)
   }
+  return b.finish(null, beef ? '白磁皿' : '黒釉皿')
+}
+
+function garnish(batch, beef) {
+  const b = batch()
   if (beef) {
     // Grilled asparagus, cherry tomatoes and a few slivers of toasted garlic.
     for (let i = 0; i < 3; i++) {
@@ -38,16 +43,17 @@ function dish(batch, beef) {
         0.023, 0.003, 0.004, i % 3 ? 0xd62f3e : 0xff6a68, i * 1.73, 0, 0.25 * sin(i))
     }
   }
-  return b.finish(null, beef ? '白磁皿' : '黒釉皿')
+  return b.finish(null, beef ? '焼き野菜' : '紅しょうが')
 }
 
-function steak(batch) {
+function steak(batch, cuts) {
   const b = batch()
   // Bias-cut the slices while keeping the bottom of each one flat. The
   // exposed rose centres sit inside a thin rim of seared meat.
   const slice = new RoundedBoxGeometry(1, 1, 1, 1, 0.14)
   slice.applyMatrix4(new T.Matrix4().makeShear(0, 0, 0, -0.45, 0, 0))
   for (let i = 0; i < 5; i++) {
+    cuts.push(b.count)
     const width = [0.081, 0.103, 0.115, 0.105, 0.084][i]
     const x = 0.003 * sin(i * 2), z = (i - 2) * 0.025, h = 0.025 + 0.002 * sin(i)
     const tilt = -Math.atan(0.00945 / h)
@@ -65,7 +71,7 @@ function steak(batch) {
   return b.finish(null, '神戸牛ステーキ')
 }
 
-function okonomiyaki(batch) {
+function okonomiyaki(batch, cuts) {
   const b = batch()
   b.drum(0, 0.012, 0, 0.068, 0.024, 0xcb7927, 1.04, 0.068, 40)
   // Crisp, uneven cabbage edge under the dark sauce.
@@ -74,18 +80,21 @@ function okonomiyaki(batch) {
     b.grain(r * sin(a), 0.012, r * cos(a), 0.025, 0.021 + 0.003 * sin(i), 0.015,
       [0xe9aa48, 0xd98834, 0xf0be64, 0xad5320][i % 4], a, 0, 0.2 * cos(i))
   }
+  cuts.push(b.count)
   b.drum(0, 0.024, 0, 0.068, 0.005, 0x75301a, 0.975, 0.068, 40)
+  cuts.push(b.count)
   // Drag a skewer through the mayo in alternating directions.
   for (let i = -4; i <= 4; i++) {
     const z = i * 0.013, limit = Math.sqrt(0.062 ** 2 - z * z)
     const points = []
     for (let j = -5; j <= 5; j++) {
-      const x = j * limit / 5
+      const x = (i % 2 ? -j : j) * limit / 5
       points.push(new T.Vector3(x, 0.027, z + 0.005 * Math.sin(x * 139)))
     }
     const line = new T.TubeGeometry(new T.CatmullRomCurve3(points), 18, 0.002, 5)
     b.part(line, 0, 0, 0, 1, 1, 1, 0xffedbd)
   }
+  cuts.push(b.count)
   // Scatter aonori and curled bonito shavings towards the centre.
   for (let i = 0; i < 52; i++) {
     const r = 0.008 * Math.sqrt(i), a = 2.4 * i
@@ -102,26 +111,10 @@ function okonomiyaki(batch) {
   return b.finish(null, 'お好み焼き')
 }
 
-// A bite at fork scale, tucked inside the serving until the fork lifts.
-function forkful(batch, beef) {
-  const b = batch()
-  b.round(0, 0.01, 0, 0.037, 0.02, 0.024, beef ? 0x94401d : 0xe4a24f)
-  if (beef) {
-    b.round(0, 0.01, 0.012, 0.031, 0.014, 0.003, 0xcf5752)
-    for (const x of [-0.008, 0.008]) b.ball(x, 0.02, 0, 0.004, 0.0015, 0.017, 0x552817, 0.52)
-  } else {
-    b.round(0, 0.02, 0, 0.036, 0.003, 0.023, 0x75301a)
-    for (const x of [-0.009, 0, 0.009]) b.ball(x, 0.022, 0, 0.003, 0.002, 0.02, 0xffedbd, 0.38)
-    b.grain(0, 0.023, 0, 0.014, 0.004, 0.009, 0x658935)
-  }
-  const bite = b.finish(null, 'forkful')
-  bite.visible = false
-  return bite
-}
-
 export function makeDinnerDishes(batch) {
+  const beef = [], cake = [0]
   return [
-    { plate: dish(batch, true), food: steak(batch), bite: forkful(batch, true) },
-    { plate: dish(batch, false), food: okonomiyaki(batch), bite: forkful(batch, false) },
+    { plate: dish(batch, true), food: steak(batch, beef), garnish: garnish(batch, true), cuts: beef },
+    { plate: dish(batch, false), food: okonomiyaki(batch, cake), garnish: garnish(batch, false), cuts: cake },
   ]
 }

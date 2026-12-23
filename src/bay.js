@@ -497,6 +497,13 @@ export function gulls(scene, life) {
         b.rotation.y = Math.atan2(-27 * Math.sin(a), 9.7 * Math.cos(a))
         b.rotation.x = 0.082 * Math.cos(a * 1.6 + j)
       } else b.rotation.y = a
+      if (i===10 && life?.gull) {
+        const {x,z,start}=life.gull, age=life.time-start
+        const approach=T.MathUtils.smoothstep(age,0,1.25)*(1-T.MathUtils.smoothstep(age,4,7.5))
+        const u=x+0.45*(age-2.6), v=z-0.36*age
+        b.position.lerp(new T.Vector3(-1.014+0.918*u+0.396*v,0.73+0.46*(age-2.4)**2,-12.01-0.396*u+0.918*v),approach)
+        b.rotation.y+=( -0.49-b.rotation.y)*approach
+      }
       b.rotation.z = 0.15 * Math.sin(0.44 * t + i * 0.7)
       const f = t * 7.3 + i * 1.8,
         sway = 0.08 + Math.max(0, Math.cos(t * 1.51 + i * 2)) * 0.33

@@ -243,9 +243,17 @@ const html = fs
       const sample = (plate) => {
         const { name, x, y, z, yaw = 0 } = plate
         if (loaded.has(name)) return
-        const eye = point(x + 1.13 * Math.sin(yaw), 1.62, z + 1.13 * Math.cos(yaw))
-        const pos = front.worldToLocal(eye.clone())
-        if (nav.visit.blocked(pos.x, pos.z, pos.y, false)) return
+        let eye, pos
+        for (const offset of [0,0.32,-0.32,0.62,-0.62]) {
+          for (const r of [1.13,0.91,0.79,1.37]) {
+            eye = point(x + r * Math.sin(yaw+offset), 1.62, z + r * Math.cos(yaw+offset))
+            pos = front.worldToLocal(eye.clone())
+            if (!nav.visit.blocked(pos.x, pos.z, pos.y, false)) break
+            pos = null
+          }
+          if (pos) break
+        }
+        if (!pos) throw Error('unreachable ' + name)
         visitor.copy(pos)
         camera.position.copy(eye)
         camera.clearViewOffset()
@@ -256,17 +264,22 @@ const html = fs
         if (play.choice?.dish !== plate) throw Error('hit test ' + name)
         play.act('F')
         if (play.purse.held?.name !== name || !play.purse.held.portion) throw Error('take ' + name)
-        play.act('E')
-        step(0.5)
-        if (!play.purse.held) throw Error('portion disappeared before bite')
-        if (plate.utensil === 'plate') play.draw(0.03)
-        step(0.6)
+        for (let remaining = 4; remaining > 0; remaining--) {
+          if (play.purse.held?.portions !== remaining) throw Error('bite count ' + name)
+          play.act('E')
+          step(0.5)
+          if (!play.purse.held) throw Error('portion disappeared before bite')
+          play.draw(0.03)
+          const cuts = play.purse.held.cuts
+          if (cuts && cuts.some(m => !m.geometry.attributes.position.count)) throw Error('empty slice '+name)
+          step(0.6)
+        }
         if (play.purse.held || money !== play.purse.money) throw Error('finish ' + name)
         loaded.add(name)
       }
       nav.visit.foods.forEach(sample)
       visitor.copy(origin)
-      if (loaded.size !== 11) throw Error('found only ' + loaded.size + ' food types')
+      if (loaded.size !== 33) throw Error('found only ' + loaded.size + ' food types')
       const buffet = nav.visit.foods[3]
       let taken = 0
       while (taken < 9 && buffet.take()) taken++
@@ -277,7 +290,7 @@ const html = fs
       nav.visit.foods.filter((f) => !f.buffet && !f.disabled).forEach(sample)
       if (!loaded.has('神户牛排') || !loaded.has('大阪烧')) throw Error('missing dinner interaction')
       visitor.copy(origin)
-      console.log('Hotel food OK · 11 lunch items and both dinner specials, aim, take, eat, refill and balance')
+      console.log('Hotel food OK · 33 lunch items and both dinner specials, aim, take, eat, refill and balance')
     })
     await p.evaluate(() => {
       const { nav, play, camera, front } = qa
@@ -306,15 +319,15 @@ const html = fs
         } else test(ready[1].name === (h === 6.5 ? '味噌拉面' : '鲜虾握寿司'), 'wrong kitchen')
       }
       test(play.purse.held?.name === '神户牛排' && play.purse.held.portion, 'lost dinner on closing')
-      play.purse.use()
-      test(menu.size === 24, 'buffet rotation')
+      for (let i=0;i<4;i++) play.purse.use()
+      test(menu.size === 90, 'buffet rotation')
       service(8)
       test(!play.purse.serve(restaurant.foods[2]), 'egg')
       service(12, 0.17)
       test(restaurant.foods[2].disabled, 'during kitchen transition')
       service(12)
       test(play.purse.held?.utensil === 'plate', 'carry through service change')
-      play.purse.use()
+      for (let i=0;i<4;i++) play.purse.use()
       service(8)
       test(restaurant.foods[2].available(), 'new breakfast supply')
       for (const m of restaurant.drinks) {
@@ -787,8 +800,9 @@ const html = fs
         [-6.56, -13.51],
         [-5.19, -13.21],
       ]
-      if (visit.suite.seats.length !== 7) throw Error('missing room seats')
-      for (const [i, s] of visit.suite.seats.entries()) {
+      const seats1206 = visit.suite.seats.filter(s=>s.x<0)
+      if (seats1206.length !== 7) throw Error('missing room seats')
+      for (const [i, s] of seats1206.entries()) {
         const from = point(...approaches[i], 1.62)
         const seat = visit.seatAt(from, point(s.x, s.z, s.cushion).sub(from).normalize())
         if (!seat || !!s.bed !== !!seat.bed || s.side !== seat.side || !!s.desk !== !!seat.desk)

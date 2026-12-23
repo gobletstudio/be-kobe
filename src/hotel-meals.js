@@ -1,7 +1,9 @@
-// Same station order as the lunch menu. The last two recipes are also
-// displayed at the dedicated pastry counter, next to the third recipe.
+import { makeSelection } from './hotel-selection.js'
+
+// Same station order as the lunch menu. The pastry counter has its own
+// slots so the neighboring round tables never repeat those pastries.
 export const breakfast = [
-  ['溏心煎蛋', 'SUNNY SIDE UP'],
+  ['菠菜焗蘑菇', 'SPINACH MUSHROOMS'],
   ['香草烤肠', 'HERB SAUSAGE'],
   ['枫糖松饼', 'MAPLE PANCAKES'],
   ['燕麦酸奶挞', 'YOGURT TART', 'spoon'],
@@ -38,7 +40,6 @@ export function makeRecipes({ box, disc, oval, soft, drop, herb }) {
   const mint = (x, y, z) => herb(x / 1000, y / 1000, z / 1000, 0.31)
   const milk = 0xeee3ca,
     butter = 0xffda76,
-    yolk = 0xef9920,
     berry = 0xc93146,
     leaf = 0x4c8938,
     stem = 0x93b34d,
@@ -59,17 +60,13 @@ export function makeRecipes({ box, disc, oval, soft, drop, herb }) {
   function breakfastRecipe(kind) {
     switch (kind) {
       case 0:
-        // The irregular fried edge peeks out from under the white.
-        for (let j = 0; j < 3; j++) {
-          const a = j * 2.09,
-            x = cos(a) * 14,
-            z = sin(a) * 14
-          puff(x, 3 + j * 0.3, z, 42, 3, 38, 0xcb8a3f, a)
-          puff(x, 6 + j, z, 40, 4.2, 36, milk, a)
+        for (const s of [-1, 1]) {
+          const z = s * 27
+          puff(0, 15, z, 39, 15, 27, 0x8d5328)
+          puff(0, 22, z, 33, 9, 23, 0x355e37)
+          for (let j = -2; j <= 2; j++) dot(j * 9, 31, z + 5 * sin(j), 10, 5, 6, j % 2 ? leaf : 0xf9ba35, 0.41 * j)
+          chives(0, 36, z, 11, 8)
         }
-        puff(3, 11, -4, 22, 15, 22, yolk)
-        dot(9, 24, 0, 6, 1.6, 2.5, 0xffcf66, 0.5, -0.21)
-        chives(-21, 10, 15, 11, 5)
         break
       case 1:
         for (const s of [-1, 1]) {
@@ -252,5 +249,6 @@ export function makeRecipes({ box, disc, oval, soft, drop, herb }) {
         break
     }
   }
-  return { breakfast: breakfastRecipe, dinner: dinnerRecipe }
+  const extra = makeSelection({ dot, puff, round, slab, chip, mint, chives })
+  return { breakfast: breakfastRecipe, dinner: dinnerRecipe, extra }
 }

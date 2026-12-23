@@ -39,6 +39,15 @@ export function makeResidents(life, groundY, focus) {
     obstacles = [],
     bins = new Map()
   group.name = 'Harbor life · Meriken Park'
+  const brush = new T.Group()
+  const handle = new T.Mesh(new T.CylinderGeometry(0.013,0.013,1.38,7),new T.MeshLambertMaterial({color:0xa06a3b}))
+  const bristles = new T.Mesh(new T.BoxGeometry(0.36,0.078,0.077),new T.MeshLambertMaterial({color:0x2b5558}))
+  handle.position.y = 0.69
+  brush.add(handle,bristles)
+  const spill = new T.Mesh(new T.CircleGeometry(1,19),new T.MeshBasicMaterial({color:0xa26136}))
+  spill.rotation.x=-Math.PI/2
+  spill.position.set(46.42,1.232,27.388)
+  group.add(brush,spill)
   const { sin, cos, PI, abs, max, min, atan2, hypot } = Math
   const { smoothstep, lerp, clamp } = T.MathUtils
   const P = PI * 2
@@ -554,10 +563,15 @@ export function makeResidents(life, groundY, focus) {
       limbs.push({ side, thigh, knee, ankle, shoulder, elbow, wrist, hands, flex, plant: {} })
     }
     const held = node(body)
+    const spoon = a.cover && {
+      handle: box(root, silver, 0, 0, 0, 0.011, 0.007, 0.158),
+      bowl: ball(root, silver, 0, 0, 0, 0.036, 0.01, 0.051),
+      morsel: ball(root, 0xcb8855, 0, 0, 0, 0.029, 0.023, 0.03),
+    }
     const commute = a.kind === 'staff' ? { kind: 'guest' } : null
     const dress = wardrobe.dress(a, { body, hip, head, held, limbs, skin, shirt, trousers: pants, shoe, female, child })
     jewellery({ node, part }, a, body, head, limbs[0].elbow)
-    if (a.desk) {
+    if (a.uniform) {
       const tie = female ? 0x923b43 : 0x356075
       part(body, 'shell', tie, 0, 0.336, 0.135, 0.033, 0.222, 0.014, 0.029)
       part(body, 'shell', tie, 0, 0.449, 0.112, 0.035, 0.041, 0.016, -0.147, 0, 0.78)
@@ -619,7 +633,7 @@ export function makeResidents(life, groundY, focus) {
         o.visible = !!ride && ride.mode !== 'bus' && ride.side === side && (ride.driver || ride.age > 1.89)
       const ground =
           !ride && !bike && (role === 'cards' || role === 'mat' || a.rise?.kind === 'cards' || a.rise?.kind === 'mat'),
-        runner = role === 'jog',
+        runner = role === 'jog' || a.hurrying || !!a.gust,
         posing = role === 'pose' && !a.waitingForFriend,
         apron = role === 'clerk'
       const run = runner && !bike ? walking : 0
@@ -839,6 +853,21 @@ export function makeResidents(life, groundY, focus) {
       }
       const atShop = !ride && !bike && (apron || a.order || hand === 'carry')
       if (atShop) shopPose(a, held, hip, body, head, t)
+      const duty = !ride && a.serviceWork
+      if (spoon) spoon.handle.visible = spoon.bowl.visible = spoon.morsel.visible = false
+      if (duty) {
+        const { kind, extend = 0, bite = 0 } = duty
+        if (kind === 'eat') {
+          body.rotation.x = 0.137 + 0.073 * (1 - bite)
+          head.rotation.x = 0.165 - 0.104 * bite
+        } else if (kind === 'wipe' || kind === 'collect' || kind === 'register') {
+          body.rotation.x = (kind === 'register' ? 0.185 : 0.48) * extend
+          head.rotation.x = 0.28 - 0.08 * extend
+        } else if (kind === 'cart') {
+          body.rotation.x = 0.077 + 0.22 * extend
+          head.rotation.x = 0.174 * extend
+        }
+      }
       const moving = walking > 0 && !bike && !seated
       // Staff use short counter steps on duty and their own natural stride
       // while commuting, with distance-based phases from shifts.js.
@@ -947,6 +976,54 @@ export function makeResidents(life, groundY, focus) {
         const serving = atShop && shopArm(a, l, held, reach, t)
         if (a.desk) {
           reach(l, side * 0.069, 0.154 + 0.016 * sin(w + side), 0.284 + 0.026 * side, -0.054)
+        } else if (duty && (duty.kind !== 'case' || side > 0)) {
+          // Hands land on the same rigid tray or cart even when the torso
+          // turns. Undo the animated spine and hips before solving each arm.
+          const { kind, extend = 0, lower = 0, bite = 0, sweep = 0 } = duty
+          let x = side * 0.121, y = lerp(1.06 * size, 0.791, lower), z = 0.29 + 0.126 * lower
+          if (kind === 'eat') {
+            x = side < 0 ? -0.195 : 0.106 - 0.056 * bite
+            y = side < 0 ? 0.841 : lerp(0.861, 0.46 + 0.628 * size, bite)
+            z = side < 0 ? 0.284 : 0.343 - 0.153 * bite
+            if (side > 0) {
+              pose = 'grip'
+              const tip = spoon.bowl
+              spoon.handle.visible = tip.visible = true
+              spoon.handle.rotation.set(0.17 - bite * 0.38, -0.433, 0, 'YXZ')
+              spoon.handle.position.set(x - 0.024, y + 0.011 * bite, z + 0.062).divideScalar(size)
+              tip.quaternion.copy(spoon.handle.quaternion)
+              tip.position.set(0, 0, 0.094).applyQuaternion(tip.quaternion).add(spoon.handle.position)
+              spoon.morsel.position.copy(tip.position)
+              spoon.morsel.position.y += 0.013
+              spoon.morsel.visible = duty.scoop
+            }
+          } else if (kind === 'stack') {
+            y = lerp(1.06 * size, 0.994, extend)
+            z += 0.148 * extend
+          } else if (kind === 'case') {
+            x = 0.359
+            y = 0.806
+            z = -0.041
+            pose = 'grip'
+          } else if (kind === 'cart') {
+            x = side * 0.188
+            y = 0.983
+            z = 0.245 + (side > 0 ? 0.22 * extend : 0)
+            pose = 'grip'
+          } else if (kind === 'wipe') {
+            x = side > 0 ? 0.048 + sweep : -0.18
+            z = side > 0 ? 0.315 + 0.223 * extend : 0.327
+            y = side > 0 ? 1.008 - 0.189 * extend : 1.038
+          } else if (kind === 'collect' || kind === 'register') {
+            z += (side > 0 ? 0.354 : 0.055) * extend
+            y += (kind === 'register' ? 0.045 : -0.082) * extend
+          }
+          to.set(x, y, z).divideScalar(size).sub(hip.position)
+          to.applyQuaternion(align.copy(hip.quaternion).invert()).applyQuaternion(align.copy(body.quaternion).invert())
+          reach(l, to.x, to.y, to.z)
+        } else if (a.cleaner && side>0) {
+          reach(l,0.236+0.045*sin(t*3.6),0.13,0.341)
+          pose='grip'
         } else if (ride?.driver) {
           const { y, z, r, sx, sy, sz } = ride.wheel,
             angle = r > 0.19 ? 0.743 : 0.459
@@ -1063,7 +1140,7 @@ export function makeResidents(life, groundY, focus) {
           pose = 'grip'
         } else if (key) {
           pose = photoArm(l, key, reach)
-        } else if (hand === 'wave' && side > 0) {
+        } else if ((hand === 'wave' || (a.poseUntil>t && !a.shy && !hand)) && side > 0) {
           const g = 0.5 + 0.5 * sin(0.857 * t + 0.233 * a.phase)
           ax = -0.735 - 0.319 * g
           fx = -3.234 - 0.129 * g + 0.026 * sin(0.527 * w) - ax
@@ -1076,7 +1153,7 @@ export function makeResidents(life, groundY, focus) {
             'YXZ',
           )
           wrist.quaternion.premultiply(align.copy(shoulder.quaternion).multiply(elbow.quaternion).invert())
-          pose = 'wave'
+          pose = a.poseUntil>t ? 'peace' : 'wave'
         } else if (rest && hand !== 'unpack' && (hand !== 'talk' || side !== (a.slot?.side || 1))) {
           seatedArm(l, rest, body, reach)
         } else if (lean) {
@@ -1090,7 +1167,19 @@ export function makeResidents(life, groundY, focus) {
         flex?.(elbow)
       }
       dress(t, seated, walking)
+      if (a.cap) {
+        const age = t - (a.gust?.start ?? t)
+        const wind = smoothstep(age,0,1.15)*(1-smoothstep(age,1.35,2.63))
+        a.cap.position.set(0.16*sin(age*5)*wind,0.51*sin(age*1.72)*wind,1.86*wind)
+        a.cap.rotation.set(0.42*wind,age*4*wind,-0.6*wind)
+      }
       root.updateMatrixWorld(true)
+      if (a.cleaner) {
+        const palm=to.set(0,-0.057,0).applyMatrix4(limbs[1].wrist.matrixWorld)
+        brush.visible=true
+        brush.position.set(0.25+0.37*sin(t*3.6),0.057,0.58+0.07*cos(t*7.2)).applyMatrix4(root.matrixWorld)
+        brush.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),palm.sub(brush.position).normalize())
+      }
       if (hand === 'dog') a.leash.set(0, -0.073, 0.014).applyMatrix4(limbs[1].wrist.matrixWorld)
       if (!ride && !duel) props.draw(a, root, held, head, t, companion)
     }
@@ -1177,6 +1266,13 @@ export function makeResidents(life, groundY, focus) {
     boards.update(life, day)
 
     t = life.time
+    brush.visible=false
+    const stain=life.actors.find(a=>a.shop?.cafe)?.spill
+    spill.visible=!!stain
+    if (stain) {
+      const amount=smoothstep(t-stain.start,0,0.5)*(1-smoothstep(t-(stain.wiping ?? t),0,2.2))
+      spill.scale.set(0.112*amount,0.058*amount,1)
+    }
     props.begin()
     picnic(life, t, day)
     if (camera) {
@@ -1186,13 +1282,13 @@ export function makeResidents(life, groundY, focus) {
       frustum.setFromProjectionMatrix(clip)
     }
     const range = camera ? clamp(7.7 / Math.tan((camera.fov * PI) / 360), 11, 34) : 1000
-    const atHotel = !camera || (eye.z < -45 && eye.x > 6 && eye.x < 115 && eye.y < 23)
-    if (atHotel && life.hotelPeople.length) updateHotelPeople(life.hotelPeople, life.snapshot().hour, t, dt)
+    const atHotel = !camera || (eye.z < -45 && eye.x > 6 && eye.x < 115 && eye.y < 62)
+    if (life.hotelPeople.length) updateHotelPeople(life.hotelPeople, life.snapshot().hour, t, dt)
     for (const subject of rigScene.children) {
       const a = subject.userData.actor
       if (a.kind === 'driver') a.cabin = life.operator(a.driver)
       const ride = a.cabin
-      if ((a.kind === 'hotel' && !atHotel) || (!a.visible && !a.bike && !ride)) {
+      if ((a.kind === 'hotel' && !atHotel && !ride) || (!a.visible && !a.bike && !ride)) {
         subject.userData.skip = true
         continue
       }

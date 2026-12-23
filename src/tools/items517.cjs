@@ -26,7 +26,7 @@ const executablePath = [
     const bundle = await esbuild.build({
       stdin: {contents:read('main.js')
         .replace('const seed = params.has', 'params.set("seed","341"); const seed = params.has')
-        .replace('const lite =', 'window.parts={trees:0,lamps:0,grassClumps:0,cityBuildings:0,gulls:0}; const lite =')
+        .replace('await stage(1)', 'window.parts={trees:0,lamps:0,grassClumps:0,cityBuildings:0,gulls:0}; await stage(1)')
         .replace('render(prev)', 'window.samples={park,piers,cafe,vehicles,visit};return'), resolveDir: process.cwd()},
       plugins:[{name:'inspection',setup(build){
         build.onLoad({filter:/(hotel-visit|nav|play|dogs|books|picnic|park|city|bay|hanabi)\.js$/},({path})=>({

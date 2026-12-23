@@ -8,7 +8,7 @@ import * as T from 'three'
 import { stops, lane } from './transport.js'
 import { burst, finale } from './viewing.js'
 import { footing as pierFloor, pierBlocked } from './waterside.js'
-import { hotelViews, islandView } from './hotel-visit.js'
+import { hotelViews, islandView, oceanView } from './hotel-visit.js'
 import { lobbyAngle, floors, hotelPoint } from './hotel-plan.js'
 import { world, local, bearing } from './promenade.js'
 export function controls(camera, renderer, sound, day, obstacles, life, vehicles, visit, lifts) {
@@ -127,6 +127,7 @@ export function controls(camera, renderer, sound, day, obstacles, life, vehicles
     waterfrontView,
     islandView,
     ...fireworksViews,
+    oceanView,
   ]
   // Follow a real participant without changing their itinerary or reserving a seat.
   const barista = life.actors.filter((a) => a.kind === 'staff')[3]
@@ -590,7 +591,7 @@ export function controls(camera, renderer, sound, day, obstacles, life, vehicles
               ? ([',', '.', ';', '/', "'"][idx - 27] ??
                 (fireworksViews.includes(locations[idx])
                   ? '花火'
-                  : locations[idx] === islandView
+                  : locations[idx] === oceanView ? '12F' : locations[idx] === islandView
                     ? '3F'
                     : idx >= 32 + hotelViews.length
                       ? '港区'
@@ -930,6 +931,7 @@ export function controls(camera, renderer, sound, day, obstacles, life, vehicles
         if (blocked(X, Z, 0.085, signal) || Math.abs(footing(X, Z) - footing(x, z)) > 0.34) return true
       }
     }
+    if (life.hotelPeople?.blocks?.(x, z, pos)) return true
     if (onSkywalk(pos) || (pos.y > 4.7 && z < -17)) return false
     if (vehicles.collides(x, z, bicycle ? 0.65 : 0.31, pos.x, pos.z)) return true
     const nearer = (px, pz, d) => hypot(px - x, pz - z) < d && hypot(px - pos.x, pz - pos.z) > hypot(px - x, pz - z)
@@ -1560,7 +1562,7 @@ export function controls(camera, renderer, sound, day, obstacles, life, vehicles
     else requestedZoom = clamp(requestedZoom * Math.exp(-steps * 0.135), 0.72, 2.85)
   }
   function afterFrame() {
-    if (!snap) return
+    if (!snap || performance.now() < snap) return
     snap = false
     frame.toBlob((blob) => {
       if (!blob) {
@@ -1576,7 +1578,8 @@ export function controls(camera, renderer, sound, day, obstacles, life, vehicles
     }, 'image/png')
   }
   function snapPhoto() {
-    snap = true
+    life.cameraShot = (life.cameraShot || 0) + 1
+    snap = performance.now() + (walkingView() ? 390 : 0)
     get('flash').animate([{ opacity: 0.7 }, { opacity: 0 }], { duration: 310 })
     wake()
   }
@@ -1630,6 +1633,10 @@ export function controls(camera, renderer, sound, day, obstacles, life, vehicles
       return
     }
     if (e.ctrlKey) return
+    if (bicycle && !flight && e.code === 'KeyE') {
+      if (!e.repeat) life.bell = (life.bell || 0) + 1
+      return
+    }
     if (flight && /^(Key[WASD]|Arrow.*|Shift.*)$/.test(e.code)) {
       e.preventDefault()
       keys.add(e.code)

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { drawPurchase } from './purchases.js'
+import { quarters } from './bites.js'
 import { bikeFit, pedalPoint } from './cycling.js'
 import { handShape } from './hands.js'
 import { cupHand, drinkLift } from './grip-hand.js'
@@ -117,7 +118,7 @@ function serving(actor) {
     plate = false,
     cup = false,
     bowl,
-    food,
+    food, portionPiece,
     rods = []
   const up = new T.Vector3(0, 1, 0),
     v = new T.Vector3()
@@ -126,6 +127,7 @@ function serving(actor) {
     if (previous !== item || portions !== item?.portions) {
       tray.clear()
       food = null
+      portionPiece = null
       rods = []
       previous = item
       portions = item?.portions
@@ -141,8 +143,9 @@ function serving(actor) {
         model.scale.setScalar(1)
         model.visible = true
         tray.add(model)
+        portionPiece = quarters(item, model)
         if (!cup && !bowl) {
-          food = item.utensil === 'plate' ? model.children[1] : model
+          food = portionPiece
           const wood = item.utensil === 'chopsticks'
           for (const s of wood ? [-1, 1] : [0]) {
             const rod = new T.Group()
@@ -215,7 +218,17 @@ function serving(actor) {
             cyl(0xcb853c, 0, 0.008, 0, 0.11, 0.021, 0.11)
             cyl(0xffce90, 0, 0.024, 0, 0.098, kind === 'tart' ? 0.016 : 0.057, 0.098)
           }
-        } else drawPurchase(draw, { goods: kind, phase: 0, portions, pieces: variant === 1 ? 8 : 6 }, 0)
+        } else if (kind === 'dango') {
+          for (const side of [-1,1]) {
+            destination = new T.Group()
+            tray.add(destination)
+            destination.position.x = side*0.012
+            destination.rotation.z = -side*0.113
+            drawPurchase(draw, { goods: kind, phase: 0 }, 0)
+          }
+          destination = tray
+        } else drawPurchase(draw, { goods: kind, phase: 0, pieces: variant === 1 ? 8 : 6 }, 0)
+        portionPiece = quarters(item, tray)
       }
       if (cup) {
         // The view model faces -Z. The full guest faces +Z, with the
@@ -231,7 +244,8 @@ function serving(actor) {
     const [right, left] = hands
     const y = 1.17,
       z = 0.327
-    const raise = cup || bowl ? lift : 0
+    const raise = cup || bowl || (portionPiece && !food) ? lift : 0
+    if (portionPiece) portionPiece.visible = bite < 0.94
     const h = y + raise * (bowl ? 0.31 : 0.28)
     const reach = z - raise * (bowl ? 0.098 : 0.148)
     const cupSide = cup ? -0.142 * (1 - raise) : 0

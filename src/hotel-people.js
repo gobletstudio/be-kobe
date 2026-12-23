@@ -2,24 +2,39 @@ import { roster } from './names.js'
 import { randomize } from './surfaces.js'
 import { hotelPoint, insidePoint, lobbyAngle, floors } from './hotel-plan.js'
 import { diningSeats } from './restaurant.js'
-import { mealAt } from './island-service.js'
+import { terraceSeats } from './place-settings.js'
+import { makeHotelService } from './hotel-service.js'
 
 // Residents of the terminal have their own roster. They do not claim park
 // seats, participate in the visitor lottery or occupy a bus driver's slot.
 export const deskX = 8.89
 export const reception = [-6.473, -9.787]
-const positions = [
-  ...reception.map((z) => [deskX, z, -Math.PI / 2]),
-  ...diningSeats.map(({ x, z, yaw }) => [x, z, yaw]),
+const covers = [...diningSeats, ...terraceSeats]
+const roles = [
+  'desk',
+  'desk',
+  ...covers.map(() => 'guest'),
+  'waiter',
+  'waiter',
+  'housekeeping',
+  'arrival',
+  'shuttle',
+  'driver',
+  'rider',
 ]
 
 export function makeHotelPeople(life) {
   const rand = randomize(life.seed ^ 0x3e7a417)
   const names = roster(rand)
   const used = new Set([...life.actors, ...(life.drivers || [])].map((a) => a.displayName))
-  return positions.map(([u, v, angle], i) => {
-    const desk = i < 2
-    const female = [0, 2, 5, 7].includes(i)
+  const people = roles.map((role, i) => {
+    const desk = role === 'desk'
+    const uniform = desk || ['waiter', 'housekeeping', 'driver'].includes(role)
+    const cover = covers[i - 2]
+    const u = desk ? deskX : (cover?.x ?? 0),
+      v = desk ? reception[i] : (cover?.z ?? 0)
+    const angle = desk ? -Math.PI / 2 : (cover?.yaw ?? 0)
+    const female = [0, 2, 5, 7, 9, 10, 12, 15, 16, 18, 20, 22].includes(i)
     const face = () => Math.floor(rand() * (female ? 20 : 18)) + (female ? 0 : 20)
     const { x, z } = hotelPoint(u, v)
     const a = {
@@ -27,23 +42,26 @@ export function makeHotelPeople(life) {
       generation: 0,
       kind: 'hotel',
       desk,
+      hotelRole: role,
+      uniform,
+      cover,
       child: false,
       female,
       x,
       z,
       yaw: lobbyAngle + angle,
       floor: floors[0],
-      slot: desk ? null : { chair: true, inside: true },
-      seat: desk ? 0 : 1,
+      slot: cover ? { chair: true, inside: true } : null,
+      seat: cover ? 1 : 0,
       walk: 0,
       step: 0,
       state: 'event',
       visible: desk,
-      pose: desk ? 'reception' : 'dining',
-      hand: ['', '', 'coffee', '', '', 'coffee', 'water', ''][i],
+      pose: desk ? 'reception' : 'walk',
+      hand: '',
       handStart: -rand() * 7,
       phase: rand() * Math.PI * 2,
-      skin: [0xffd7b8, 0xedbd9c, 0xe9b28f, 0xf2c7a6, 0xd89d76, 0xffd7bd, 0xefba92, 0xf9cdae][i],
+      skin: [0xffd7b8, 0xedbd9c, 0xe9b28f, 0xf2c7a6, 0xd89d76, 0xffd7bd, 0xefba92, 0xf9cdae][i % 8],
       eyes: face(),
       brows: face(),
       nose: face(),
@@ -58,11 +76,17 @@ export function makeHotelPeople(life) {
       shoes: 3,
       shoe: 0x262532,
       style: Math.floor(rand() * 999),
-      top: [0, 0, 14, 3, 32, 26, 6, 34][i],
-      coat: desk ? 1 : -1,
+      top: uniform ? 0 : [2, 22, 14, 3, 32, 26, 6, 34][i % 8],
+      coat: uniform ? 1 : -1,
       hairColor: [0x352936, 0x252332, 0x5c343a, 0x25273c][i % 4],
-      shirt: [0x213349, 0x213349, 0xad5155, 0x376776, 0xe2c088, 0x8fae94, 0x414763, 0xebd8b3][i],
-      pants: desk ? 0x1d2c42 : i % 2 ? 0x3b3440 : 0x2e4159,
+      shirt: uniform
+        ? desk
+          ? 0x213349
+          : role === 'housekeeping'
+            ? 0x427a7b
+            : 0xf7eddb
+        : [0x364867, 0xedbea5, 0xad5155, 0x376776, 0xe2c088, 0x8fae94, 0x414763, 0xebd8b3][i % 8],
+      pants: uniform ? 0x1d2c42 : i % 2 ? 0x3b3440 : 0x2e4159,
       glasses: i === 3 || i === 7 ? 1 : -1,
       watch: i % 2 ? 2 : -1,
       necklace: -1,
@@ -71,100 +95,19 @@ export function makeHotelPeople(life) {
     do names.assign(a)
     while (used.has(a.displayName))
     used.add(a.displayName)
-    if (!desk) {
-      // Leave the visible apron before retiring a guest.
-      const forecourt = [
-        [84.3, -79.06],
-        [89.585, -79.06],
-        [89.585, -85.34],
-        [92.24, -85.34],
-        [92.24, -87.63],
-      ]
-      const path = [
-        [u, v],
-        ...diningSeats[i - 2].via.map(([x, z]) => [x, z]),
-        [-4, -15],
-        [3.85, -15],
-        [3.85, 8.45],
-        ...forecourt.map(([x, z]) => {
-          const p = insidePoint(x, z)
-          return [p.x, p.z]
-        }),
-      ]
-      let length = 0
-      for (let j = 1; j < path.length; j++) {
-        const [x, z] = path[j - 1]
-        length += Math.hypot(path[j][0] - x, path[j][1] - z)
-        path[j].push(length)
-      }
-      a.meal = { path, length, angle, drink: a.hand, delay: [0, 0, 0.95, 0, 3.25, 4.2, 6.1, 7.15][i] }
-    }
     return a
   })
+  people.hotel = makeHotelService(life, people)
+  people.blocks = people.hotel.blocks
+  return people
 }
 
 export let dinersAtDoor = false
-function along(path, d) {
-  for (let i = 1; i < path.length; i++) {
-    const [u, v, s = 0] = path[i - 1],
-      [x, z, end] = path[i]
-    if (d <= end) {
-      const f = Math.max(0, (d - s) / (end - s))
-      return [u + (x - u) * f, v + (z - v) * f]
-    }
-  }
-  return path.at(-1)
-}
-// Follow the same aisle in reverse when service begins. Only a clock seek or
-// a long period away from the hotel snaps guests to their scheduled state.
-function updateMeal(a, serving, hour, t, departing) {
-  const m = a.meal
-  const elapsed = t - m.time
-  const jump = m.time == null || elapsed < 0 || elapsed > 2 || hour < m.hour || hour - m.hour > elapsed / 60 + 0.004
-  m.time = t
-  m.hour = hour
-  // At accelerated playback the breakfast party may still be on its way
-  // outside when lunch begins. Finish leaving before returning for lunch.
-  if (!jump && serving && departing) serving = false
-  const target = serving ? 0 : m.length
-  if (jump) {
-    m.distance = target
-    m.begin = t
-    a.conversation = null
-  } else if (m.serving !== serving) m.begin = t + m.delay
-  m.serving = serving
-  const old = m.distance
-  if (!jump && old === target) return
-  if (t < m.begin) return
-  const stride = jump ? 0 : Math.min(Math.abs(target - old), elapsed * (old < 0.6 ? 0.68 : 1.89))
-  const d = (m.distance = old + (serving ? -stride : stride))
-  if (!a.visible && d < m.length) a.generation++
-  a.visible = d < m.length
-  const [u, v] = along(m.path, d)
-  const [x0, z0] = along(m.path, d - 0.38),
-    [x1, z1] = along(m.path, d + 0.38)
-  const p = hotelPoint(u, v)
-  a.x = p.x
-  a.z = p.z
-  a.seat = Math.max(0, 1 - d / 0.6)
-  const theta = Math.atan2(x1 - x0, z1 - z0) + (serving ? Math.PI : 0)
-  a.yaw = lobbyAngle + m.angle + Math.atan2(Math.sin(theta - m.angle), Math.cos(theta - m.angle)) * (1 - a.seat)
-  a.walk = 1 - a.seat
-  a.step += stride * 4.32
-  a.slot.chair = d === 0
-  a.state = d === 0 ? 'event' : 'move'
-  a.pose = d === 0 ? 'dining' : 'walk'
-  a.hand = d === 0 ? m.drink : ''
-  if (a.visible && Math.abs(v) < 3) dinersAtDoor = true
-}
 
 // A reply temporarily draws attention away from the view or the other diner.
 export function updateHotelPeople(people, hour, t, dt) {
-  dinersAtDoor = false
-  const serving = mealAt(hour) !== 'closed'
-  const departing = people.some(({ meal: m }) => m && !m.serving && m.distance < m.length)
+  dinersAtDoor = people.hotel.update(hour, t)
   for (const a of people) {
-    if (!a.desk) updateMeal(a, serving, hour, t, departing)
     const c = a.conversation,
       answering = c?.end > t
     a.glance = (a.glance || 0) + ((answering ? 1 : 0) - (a.glance || 0)) * (1 - Math.exp(-9 * dt))
@@ -179,10 +122,10 @@ export function updateHotelPeople(people, hour, t, dt) {
 export function hotelSight(a, eye) {
   if (eye.y < floors[0] + 0.1 || eye.y > floors[0] + 3.7) return false
   const { x, z } = insidePoint(eye.x, eye.z)
-  if (z >= 0 || z <= -70 || Math.abs(x) >= 16.375) return false
+  if (z >= 0 || z <= -79 || Math.abs(x) >= 17.4) return false
   // Separate the dining room and the front desk from through-wall prompts.
   if (a.desk) return x > 2 && x < 9.45
-  return a.pose === 'dining' && z < -49
+  return a.pose === 'dining' && z < -49 && z < -71 === a.cover.z < -71
 }
 
 // The night shift shares its clock with the visitors out on the promenade.
@@ -248,7 +191,17 @@ const greetings = {
 }
 export function hotelGreetings(a, hour, show) {
   return greetings[
-    a.desk ? nightPeriod(hour) || 'desk' : show ? 'show' : hour < 11 ? 'morning' : hour < 16 ? 'noon' : hour < 18.3 ? 'dusk' : 'evening'
+    a.desk
+      ? nightPeriod(hour) || 'desk'
+      : show
+        ? 'show'
+        : hour < 11
+          ? 'morning'
+          : hour < 16
+            ? 'noon'
+            : hour < 18.3
+              ? 'dusk'
+              : 'evening'
   ]
 }
 

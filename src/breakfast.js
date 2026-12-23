@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { browning } from './griddle.js'
 import { makeFoodStand, servingX } from './sushi.js'
 import { canvas, texture, randomize } from './surfaces.js'
 
@@ -93,14 +94,20 @@ function bowl(b, i) {
   }
 }
 
-// Springy individual strands, sliced chashu, ajitama, narutomaki, nori,
+// Springy individual strands, sliced chashu, fried egg, narutomaki, nori,
 // sweetcorn, butter and scallion rings share the same model in hand and on the pass.
-function ramen(batch, i) {
+function ramen(batch, i, sunny) {
   const rng = randomize(461 + i)
   const china = batch(),
     soup = batch(),
-    noodles = batch(),
+    noodles = batch()
+  const garnishes = new T.Group()
+  garnishes.name = '具材'
+  let toppings = batch()
+  function ingredient(name) {
+    toppings.finish(garnishes, name)
     toppings = batch()
+  }
   bowl(china, i)
   soup.drum(0, 0.089, 0, 0.111, 0.016, i ? 0xd7873a : 0x8b431e, 1.035, 0.111, 40)
   for (let j = 0; j < 27; j++) {
@@ -136,10 +143,8 @@ function ramen(batch, i) {
       0xffdaa0,
       32,
     )
+    ingredient('叉焼')
   }
-  toppings.ball(0.054, 0.109, 0.029, 0.054, 0.029, 0.072, 0xffedce, -0.35)
-  toppings.ball(0.055, 0.121, 0.029, 0.035, 0.012, 0.043, 0xff9311, -0.35)
-  toppings.ball(0.06, 0.126, 0.023, 0.012, 0.004, 0.016, 0xffc520)
   for (let k = -1; k <= 1; k++) {
     toppings.box(
       -0.052 + 0.036 * k,
@@ -167,6 +172,7 @@ function ramen(batch, i) {
         0.1 * k,
       )
   }
+  ingredient('海苔')
   if (!i) {
     const x = 0.058,
       z = -0.042
@@ -180,6 +186,7 @@ function ramen(batch, i) {
       0xfa7181,
       30,
     )
+    ingredient('なると')
     for (let k = -1; k <= 1; k++)
       toppings.box(0.007 + 0.012 * k, 0.112 + 0.004 * k, -0.035, 0.011, 0.012, 0.056, 0xd89552, -0.36)
   } else {
@@ -196,8 +203,10 @@ function ramen(batch, i) {
         1.7 * j,
       )
     }
+    ingredient('コーン')
     toppings.round(0.004, 0.113, -0.034, 0.037, 0.015, 0.035, 0xffec8b, -0.35)
   }
+  ingredient(i ? 'バター' : 'メンマ')
   for (let j = 0; j < 23; j++) {
     const r = 0.031 * sqrt(j / 23)
     ring(
@@ -216,7 +225,12 @@ function ramen(batch, i) {
   china.finish(meal, '丼')
   soup.finish(meal, 'スープ')
   noodles.finish(meal, 'ちぢれ麺')
-  toppings.finish(meal, '叉焼・味玉・薬味')
+  ingredient('青ねぎ')
+  const egg = sunny.clone()
+  egg.position.set(0.054, 0.106, 0.038)
+  egg.scale.set(0.54, 0.72, 0.54)
+  garnishes.add(egg)
+  meal.add(garnishes)
   return meal
 }
 
@@ -313,7 +327,7 @@ function kitchen(b) {
   for (const s of [-1, 1]) b.box(eggX + s * 0.195, 0.98, workZ, 0.006, 0.048, 0.33, steel)
   b.round(0.696, 0.951, 0.691, 0.198, 0.046, 0.335, 0x784327)
   b.round(0.696, 0.976, 0.69, 0.18, 0.01, 0.32, 0xc38041)
-  for (let i = 0; i < 4; i++)
+  for (let i = 2; i < 4; i++)
     b.ball(
       0.695 + 0.037 * (i % 2 ? 1 : -1),
       1.007,
@@ -379,8 +393,8 @@ function tools(batch, gear) {
   }
   turner.round(0, 0.002, 0, 0.125, 0.004, 0.129, silver)
   for (let j = -2; j <= 2; j++) turner.round(0.018 * j, 0.0041, 0, 0.005, 0.001, 0.071, steel)
-  turner.rod(v(0, 0.002, -0.05), v(-0.072, 0.083, -0.19), 0.008, steel)
-  turner.rod(v(-0.051, 0.06, -0.153), v(-0.113, 0.125, -0.267), 0.014, 0x643021)
+  turner.rod(v(0, 0.002, -0.05), v(0.049, 0.083, -0.19), 0.008, steel)
+  turner.rod(v(0.035, 0.06, -0.153), v(0.076, 0.125, -0.267), 0.014, 0x643021)
   ware(
     lid,
     [
@@ -489,6 +503,8 @@ export function makeSteam(parent, count, seed) {
   }
 }
 
+// Noodles and broth, then six transfers while the egg fries beside the bowl.
+const soupTime = 5.34, garnishTime = 5.4, ramenSteps = soupTime + garnishTime
 export function makeBreakfastIsland() {
   const { shell, fixed, batch, mat, pose } = makeFoodStand(menu)
   const { gear, group } = shell
@@ -499,7 +515,9 @@ export function makeBreakfastIsland() {
   const cookingSteam = makeSteam(gear, 12, 823)
   const brothSteam = makeSteam(gear, 11, 472)
   const steam = [makeSteam(gear, 7, 945), makeSteam(gear, 7, 701)]
-  const models = [ramen(batch, 0), ramen(batch, 1), friedEgg(batch)]
+  const sunny = friedEgg(batch)
+  const eggSteam = makeSteam(gear, 8, 295)
+  const models = [ramen(batch, 0, sunny.children[1]), ramen(batch, 1, sunny.children[1]), sunny]
   const slots = models.map((model, i) => {
     const item = model.clone()
     item.position.set(slotX(i), pass, 1.11)
@@ -521,6 +539,12 @@ export function makeBreakfastIsland() {
     },
   }))
   const active = models.map((m) => m.clone())
+  // One colour buffer serves all three egg animations. The player and
+  // display portions share only the untouched finished geometry.
+  const pan = sunny.children[1].geometry.clone()
+  for (const meal of active) meal.getObjectByName('目玉焼き').geometry = pan
+  const setWhite = browning(active[2].children[1], (c, y) =>
+    y < 0.012 ? c.set(0xb79254).multiplyScalar(0.72 + 13 * y) : c.multiplyScalar(0.88))
   gear.add(...active)
   const preload = models[0].children[2].clone()
   sieve.add(preload)
@@ -529,6 +553,10 @@ export function makeBreakfastIsland() {
   spoon.drum(0, 0, 0, 0.099, 0.005, 0x784528)
   spoon.rod(v(0.07, 0, -0.043), v(0.115, 0.051, -0.139), 0.012, copper)
   const garnishTray = spoon.finish(gear, '薬味皿')
+  const bamboo = batch()
+  for (const side of [-1, 1])
+    bamboo.rod(v(0.012 * side, 0, 0), v(-0.073 + side * 0.005, 0.166, -0.078), 0.0021, 0xd9974b, 1.51)
+  const chopsticks = bamboo.finish(gear, '盛り箸')
   const drip = batch()
   for (let j = 0; j < 16; j++) {
     const a = j * 2.4
@@ -553,8 +581,8 @@ export function makeBreakfastIsland() {
     left = v(),
     homeR = v(-0.184, 1.177, 0.555),
     homeL = v(0.188, 1.175, 0.54)
-  const cycle = 9.32,
-    served = 8.25
+  const served = 8.25
+  let cycle, sizzle = 0
   let elapsed = 0,
     time = 0,
     target = 0,
@@ -565,6 +593,7 @@ export function makeBreakfastIsland() {
     const order = [next, (next + 1) % 3, (next + 2) % 3]
     target = order.find((i) => !slots[i].visible) ?? next
     next = (target + 1) % 3
+    cycle = 9.32 + (target === 2 ? 0 : ramenSteps)
     plated = false
     destination = null
     elapsed = 0
@@ -585,7 +614,7 @@ export function makeBreakfastIsland() {
     const egg = target === 2
     const meal = active[target]
     meal.position.set(plateX, board, workZ)
-    const baseF = s(0, 0.4) * (1 - s(6.39, 6.94))
+    const baseF = s(0, 0.4) * (1 - s(6.39 + (egg ? 0 : ramenSteps), 6.94 + (egg ? 0 : ramenSteps)))
     let dx = 0,
       lean = 0.16,
       bow = 0.34,
@@ -604,8 +633,9 @@ export function makeBreakfastIsland() {
       o.visible = false
     })
     stream.visible = strands.visible = garnishTray.visible = spice.visible = drain.visible = bubbles.visible = false
+    chopsticks.visible = false
     if (!egg) {
-      const [, soup, noodles, toppings] = meal.children
+      const [, soup, noodles] = meal.children
       const grab = pulse(0, 0.62, 2.85, 3.29)
       const rise = pulse(0.62, 1.13, 2.38, 2.85)
       const shake = pulse(0.94, 1.07, 1.53, 1.73)
@@ -646,53 +676,92 @@ export function makeBreakfastIsland() {
       const filled = s(3.97, 4.62)
       soup.scale.set(0.64 + 0.36 * filled, 1, 0.64 + 0.36 * filled)
       soup.position.y = -0.052 * (1 - filled)
-      garnishTray.visible = true
-      const collect = pulse(4.44, 5.07, 6.29, 6.86)
-      const dress = pulse(5.07, 5.7, 5.93, 6.35)
-      garnishTray.position.set(0.701, 1.001, 0.779)
-      arc(garnishTray.position, v(0.065, 1.072, workZ), dress, 0.169)
-      palm(left, garnishTray, v(0.09, 0.062, -0.099), collect, 0.116)
-      toppings.position.copy(garnishTray.position).sub(meal.position)
-      toppings.position.y -= 0.092
-      toppings.position.lerp(v(), s(5.7, 6.11))
-      dx = -0.362 * held - 0.083 * dip + 0.408 * collect * (1 - dress)
-      gaze = -0.76 * held - 0.16 * dip + 0.86 * collect * (1 - dress)
-      lean += 0.18 * held + 0.15 * dip + 0.24 * collect
-      bow += 0.16 * shake + 0.21 * tip + 0.34 * pour + 0.31 * dress
-      grip += 0.43 * grab + 0.36 * dip + 0.29 * collect
-      cookingSteam(time, plateX, 1.057, workZ, pulse(2.2, 2.55, 6.87, 7.17))
-    } else {
-      const eggWhite = meal.children[1]
-      eggWhite.visible = t > 1.947
-      const collect = pulse(0.08, 0.65, 2.99, 3.53)
-      const lift = pulse(0.66, 1.19, 2.57, 3.04)
-      const tap = pulse(1.22, 1.385, 1.4, 1.59)
-      const crack = s(1.63, 2.028)
-      const x = lerp(0.698, eggX, lift)
-      for (let i = 0; i < 2; i++) {
-        const o = halves[i],
-          side = i ? 1 : -1
-        o.visible = t < 3.11
-        o.position.set(
-          x + side * 0.056 * crack,
-          1.014 + 0.179 * lift - 0.194 * tap + 0.015 * crack,
-          0.783 - 0.097 * lift,
-        )
-        o.rotation.z = -0.87 * side * crack
-        const p = i ? left : right
-        arc(p, o.position.clone().add(v(0.052 * side, 0.038, -0.049)), collect, 0.122)
-      }
-      const fall = s(1.947, 2.211),
-        set = s(2.21, 3.02)
-      eggWhite.position.set(eggX - plateX, 0.23 - 0.209 * fall, 0)
-      eggWhite.scale.set(0.25 + 0.75 * set, 1.102 + 0.47 * sin(fall * PI) - 0.102 * set, 0.25 + 0.75 * set)
-      stream.visible = t > 1.956 && t < 2.33
+      dx = -0.362 * held - 0.083 * dip
+      gaze = -0.76 * held - 0.16 * dip
+      lean += 0.18 * held + 0.15 * dip
+      bow += 0.16 * shake + 0.21 * tip + 0.34 * pour
+      grip += 0.43 * grab + 0.36 * dip
+    }
+    cookingSteam(time, plateX, 1.057, workZ, egg ? 0 : pulse(2.2, 2.55, 6.87 + ramenSteps, 7.17 + ramenSteps))
+    // Both ramen varieties use a small egg, cracked and fried on the same
+    // iron as the standalone breakfast plate. The soup steams beside it.
+    if (!egg) t -= soupTime
+    const eggWhite = meal.getObjectByName('目玉焼き')
+    const finish = models[target].getObjectByName('目玉焼き')
+    eggWhite.visible = t > 1.947
+    const collect = pulse(0.08, 0.65, 2.99, 3.53)
+    const lift = pulse(0.66, 1.19, 2.57, 3.04)
+    const tap = pulse(1.22, 1.385, 1.4, 1.59)
+    const crack = s(1.63, 2.028)
+    const x = lerp(0.695, eggX, lift)
+    for (let i = 0; i < 2; i++) {
+      const o = halves[i], side = i ? 1 : -1
+      o.visible = t < 3.11
+      o.position.set(
+        x + side * 0.056 * crack,
+        1.014 + 0.179 * lift - 0.194 * tap + 0.015 * crack,
+        0.55 + 0.145 * lift - 0.091 * s(2.57, 3.04),
+      )
+      o.rotation.z = -0.87 * side * crack
+      const p = i ? left : right
+      arc(p, o.position.clone().add(v(0.052 * side, 0.038, -0.049)), collect, 0.122)
+    }
+    const fall = s(1.947, 2.211), spread = s(2.21, 3.02)
+    const width = 0.25 + 0.75 * spread
+    eggWhite.position.set(eggX - plateX, 0.23 - 0.209 * fall, 0)
+    eggWhite.scale.copy(finish.scale).multiply(v(width, 1.102 + 0.47 * sin(fall * PI) - 0.102 * spread, width))
+    setWhite(s(2.43, egg ? 4.5 : 7.23))
+    if (t > 1.956 && t < 2.33) {
+      stream.visible = true
       stream.position.set(eggX, 1.2 - 0.22 * s(2.16, 2.33), workZ)
       stream.scale.set(1, max(0.001, stream.position.y - board - eggWhite.position.y), 1)
-      bubbles.visible = t > 2.27 && t < 5.48
-      bubbles.position.set(eggX, grillY + 0.006 + 0.002 * sin(45 * t), workZ)
-      bubbles.scale.setScalar(0.91 + 0.08 * sin(t * 22))
-      cookingSteam(time, eggX, grillY, workZ, pulse(2.35, 3.01, 5.36, 5.82) * 0.73)
+    }
+    dx += 0.278 * collect + 0.173 * collect * (1 - lift)
+    gaze += 0.51 * collect
+    lean += 0.226 * collect
+    bow += 0.245 * tap + 0.27 * crack * (1 - s(2.68, 3))
+    grip += 0.183 * collect
+    if (!egg) {
+      // Bring over the topping tray. The tips visit each actual ingredient,
+      // carry it on an arc, then return empty for the next pickup.
+      garnishTray.visible = true
+      const hold = pulse(3.31, 3.74, 9.26, 9.72)
+      const reach = pulse(3.74, 4.36, 8.75, 9.26)
+      garnishTray.position.set(0.698, 0.984, 0.773)
+      arc(garnishTray.position, v(0.254, 1.163, 0.639), reach, 0.134)
+      palm(left, garnishTray, v(0.098, 0.065, -0.118), hold, 0.095)
+      const group = meal.children[3]
+      const pickups = [[-0.06, 0.026], [-0.018, 0.006], [-0.05, -0.057], [0.058, -0.042], [0.006, -0.035], [-0.009, 0.064]]
+      const step = (t - 4.42) / 0.72
+      const resting = v(0.142, 1.118, workZ - 0.082)
+      const next = index => {
+        const [x, z] = pickups[index]
+        return v(x, index === 2 ? 0.056 : 0.015, z).add(garnishTray.position)
+      }
+      chopsticks.position.copy(resting)
+      const take = pulse(3.77, 4.42, 8.73, 9.38)
+      chopsticks.visible = take > 0
+      if (step < 0) arc(chopsticks.position, next(0), take, 0.036)
+      for (let j = 0; j < pickups.length; j++) {
+        const layer = group.children[j], progress = step - j
+        const move = smoothstep(progress, 0.08, 0.57)
+        layer.position.copy(garnishTray.position).sub(meal.position)
+        layer.position.y -= 0.095
+        arc(layer.position, v(), move, 0.091)
+        if (progress < 0 || progress >= 1) continue
+        const [x, z] = pickups[j]
+        chopsticks.position.copy(layer.position).add(meal.position)
+        chopsticks.position.add(v(x, j === 2 ? 0.151 : 0.11, z))
+        const go = j === 5 ? resting : next(j + 1)
+        arc(chopsticks.position, go, smoothstep(progress, 0.59, 1), 0.086)
+      }
+      palm(right, chopsticks, v(-0.06, 0.125, -0.057), take)
+      dx += 0.379 * hold * (1 - reach) + 0.128 * reach
+      gaze += 0.74 * hold * (1 - reach) + 0.07 * reach
+      lean += 0.19 * hold
+      bow += 0.21 * reach
+      grip += 0.28 * hold
+    } else {
       const salt = pulse(3.37, 3.75, 4.82, 5.17)
       const dusting = pulse(3.79, 4.12, 4.51, 4.8)
       shaker.position.set(
@@ -704,23 +773,43 @@ export function makeBreakfastIsland() {
       spice.visible = t > 4.03 && t < 4.64
       spice.position.copy(shaker.position)
       spice.position.y -= 0.068
-      const gripTool = pulse(4.26, 4.89, 6.57, 6.98)
-      const scoop = pulse(4.91, 5.32, 5.995, 6.51)
-      const serve = s(5.31, 6.03)
-      spatula.position.set(eggX + 0.112 - 0.112 * scoop, grillY + 0.002, workZ)
-      arc(spatula.position, v(plateX, board + 0.012, workZ), pulse(5.31, 6.03, 6.08, 6.57), 0.137)
-      if (t > 5.31) {
-        eggWhite.position.copy(spatula.position).sub(meal.position)
-        eggWhite.position.y += 0.003
-        eggWhite.position.lerp(v(0, 0.012, 0), s(6.02, 6.19))
-      }
-      palm(right, spatula, v(-0.075, 0.114, -0.223), gripTool, 0.073)
-      dx = 0.278 * collect + 0.173 * collect * (1 - lift) + 0.225 * salt + 0.281 * gripTool * (1 - serve)
-      gaze = 0.51 * collect + 0.28 * salt + 0.249 * gripTool
-      lean += 0.226 * collect + 0.186 * salt + 0.12 * gripTool
-      bow += 0.245 * tap + 0.27 * crack * (1 - s(2.68, 3)) + 0.314 * dusting + 0.277 * scoop
-      grip += 0.183 * collect + 0.287 * salt + 0.438 * gripTool
+      dx += 0.225 * salt
+      gaze += 0.28 * salt
+      lean += 0.186 * salt
+      bow += 0.314 * dusting
+      grip += 0.287 * salt
     }
+    const realTime = t
+    if (!egg) t -= garnishTime
+    sizzle = smoothstep(realTime, 2.27, 3.01) * (1 - s(5.29, 5.63))
+    bubbles.visible = sizzle > 0
+    bubbles.position.set(eggX, grillY + 0.005 + 0.002 * sin(45 * realTime), workZ)
+    bubbles.scale.setScalar(finish.scale.x * (0.91 + 0.08 * sin(realTime * 22)))
+    eggSteam(time, eggX, grillY, workZ, sizzle * 0.66)
+    const gripTool = pulse(4.26, 4.89, 6.57, 6.98)
+    const scoop = pulse(4.91, 5.32, 5.995, 6.51)
+    const serve = s(5.31, 6.03)
+    spatula.position.set(eggX + 0.112 - 0.112 * scoop, grillY + 0.002, workZ)
+    const landing = finish.position.clone().add(meal.position)
+    landing.y -= 0.003
+    arc(spatula.position, landing, serve, 0.137)
+    if (t > 5.31 && t < 6.03) {
+      eggWhite.position.copy(spatula.position).sub(meal.position)
+      eggWhite.position.y += 0.003
+    }
+    if (t >= 6.03) {
+      eggWhite.position.copy(finish.position)
+      // Slide to the open side before raising the spatula over the rim.
+      spatula.position.copy(landing)
+      spatula.position.x += 0.131 * s(6.03, 6.24)
+      arc(spatula.position, v(eggX + 0.112, grillY + 0.002, workZ), s(6.24, 6.62), 0.116)
+    }
+    palm(left, spatula, v(0.06, 0.114, -0.223), gripTool, 0.073)
+    dx += 0.281 * gripTool * (1 - serve)
+    gaze += 0.249 * gripTool
+    lean += 0.12 * gripTool
+    bow += 0.277 * scoop
+    grip += 0.438 * gripTool
 
     // If the pass is still occupied, hold this extra helping under a
     // warming cover. Never replace a dish that the player just collected.
@@ -737,12 +826,12 @@ export function makeBreakfastIsland() {
       arc(meal.position, v(toX, height, 1.11), plate, spare ? 0.197 : 0.115)
       const guide = side < 0 ? right : left,
         free = side < 0 ? left : right
-      const support = meal.position.clone().add(v(side * (egg ? 0.102 : 0.098), egg ? 0.046 : 0.079, -0.062))
+      const support = meal.position.clone().add(v(side * (egg ? 0.12 : 0.142), egg ? 0.044 : 0.093, -0.041))
       arc(guide, support, hold, 0.128)
       arc(free, v(-side * 0.208, 1.16, 0.61), hold, 0.08)
       dx += 0.53 * toX * reach
       gaze += 0.59 * side * reach
-      lean += 0.777 * reach
+      lean += 0.57 * reach
       bow += 0.43 * reach
       grip += 0.234 * hold
     }
@@ -780,5 +869,5 @@ export function makeBreakfastIsland() {
     update()
   }
   prepare()
-  return { ...shell, foods, update, prepare }
+  return { ...shell, foods, update, prepare, get sizzle() { return sizzle } }
 }

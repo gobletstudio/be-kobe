@@ -162,7 +162,7 @@ export function makePlay({ camera, front, renderer, nav, life, vehicles, dialogu
     const focus = heads.aim(ray)
     if (nav.seat) return { exit: true, label: nav.seat.rail ? '离开栏杆' : '起身' }
     if (player.z < -67 && player.y > 6.5) {
-      const direct = nav.visit.nearby(player)
+      const direct = nav.visit.nearby(player, d, o, purse.held)
       if (direct || nav.visit.moving) return direct
       const machine = aimDish(nav.visit.restaurant.drinks, o, d)
       if (machine && !purse.held) {
@@ -343,17 +343,22 @@ export function makePlay({ camera, front, renderer, nav, life, vehicles, dialogu
       const item = purse.held
       if (!item) return
       if (nav.riding) return nav.toast('请先下车')
-      if (item.portion || item.action === '喝') {
+      if (item.action !== '收好') {
         if (!mealTime) mealTime = 1.08
         return
       }
       purse.use()
-      if (item.action === '收好') nav.toast('已收好 · ' + item.name)
-      else if (!purse.held) nav.toast(item.name + ' · 已' + item.action + '完')
-      else hand.bite()
+      nav.toast('已收好 · ' + item.name)
       return
     }
     const c = target()
+    if (c?.actor?.desk && (key === 'B' || !nav.visit.roomNumber)) {
+      const no = key === 'B' ? (nav.visit.roomNumber === 1213 ? 1206 : 1213) : 1206
+      nav.visit.roomNumber = no
+      nav.toast('已领取房卡 · ' + no, 2200)
+      dialogue.talk(c.actor)
+      return
+    }
     if (c?.machine) {
       const { machine } = c
       if (machine.state === 'idle') machine.start()
@@ -390,12 +395,13 @@ export function makePlay({ camera, front, renderer, nav, life, vehicles, dialogu
       const clerk = staff.find((a) => a.shop?.id === p.id)
       if (clerk) clerk.attendUntil = life.time + 5.8
       dialogue.purchase(p.id, p.name)
+      if (p.kind === 'latte') life.grindingUntil = life.time + 1.7
       nav.toast('已购买 ' + p.name + '　−¥' + p.price)
       return
     }
     if (!c) return
     if (c.lift) return nav.rideSkywalk()
-    if (c.hotel) return nav.visit.use(nav.player)
+    if (c.hotel) return nav.visit.use(nav.player, c, purse, nav)
     if (c.poker) return games.join(c.poker)
     if (c.exit) {
       nav.stand()
@@ -458,7 +464,8 @@ export function makePlay({ camera, front, renderer, nav, life, vehicles, dialogu
         : c?.dog
           ? c.label + ' · ' + c.dog.petName
           : c?.label
-    show(button, p ? 'B' : 'F', text)
+    const desk = c?.actor?.desk
+    show(button, p ? 'B' : 'F', desk && !nav.visit.roomNumber ? '入住 1206' : text)
     const greeting = c?.actor && c.actor.kind !== 'staff' && !c.actor.desk
     const status = greeting
       ? tr('（当前正在：') + tr(c.actor.kind === 'hotel' ? '用餐中' : activityLabel(c.actor)) + (lang === 'en' ? ')' : '）')
@@ -469,11 +476,13 @@ export function makePlay({ camera, front, renderer, nav, life, vehicles, dialogu
     }
     const neighbor = nav.active && nav.seat?.age > 0.55 && life.benchNeighbor(nav.seat)
     const bed = nav.active && nav.seat?.bed && openSleep
-    show(neighborButton, 'B', bed ? '设定起床时间' : neighbor ? '和邻座聊聊' : '')
+    show(neighborButton, 'B', desk ? (nav.visit.roomNumber === 1213 ? '入住 1206' : '入住 1213 海景套房') :
+      bed ? '设定起床时间' : neighbor ? '和邻座聊聊' : '')
     show(challenge, 'J', neighbor ? '邀请猜拳' : '')
-    el('companion').hidden = !neighbor && !bed
+    el('companion').hidden = !neighbor && !bed && !desk
     button.disabled = !!closed || !!(p && item) || !!c?.full
-    const progress = item?.action === '收好' || item?.portion ? '' : item ? '　' + item.portions * 20 + '%' : ''
+    const progress = item?.action === '吃' ? '　' + item.portions * 25 + '%' :
+      item?.action === '喝' && !item.portion ? '　' + item.portions * 20 + '%' : ''
     show(use, 'E', nav.active && item && !nav.riding && !mealTime ? item.action + '　' + item.name + progress : '')
     cargo.hidden = !purse.bag.length
     if (purse.bag.length) {
@@ -486,6 +495,7 @@ export function makePlay({ camera, front, renderer, nav, life, vehicles, dialogu
     el('playbar').hidden = !nav.active || !(text || item)
     placeAction(c)
     if (neighbor) heads.placePrompt(el('companion'), { actor: neighbor })
+    if (desk) heads.placePrompt(el('companion'), { actor: c.actor, side:'left' })
     document.body.classList.toggle('nearby', !el('playbar').hidden)
   }
   return {

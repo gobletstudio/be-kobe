@@ -1,4 +1,6 @@
 import { makeTelevision } from './tv.js'
+import { makeRoomControls } from './room-life.js'
+import { makeOceanSuite } from './ocean-suite.js'
 import { installBath, reflectionLayer } from './bath.js'
 import { hallLight, makeGuestFloor } from './guest-floor.js'
 import * as T from 'three'
@@ -12,7 +14,7 @@ export function makeSuite() {
     blocks = [],
     seats = [],
     bins = new Map()
-  group.name = '12F · Park View · 1206'
+  group.name = '12F · Park View 1206 · Ocean Suite 1213'
   const { PI, cos, sin, exp, abs, min, max } = Math
   const rand = randomize(1206)
   const white = 0xfff6e5,
@@ -49,6 +51,7 @@ export function makeSuite() {
   // Vertex lighting for solid models. More finely divided chamber walls
   // receive soft reflected light near the sconces and the bedside pendants.
   function light(x, y, z) {
+    if (z < -52.15) return 0.89 + 0.17 * cos(x * 1.3) ** 2
     if (z < -24.01) return hallLight(x, y, z)
     if (z >= -15.65) return 0.96
     let k = 0.57 + 0.25 * exp(-0.43 * (z + 16) ** 2)
@@ -64,12 +67,7 @@ export function makeSuite() {
       for (const t of [-20.3, -17.3, -22.95]) k += 0.43 * exp(-1.34 * (z - t) ** 2 - 0.75 * (y - 1.13) ** 2)
     return k
   }
-  const outdoor = new Map()
   function mesh(g, x, y, z, w, h, d, c, mat = solid, yaw = 0, roll = 0, pitch = 0, lit = false) {
-    if (z >= -15.6 && mat !== glass) {
-      if (!outdoor.has(mat)) outdoor.set(mat, mat.clone())
-      mat = outdoor.get(mat)
-    }
     if (!bins.has(mat)) bins.set(mat, { xyz: [], colors: [], uv: [], idx: [] })
     const b = bins.get(mat),
       off = b.xyz.length / 3
@@ -293,8 +291,70 @@ export function makeSuite() {
   }
   const sceneArt = seascape('#629794', '#0f4854', '#c45436')
   const roseArt = seascape('#cf826b', '#423749', '#a3442b')
-  makeGuestFloor({ group, wall, box, block, mesh, cylinder, panel, print, label, gradient, pool, oak, roseArt, sceneArt })
+  // Flush static geometry by room/lighting circuit. Matching rooms share
+  // the expensive mesh and texture data, with independent tint uniforms.
+  function flush(parent = group) {
+    const out = new T.Group()
+    parent?.add(out)
+    for (const [mat, b] of bins) {
+      const g = new T.BufferGeometry()
+      g.setAttribute('position', new T.Float32BufferAttribute(b.xyz, 3))
+      g.setAttribute('color', new T.Float32BufferAttribute(b.colors, 3))
+      if (mat.map) g.setAttribute('uv', new T.Float32BufferAttribute(b.uv, 2))
+      g.setIndex(b.idx)
+      const tint = mat.clone()
+      tint.userData.luminous = true
+      const part = new T.Mesh(g, tint)
+      part.layers.enable(reflectionLayer)
+      out.add(part)
+    }
+    bins.clear()
+    return out
+  }
+  const tools = {
+    group,
+    box,
+    soft,
+    wood,
+    wall,
+    line,
+    cylinder,
+    egg,
+    ao,
+    panel,
+    print,
+    pool,
+    glow,
+    oak,
+    glass,
+    brass,
+    trim,
+    navy,
+    sceneArt,
+    roseArt,
+    seats,
+    block,
+    flush,
+  }
+  const controls = makeRoomControls(tools)
+  makeGuestFloor({
+    group,
+    wall,
+    box,
+    block,
+    mesh,
+    cylinder,
+    panel,
+    print,
+    label,
+    gradient,
+    pool,
+    oak,
+    roseArt,
+    sceneArt,
+  })
 
+  flush()
   // Room shell, woven floor, and evening cove lights.
   const floor = print(
     704,
@@ -378,7 +438,7 @@ export function makeSuite() {
     box(-3.033, 1.11, z < -23 ? -23.32 : -23.14, 0.046, 0.57, 0.024, brass)
   }
   for (const z of [-21.41, -22.4]) wood(-2.277, 1.265, z, 1.31, 2.53, 0.06)
-  wood(-2.287, 0.427, -21.905, 1.31, 0.854, 1, 0x997657, true)
+  wood(-2.037, 0.427, -21.905, 0.81, 0.854, 1, 0x997657, true)
   box(-2.302, 0.88, -21.905, 1.34, 0.064, 1.06, 0xebe0cb)
   wood(-2.277, 2.254, -21.905, 1.31, 0.56, 1.01, 0xba9b78)
   box(-2.677, 1.968, -21.905, 0.047, 0.027, 0.84, glow)
@@ -396,6 +456,22 @@ export function makeSuite() {
     egg(-3.224, 0.031, z, 0.168, 0.022, 0.074, 0xecdece)
     egg(-3.301, 0.055, z, 0.096, 0.052, 0.08, white)
   }
+  const park = controls.park,
+    ocean = controls.ocean
+  park.room.push(flush())
+  const shared = (name, start, dz) => {
+    const first = flush()
+    park[name].push(first)
+    const second = first.clone()
+    second.children.forEach((o) => {
+      o.material = o.material.clone()
+    })
+    second.position.set(14.6, 0, dz)
+    ocean[name].push(second)
+    group.add(second)
+    for (const [l, r, b, t] of blocks.slice(start)) blocks.push([l + 14.6, r + 14.6, b + dz, t + dz])
+  }
+  const bathStart = blocks.length
   // Open washroom with divided shower, lit mirror and vanity.
   wall(-5.045, 1.274, -23.63, 0.111, 2.55, 0.78, 0xeacfb4)
   wall(-5.045, 1.274, -21.777, 0.111, 2.55, 0.806, 0xeacfb4)
@@ -405,6 +481,8 @@ export function makeSuite() {
   for (const z of [-23.23, -22.176]) wood(-5.049, 1.073, z, 0.163, 2.146, 0.071)
   installBath({ group, solid, glass, box, soft, mesh, cylinder, line, block, wood, panel, print, ao })
 
+  shared('bath', bathStart, -31.65)
+  const bedStart = blocks.length
   // Bed wall. The hand-drawn wave motif continues over the king bed,
   // echoed by bands in the bed runner and the lobby's blue-green fabrics.
   const wave = print(
@@ -461,18 +539,32 @@ export function makeSuite() {
     // The two pillows support the back of the head. Leave the middle of
     // each clear and move the decorative cushions to the outer corners.
     seats.push({ x: -5.88, z, yaw: PI / 2, cushion: 0.698, bed: true, side: sd })
+    seats.push({ ...seats.at(-1), x: 8.72, z: z - 38.99 })
     soft(-6.786, 0.851, z, 0.221, 0.63, 0.965, 0.105, 0xe6d6c2, 0, -0.154)
     soft(-6.521, 0.794, z, 0.185, 0.524, 0.911, 0.092, 0xfffbf2, 0, -1.326)
-    soft(-6.544, 0.963, z + sd * 0.36, 0.15, 0.344, 0.298, 0.07, sd > 0 ? 0xbc7344 : 0x265766, 0.064 * sd, -0.33, 0.08 * sd)
+    soft(
+      -6.544,
+      0.963,
+      z + sd * 0.36,
+      0.15,
+      0.344,
+      0.298,
+      0.07,
+      sd > 0 ? 0xbc7344 : 0x265766,
+      0.064 * sd,
+      -0.33,
+      0.08 * sd,
+    )
     const lampZ = bz + sd * 1.532
     ao(-6.711, lampZ, 1.062, 1.167)
+    block(-6.709, lampZ, 0.54, 0.54)
     cylinder(-6.709, 0.318, lampZ, 0.269, 0.511, 0x5a4134)
     cylinder(-6.709, 0.087, lampZ, 0.273, 0.052, brass)
     cylinder(-6.709, 0.58, lampZ, 0.315, 0.046, 0xfeebcc)
     cylinder(-6.709, 0.557, lampZ, 0.313, 0.017, brass)
     cylinder(-6.687, 2.032, lampZ, 0.009, 1.041, brass)
     cylinder(-6.687, 1.554, lampZ, 0.062, 0.188, brass)
-    cylinder(-6.687, 1.416, lampZ, 0.135, 0.243, glow, 0.135, 26)
+
     for (const k of [1.296, 1.538]) cylinder(-6.687, k, lampZ, 0.139, 0.018, brass)
     if (sd > 0) {
       box(-6.695, 0.628, lampZ, 0.258, 0.05, 0.176, navy)
@@ -482,6 +574,7 @@ export function makeSuite() {
       soft(-6.644, 0.676, lampZ, 0.067, 0.056, 0.212, 0.026, 0x393039)
     }
   }
+  shared('room', bedStart, -38.99)
   // Opposite the bed are a slim TV and writing desk with a folio,
   // fresh flowers and a reading lamp. A clear centre line leads outside.
   const television = makeTelevision(group)
@@ -527,16 +620,12 @@ export function makeSuite() {
     }
   }
   sprigs(-1.951, 0.769, -17.453, 0.831)
-  const deskX = -2.76, deskZ = -18.626
+  const deskX = -2.76,
+    deskZ = -18.626
   seats.push({ x: deskX + 0.022, z: deskZ, yaw: PI / 2, cushion: 0.52, desk: true })
   for (const dx of [-1, 1])
     for (const dz of [-1, 1])
-      line(
-        [deskX + dx * 0.224, 0, deskZ + dz * 0.225],
-        [deskX + dx * 0.175, 0.455, deskZ + dz * 0.176],
-        0.024,
-        trim,
-      )
+      line([deskX + dx * 0.224, 0, deskZ + dz * 0.225], [deskX + dx * 0.175, 0.455, deskZ + dz * 0.176], 0.024, trim)
   soft(deskX, 0.463, deskZ, 0.511, 0.114, 0.522, 0.049, 0x38747a)
   soft(deskX - 0.227, 0.686, deskZ, 0.093, 0.482, 0.561, 0.045, 0x2b6368, 0, 0.117)
   block(deskX, deskZ, 0.584, 0.545)
@@ -572,13 +661,6 @@ export function makeSuite() {
   for (const s of [-1, 1]) {
     const x = s < 0 ? -7.245 : -1.555
     box(x, 1.067, -15.796, 0.11, 2.14, 0.35, 0xeedecd, true)
-    for (let i = 0; i < 12; i++) {
-      const t = x - s * (0.121 + i * 0.048)
-      const shade = i % 2 ? 0xaba085 : 0xdcd0b6
-      cylinder(t, 1.052, -15.888 + sin(i * 1.93) * 0.036, 0.062, 2.072, shade, 0.043, 10)
-    }
-    for (let j = 0; j < 6; j++)
-      cylinder(x - s * (0.61 + j * 0.042), 1.051, -15.791, 0.041, 2.064, j % 2 ? 0xeae3d8 : 0xfff6ed, 0.031, 9)
   }
   const metal = 0xb9c8c9
   for (const [a, b] of [
@@ -590,12 +672,10 @@ export function makeSuite() {
     block(c, -15.654, b - a, 0.074)
     for (const x of [a, c, b]) box(x, 1.033, -15.656, 0.047, 2.068, 0.093, metal)
     for (const y of [0.036, 2.038]) box(c, y, -15.655, b - a, 0.058, 0.091, metal)
-    const handle = b === -4.9 ? b - 0.076 : a + 0.076
-    box(handle, 1.008, -15.719, 0.027, 0.249, 0.044, trim)
-    box(handle, 1.008, -15.591, 0.027, 0.249, 0.044, trim)
   }
   box(-4, 0.014, -15.651, 1.8, 0.028, 0.103, metal)
   box(-4, 2.042, -15.651, 1.8, 0.056, 0.103, metal)
+  park.room.push(flush())
   // Outdoor wood deck, transparent safety rail and a pair of woven chairs.
   // Use the actual shelf above 11F for the projecting part of the terrace.
   box(-4.4, -0.035, -13.43, 5.8, 0.08, 4.425, 0x614037)
@@ -663,24 +743,8 @@ export function makeSuite() {
       0.12 + k * 0.976,
     )
   }
-  for (const [mat, b] of bins) {
-    const g = new T.BufferGeometry()
-    g.setAttribute('position', new T.Float32BufferAttribute(b.xyz, 3))
-    g.setAttribute('color', new T.Float32BufferAttribute(b.colors, 3))
-    if (mat.map) g.setAttribute('uv', new T.Float32BufferAttribute(b.uv, 2))
-    g.setIndex(b.idx)
-    mat.userData.luminous = true
-    const part = new T.Mesh(g, mat)
-    part.layers.enable(reflectionLayer)
-    group.add(part)
-  }
-  return {
-    group,
-    blocks,
-    seats,
-    television,
-    update(t) {
-      for (const m of outdoor.values()) m.color.setRGB(0.99 - 0.812 * t, 0.99 - 0.78 * t, 1 - 0.691 * t)
-    },
-  }
+  controls.deck.push(flush())
+  makeOceanSuite({ ...tools, controls, cup, sprigs, table })
+  controls.install(television)
+  return { group, blocks, seats, television, controls, update: controls.update }
 }

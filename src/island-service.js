@@ -104,5 +104,5 @@ export function makeIsland() {
     display(sun)
   }
   display(1)
-  return { group, blocks: sushi.blocks, foods, update }
+  return { group, blocks: sushi.blocks, foods, update, get sizzle() { return open * (current?.sizzle ?? 0) } }
 }

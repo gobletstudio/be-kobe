@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { drawPurchase } from './purchases.js'
+import { quarters } from './bites.js'
 import { handShape } from './hands.js'
 import { cupHand, dishHand, rodHand, drinkLift } from './grip-hand.js'
 
@@ -48,7 +49,6 @@ export function makeHand(renderer) {
   let last,
     count,
     age = 0,
-    taste = 0,
     tilt = 0,
     y0 = 0,
     pitch = 0
@@ -101,7 +101,9 @@ export function makeHand(renderer) {
       hand.add(model)
       wear(hand, cupHand(item, skin))
     } else {
-      hand.add(item.portion)
+      const model = item.portion.clone()
+      hand.add(model)
+      morsel = quarters(item, model)
       for (const side of [-1, 1]) wear(hand, dishHand('bowl', side, skin), side)
     }
     y0 = -0.197
@@ -113,12 +115,10 @@ export function makeHand(renderer) {
     // a pivot so that the tips stay together through the lift to the mouth.
     const p = draw(hand)
     const plated = item.utensil === 'plate'
-    if (plated) {
-      const model = item.portion.clone()
-      hand.add(model)
-      morsel = model.getObjectByName('forkful') || model.children[1]
-    } else {
-      morsel = item.portion
+    const model = item.portion.clone()
+    hand.add(model)
+    morsel = quarters(item, model)
+    if (!plated) {
       p.cyl(0x234758, 0, -0.011, 0, 0.142, 0.012, 0.142)
       p.cyl(0xe9e1d0, 0, -0.002, 0, 0.198, 0.011, 0.198)
       p.rim(0x315968, 0, 0.002, 0, 0.206, 0.206, 0.09, Math.PI / 2)
@@ -176,7 +176,7 @@ export function makeHand(renderer) {
     if (item === empty) return arms()
     if (item.utensil === 'bowl' || item.utensil === 'cup') return vessel(item)
     if (item.portion) return dinner(item)
-    const { kind: g, variant: k, portions } = item
+    const { kind: g, variant: k } = item
     const tray = ['takoyaki', 'soba', 'croissant', 'tart', 'chocolate', 'pudding', 'toast'].includes(g)
     const hanging = ['fish', 'yoYo'].includes(g)
     const cup = ['mug', 'mill', 'latte', 'lemon', 'ice', 'beans'].includes(g)
@@ -245,9 +245,10 @@ export function makeHand(renderer) {
         hand.add(stick)
         stick.position.x = s * 0.012
         stick.rotation.z = -s * 0.113
-        drawPurchase(draw(stick), { goods: g, phase: 0, portions }, 0)
+        drawPurchase(draw(stick), { goods: g, phase: 0 }, 0)
       }
-    } else drawPurchase(p, { goods: g, phase: 0, portions, pieces: k === 1 ? 8 : 6 }, 0)
+    } else drawPurchase(p, { goods: g, phase: 0, pieces: k === 1 ? 8 : 6 }, 0)
+    morsel = quarters(item, hand)
     if (g === 'lemon' && k === 6) ball(cream, 0.012, 0.098, 0, 0.076, 0.064, 0.074)
     if (cup) wear(hand, cupHand(item, skin))
     else if (tray) wear(hand, dishHand(g === 'soba' || g === 'takoyaki' ? 'carton' : 'board', 1, skin))
@@ -261,9 +262,6 @@ export function makeHand(renderer) {
     tilt = 0.14
   }
   return {
-    bite() {
-      taste = 0.54
-    },
     render(item, t, dt, light, speed, mealTime, peek = 0) {
       if (!item && peek > 0.002) item = empty
       if (!item) {
@@ -274,18 +272,18 @@ export function makeHand(renderer) {
         build(item)
         age = t
         last = item
-        taste = 0
         count = item.portions
       }
-      if (count !== item.portions && taste <= 0.27) {
+      if (count !== item.portions) {
         count = item.portions
-        if (['takoyaki', 'soba', 'dango'].includes(item.kind)) build(item)
+        if (item.action === '吃') build(item)
       }
       camera.aspect = innerWidth / innerHeight
       camera.updateProjectionMatrix()
-      const lift = Math.sin((Math.PI * taste) / 0.54),
+      const bitePhase = mealTime ? 1 - mealTime / 1.08 : 0
+      const lift = item.action === '吃' && !item.portion ? drinkLift(mealTime) : 0,
         enter = T.MathUtils.smootherstep(t - age, 0, 0.38)
-      taste = Math.max(0, taste - dt)
+      if (item.action === '吃') morsel.visible = bitePhase < 0.56
       day.intensity = 1.06 + light * 0.97
       key.intensity = 0.93 + light * 1.3
       day.color.setRGB(0.47 + 0.5 * light, 0.56 + 0.42 * light, 0.84 + 0.14 * light)
@@ -332,7 +330,7 @@ export function makeHand(renderer) {
         gripX = bowl ? 0 : Math.min(camera.aspect * 0.12, 0.196) * fit
         hand.position.x = gripX * (1 - 0.94 * up)
         hand.position.y += up * (bowl ? 0.045 : straw ? 0.021 : shop ? 0.066 : 0.077)
-        if (!shop || item.portions === 1) hand.position.y -= 0.23 * ease(phase, 0.72, 1)
+        if (item.portions === 1) hand.position.y -= 0.23 * ease(phase, 0.72, 1)
         hand.position.z += up * (bowl ? 0.336 : shop ? 0.302 : 0.341)
         hand.rotation.set(
           pitch + up * (bowl ? 0.29 : straw ? 0.21 : 0.59),
@@ -351,13 +349,13 @@ export function makeHand(renderer) {
         grip.position.set(0.061 * (1 - ease(phase, 0, 0.2)), 0.037 * (1 - ease(phase, 0, 0.2)), 0)
         gripX = -0.068 * fit
         hand.position.x = gripX
-        hand.position.y -= lower * 0.225
+        if (item.portions === 1) hand.position.y -= lower * 0.225
         hand.rotation.y = -0.08
-        const forkful = morsel.name === 'forkful'
-        chop.position.set(0.089 * up, (forkful ? 0.026 : 0.008) + 0.258 * up, 0.31 * up)
+        chop.position.set(0.089 * up, 0.258 * up, 0.31 * up)
+        grip.position.addScaledVector(morsel.geometry.boundingSphere.center, 1 - bite)
         chop.rotation.z = -0.1 * up
         morsel.scale.setScalar(1 - bite)
-        morsel.visible = (!forkful || phase >= 0.15) && bite < 0.998
+        morsel.visible = bite < 0.998
         day.intensity = 1.85
         key.intensity = 1.26
         day.color.setHex(0xfff6eb)

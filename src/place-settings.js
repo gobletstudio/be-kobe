@@ -4,6 +4,11 @@ import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 const { sin, cos, PI } = Math
 const sides = [-1, 1]
+// Keep alternating tables free for the player, including on the sea side.
+const terraceTables = [-14.44, -10.59, -6.83, -1.72, 1.72, 6.83, 10.59, 14.44]
+export const terraceSeats = terraceTables
+  .filter((_, i) => i % 2)
+  .flatMap((x) => sides.map((side) => ({ x: x + side * 0.885, z: -75.33, yaw: (-side * PI) / 2 })))
 
 export function addTables({
   draw,
@@ -42,7 +47,7 @@ export function addTables({
     draw(shape, x, y, z, 1, 1, 1, col, 0, m)
   }
   function chair(x, z, yaw, outside) {
-    if (!diningSeats.some((s) => s.x === x && s.z === z)) seats.push({ x, z, yaw })
+    if (!reserved(x, z)) seats.push({ x, z, yaw })
     block(x, z, 0.548, 0.56)
     pool(x, z, 0.66, 0.67)
     for (const j of sides)
@@ -185,9 +190,11 @@ export function addTables({
     )
     box(x - 0.026, 0.135, z + 0.027, 0.003, 0.036, 0.003, highlight, false, 0, m, 0, -0.08)
   }
-  function setting(x, y, z, yaw, outside) {
+  const reservations = diningSeats.concat(terraceSeats)
+  const reserved = (x, z) => reservations.some((s) => s.x === x && s.z === z)
+  function setting(x, y, z, yaw, outside, served = false) {
     repeat(
-      'cover' + outside,
+      'cover' + outside + served,
       () => {
         const m = outside ? deck : body
         // Fine inlaid placemat with centre shadow. Bone china has an open lip,
@@ -195,61 +202,64 @@ export function addTables({
         soft(0, 0.003, 0, 0.481, 0.005, 0.318, 0.002, 0x966849, m)
         box(0, 0.0062, 0, 0.469, 0.002, 0.308, outside ? 0x364b49 : 0x623b33, false, 0, m)
         for (const i of sides) box(0, 0.0076, 0.145 * i, 0.452, 0.001, 0.0015, 0xae815a, false, 0, m)
-        disc(0, 0.008, 0, 0.127, 0.001, 0.128, 0x372729, 1, 28, m)
-        turned(
-          0,
-          0,
-          0,
-          [
-            [0.077, 0.008],
-            [0.081, 0.008],
-            [0.085, 0.012],
-            [0.108, 0.014],
-            [0.132, 0.025],
-            [0.134, 0.029],
-            [0.131, 0.032],
-            [0.126, 0.032],
-            [0.111, 0.029],
-            [0.1, 0.021],
-            [0.088, 0.019],
-            [0, 0.019],
-          ],
-          porcelain,
-          m,
-          26,
-        )
-        turned(
-          0,
-          0,
-          0,
-          [
-            [0.134, 0.027],
-            [0.135, 0.03],
-            [0.132, 0.033],
-            [0.127, 0.033],
-            [0.126, 0.0325],
-          ],
-          bronze,
-          m,
-          26,
-        )
-        turned(
-          0,
-          0,
-          0,
-          [
-            [0.118, 0.0314],
-            [0.115, 0.0309],
-            [0.114, 0.0304],
-          ],
-          evergreen,
-          m,
-          26,
-        )
-        soft(0, 0.031, 0, 0.086, 0.014, 0.167, 0.005, 0x356363, m, 0, 0.18)
-        soft(0.009, 0.041, 0.003, 0.057, 0.01, 0.164, 0.005, 0x417478, m, 0, 0.18)
-        soft(0, 0.048, 0, 0.093, 0.006, 0.026, 0.003, bronze, m, 0, 0.18)
-        disc(0, 0.053, 0, 0.01, 0.006, 0.01, evergreen, 1, 12, m)
+        // On reserved covers the real plate follows its owner, then the waiter.
+        if (!served) {
+          disc(0, 0.008, 0, 0.127, 0.001, 0.128, 0x372729, 1, 28, m)
+          turned(
+            0,
+            0,
+            0,
+            [
+              [0.077, 0.008],
+              [0.081, 0.008],
+              [0.085, 0.012],
+              [0.108, 0.014],
+              [0.132, 0.025],
+              [0.134, 0.029],
+              [0.131, 0.032],
+              [0.126, 0.032],
+              [0.111, 0.029],
+              [0.1, 0.021],
+              [0.088, 0.019],
+              [0, 0.019],
+            ],
+            porcelain,
+            m,
+            26,
+          )
+          turned(
+            0,
+            0,
+            0,
+            [
+              [0.134, 0.027],
+              [0.135, 0.03],
+              [0.132, 0.033],
+              [0.127, 0.033],
+              [0.126, 0.0325],
+            ],
+            bronze,
+            m,
+            26,
+          )
+          turned(
+            0,
+            0,
+            0,
+            [
+              [0.118, 0.0314],
+              [0.115, 0.0309],
+              [0.114, 0.0304],
+            ],
+            evergreen,
+            m,
+            26,
+          )
+          soft(0, 0.031, 0, 0.086, 0.014, 0.167, 0.005, 0x356363, m, 0, 0.18)
+          soft(0.009, 0.041, 0.003, 0.057, 0.01, 0.164, 0.005, 0x417478, m, 0, 0.18)
+          soft(0, 0.048, 0, 0.093, 0.006, 0.026, 0.003, bronze, m, 0, 0.18)
+          disc(0, 0.053, 0, 0.01, 0.006, 0.01, evergreen, 1, 12, m)
+        }
         // Left fork and right knife. Handles taper towards the blade.
         for (const j of sides) {
           soft(j * 0.169, 0.013, -0.056, 0.018, 0.011, 0.112, 0.005, silver, m)
@@ -359,12 +369,32 @@ export function addTables({
     )
     for (const s of sides) {
       chair(x + seatOffset * s, z, (-s * PI) / 2, outside)
-      setting(x + 0.39 * s, 0.776, z, (-s * PI) / 2, outside)
+      setting(x + 0.39 * s, 0.776, z, (-s * PI) / 2, outside, reserved(x + seatOffset * s, z))
     }
     candle(x, 0.776, z, m)
   }
   for (const x of [-12.63, ...windowTables, 12.63]) table(x, -68)
-  for (const x of [-14.44, -10.59, -6.83, -1.72, 1.72, 6.83, 10.59, 14.44]) table(x, -75.33, true)
+  for (const x of terraceTables) table(x, -75.33, true)
+  // The two bus stations sit flush against the long banquette. The
+  // servers bring used crockery here without crossing the buffet queue.
+  for (const s of sides) {
+    const x = s * 1.72,
+      z = -64.19
+    block(x, z, 0.725, 0.702)
+    pool(x, z, 0.85, 0.82)
+    soft(x, 0.418, z, 0.685, 0.834, 0.659, 0.026, timber)
+    box(x, 0.784, z, 0.689, 0.018, 0.665, bronze)
+    soft(x, 0.834, z, 0.725, 0.06, 0.702, 0.014, wood)
+    soft(x, 0.868, z, 0.676, 0.009, 0.651, 0.004, evergreen)
+    for (let j = 0; j < 5; j++) {
+      disc(x + s * 0.162, 0.888 + 0.022 * j, z, 0.129, 0.02, 0.129, porcelain, 1.05, 22)
+      disc(x + s * 0.162, 0.894 + 0.022 * j, z, 0.136, 0.002, 0.136, bronze, 1, 22)
+      soft(x - s * 0.164, 0.891 + 0.035 * j, z, 0.173, 0.033, 0.331, 0.014, j % 2 ? porcelain : 0x92aaab)
+    }
+    box(x, 0.407, z - 0.332, 0.578, 0.6, 0.015, wood)
+    box(x, 0.409, z - 0.341, 0.537, 0.551, 0.011, timber)
+    box(x, 0.629, z - 0.366, 0.166, 0.02, 0.044, bronze)
+  }
   // Recessed toe kick, angled upholstered back, individually piped cushion
   // panels. The base stops below the seat instead of intersecting its lip.
   for (const [x, w] of [

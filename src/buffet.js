@@ -2,6 +2,7 @@ import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { canvas } from './surfaces.js'
 import { breakfast, dinner, makeRecipes } from './hotel-meals.js'
+import { selection } from './hotel-selection.js'
 import { lang, tr, translator } from './i18n.js'
 
 const ja = translator('jp')
@@ -15,7 +16,18 @@ const lunch = [
   ['草莓挞', 'STRAWBERRY TART'],
   ['蓝莓丹麦酥', 'BLUEBERRY DANISH'],
 ]
-const menus = { breakfast, lunch, dinner }
+const menus = {
+  breakfast: [...breakfast, ...selection.breakfast],
+  lunch: [...lunch, ...selection.lunch],
+  dinner: [...dinner, ...selection.dinner],
+}
+// Two 8-tray islands, six pastries, then eight chilled trays by the walls.
+const order = [
+  0, 1, 4, 8, 9, 10, 11, 12,
+  13, 14, 15, 16, 17, 18, 3, 5,
+  6, 19, 2, 20, 7, 21,
+  22, 23, 24, 25, 26, 27, 28, 29,
+]
 const { cos, sin, PI } = Math
 const gold = 0xcda064,
   green = 0x4f8838,
@@ -30,9 +42,10 @@ export function makeBuffet({ draw, box, disc, oval, mat, body, panel, repeat }) 
     settling = 0
   const soft = (x, y, z, w, h, d, r, c, a = 0) => draw(new RoundedBoxGeometry(w, h, d, 1, r), x, y, z, 1, 1, 1, c, a)
   // One face per sign, repainted in place only at service changes.
-  const labels = lunch.map(() => mat(canvas(768, 260)))
+  const labels = order.map(() => mat(canvas(480, 162)))
   function label(material, [name, en]) {
     const a = material.map.image.getContext('2d')
+    a.setTransform(a.canvas.width / 768, 0, 0, a.canvas.height / 260, 0, 0)
     // Keep the two lines bilingual even when English is the primary language.
     const closed = name === '暂停供应'
     const title = closed ? { cn: name, en: 'Closed', jp: '提供休止中' }[lang] : tr(name)
@@ -183,7 +196,8 @@ export function makeBuffet({ draw, box, disc, oval, mat, body, panel, repeat }) 
     for (const s of [-1, 1]) disc(s * 0.047, 0.094, 0, 0.008, 0.034, 0.008, gold)
     soft(0, 0.11, 0, 0.123, 0.017, 0.027, 0.008, 0x563e32)
   }
-  function platter(x, y, z, yaw, kind) {
+  function platter(x, y, z, yaw) {
+    const kind = order[trays.length]
     // The sign sits in its own slot and tilts up to the eye. Raised portions
     // are inset on a stoneware tray, away from the lip and neighbours.
     const u = cos(yaw),
@@ -207,12 +221,14 @@ export function makeBuffet({ draw, box, disc, oval, mat, body, panel, repeat }) 
     // individual instance transforms for taking and replenishing portions.
     const stock = { closed: [] }
     for (const [service, menu] of Object.entries(menus)) {
+      const recipe = kind < 8 ? () => recipes[service](kind)
+        : () => recipes.extra(kind, service === 'breakfast' ? 0 : service === 'lunch' ? 1 : 2)
       const parts = (stock[service] = [])
       for (const b of [-0.073, 0.073])
         for (const a of [-0.186, -0.062, 0.062, 0.186]) {
           const angle = yaw + 0.065 * sin(parts.length * 1.98 + kind)
           parts.push(
-            repeat(menu[kind][0], () => recipes[service](kind), x + a * u + b * v, y + 0.042, z - a * v + b * u, angle),
+            repeat(menu[kind][0], recipe, x + a * u + b * v, y + 0.042, z - a * v + b * u, angle),
           )
         }
       batches[service][kind] = parts[0]
@@ -227,10 +243,13 @@ export function makeBuffet({ draw, box, disc, oval, mat, body, panel, repeat }) 
       z,
       yaw,
       buffet: true,
-      name: lunch[kind][0],
-      utensil: lunch[kind][2] || 'fork',
+      name: menus.lunch[kind][0],
+      utensil: menus.lunch[kind][2] || 'fork',
       disabled: false,
       available: () => !food.disabled && count > 0,
+      // Already seated when the clock jumps. Reuse the correct recipe
+      // even before restock runs, without removing a portion from the tray.
+      sample: (service) => stock[service][0].serving(),
       take() {
         if (!food.available()) return null
         const part = portions[--count]

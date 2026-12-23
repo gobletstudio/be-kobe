@@ -81,7 +81,7 @@ export function wallet() {
         name: dish.name,
         portion,
         utensil: dish.utensil || 'chopsticks',
-        portions: 1,
+        portions: dish.action === '喝' ? 1 : 4,
         kind: 'buffet',
         action: dish.action || '吃',
       }
@@ -91,13 +91,16 @@ export function wallet() {
       if (held) return '手里还有' + held.name
       if (money < item.price) return '余额不足，还差 ¥' + (item.price - money)
       money -= item.price
-      held = { ...item, portions: item.action === '收好' ? 1 : 5 }
+      held = { ...item, portions: item.action === '收好' ? 1 : item.action === '喝' ? 5 : 4 }
       return ''
     },
     use() {
       if (!held) return
       if (held.action === '收好') bag.push(held.name)
-      if (--held.portions === 0) held = null
+      if (--held.portions === 0) {
+        for (const mesh of held.cuts || []) mesh.geometry.dispose()
+        held = null
+      }
     },
   }
 }

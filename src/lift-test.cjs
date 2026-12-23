@@ -127,7 +127,11 @@ window.test=()=>{
   visit.use(suite)
   advance(suite,24)
   check(!blocked(-4,-24.1,1),'1206 failed to open')
-  return 'Clear shafts, six rides, '+distance.toFixed(2)+' metre loop, only 1206 accessible'
+  const ocean=player(10.59,-50.81,1)
+  visit.use(ocean)
+  advance(ocean,24)
+  check(!blocked(10.59,-52.1,1)&&blocked(-4,-24.1,1),'1213 entry or 1206 auto-close failed')
+  return 'Clear shafts, six rides, '+distance.toFixed(2)+' metre loop, both guest rooms accessible'
 }
 window.shots=()=>{
   const renderer=new T.WebGLRenderer({antialias:true})

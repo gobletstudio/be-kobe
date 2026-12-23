@@ -57,8 +57,12 @@ export function makeWalker() {
     index = []
   const cloth = new T.Color()
   const regions = []
+  const swatches = [navy, 0x192d40, 0x344f6b, 0x3f5a73, 0x813545, 0x994153, 0x303541, 0x3a526a]
+  const garment = []
   let region = 0
   function vertex(x, y, z, c, k = 1) {
+    const slot = swatches.indexOf(c)
+    if (slot >= 0) garment.push([regions.length, slot, k])
     regions.push(region)
     position.push(x, y, z)
     cloth.setHex(c)
@@ -355,6 +359,32 @@ export function makeWalker() {
   jacket.setDrawRange(0, shoes + uniform)
   const body = new T.SkinnedMesh(jacket, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }))
   actor.add(body)
+  let outfit = 0,
+    cut = 0
+  const palette = [
+    swatches,
+    [0x20605b, 0x123134, 0x2d776f, 0x3e867e, 0xcb963f, 0xeeb568, 0x2b363b, 0x326760],
+    [0x973f4b, 0x532833, 0xaf5760, 0xbb6968, 0x1f3747, 0x274652, 0x302935, 0x862e3a],
+    [0xd2b997, 0xa18c72, 0xe8d1af, 0xf2dcbc, 0x2f5466, 0x355f71, 0x695041, 0xc2ac8c],
+  ]
+  actor.userData.dress = () => {
+    outfit = (outfit + 1) % palette.length
+    const fabric = jacket.attributes.color
+    const colors = palette[outfit].map((c) => new T.Color(c))
+    for (const [i, slot, k] of garment) {
+      const c = colors[slot]
+      fabric.setXYZ(i, c.r * k, c.g * k, c.b * k)
+    }
+    fabric.needsUpdate = true
+  }
+  actor.userData.comb = () => {
+    cut = (cut + 1) % 6
+    const style = [23, 20, 21, 27, 29, 35][cut]
+    hair.geometry = haircut(style)
+    hair.boundingSphere = null
+    face.geometry.attributes.portraitInfo.setZ(0, style)
+    face.geometry.attributes.portraitInfo.needsUpdate = true
+  }
   const animate = installPortraits(actor)
   const illumination = { day: 0.87, dusk: 0.04, night: 0.09, direction: new T.Vector3(-0.5, 0.71, 0.46) }
   actor.userData.blink = () => animate(performance.now() / 1000, illumination)

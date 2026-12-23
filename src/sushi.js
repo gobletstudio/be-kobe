@@ -97,6 +97,8 @@ export function counterKit() {
       return mesh
     }
     return {
+      // Index offsets let the kitchen animate sections of one baked serving.
+      get count() { return idx.length },
       part,
       drum,
       rod,
@@ -702,7 +704,10 @@ function makeChef(group, batch) {
       dir.normalize()
       const reach = min(d, l + r - 0.001)
       const mid = (reach ** 2 + l * l - r * r) / (2 * reach)
-      bend.set(s * 0.62, -1, -0.61)
+      // Reach over the pot rims to the pass with the elbow out. Keeping
+      // the working bend down here drove the sleeve through the broth.
+      const across = smoothstep(target.z, 0.74, 0.98)
+      bend.set(s * (0.62 + 0.58 * across), -1 + 1.17 * across, -0.61)
       bend.addScaledVector(dir, -bend.dot(dir)).normalize()
       elbow
         .copy(top)

@@ -198,13 +198,13 @@ export function makeGuestFloor({
     for (const [i, { no, label: wing }] of rooms.entries()) {
       const x = (i % 4) * 384,
         y = Math.floor(i / 4) * 168
-      a.fillStyle = no === 1206 ? '#12605b' : '#1e3540'
+      a.fillStyle = no === 1206 || no === 1213 ? '#12605b' : '#1e3540'
       a.fillRect(x, y, 384, 168)
       a.strokeStyle = '#deb875'
       a.lineWidth = 2
       a.strokeRect(x + 9, y + 9, 366, 150)
       label(a, no, 99, x + 192, y + 71, '#fff1ca')
-      label(a, wing, 23, x + 192, y + 132, '#eaca92', 'Arial')
+      label(a, no === 1213 ? 'O C E A N   S U I T E' : wing, 23, x + 192, y + 132, '#eaca92', 'Arial')
     }
   })
   for (const { x, z, angle, width, centers } of walls) {
@@ -212,6 +212,7 @@ export function makeGuestFloor({
     let from = -width / 2
     const cuts = centers.map((u) => (nz ? u * nz : (z - u) * nx)).sort((a, b) => a - b)
     for (const u of cuts) {
+      if (z === rear && u === 8.1) continue // 1213 spans both end bays.
       segment(from, u - 0.676)
       slab(u, 2.4, 1.352, 0.34, false)
       part(u, 2.484, 0.1, 1.352, 0.11, 0.069, 0xd6b78f)
@@ -223,6 +224,7 @@ export function makeGuestFloor({
   }
   const port = new T.CylinderGeometry(0.021, 0.021, 0.029, 12)
   for (const [i, { x, z, angle, no }] of rooms.entries()) {
+    if (no === 1211) continue
     const { nx, pt, part } = frame(x, z, angle)
     for (const s of [-1, 1]) {
       const [X, Z] = pt(0.687 * s, 0)
@@ -232,7 +234,7 @@ export function makeGuestFloor({
     }
     part(0, 2.195, 0, 1.28, 0.09, 0.224, 0x875e49, oak)
     part(0, 0.008, 0.01, 1.28, 0.016, 0.199, brass)
-    if (no !== 1206) {
+    if (no !== 1206 && no !== 1213) {
       block(x, z, nx ? 0.104 : 1.28, nx ? 1.28 : 0.104)
       part(0, 1.075, -0.018, 1.28, 2.15, 0.08, 0x946e58, oak)
       for (const [y, h] of [
@@ -292,6 +294,7 @@ export function makeGuestFloor({
     part(0, 1.98, 0.231, 0.58, 0.015, 0.13, lamp)
   }
   artwork(-4, -27, 0, roseArt)
+  artwork(8.1, rear, 0, sceneArt)
   artwork(-7.42, -27, 0, sceneArt)
   for (const x of [-7.5, 7.5, -3.86, 3.86]) artwork(x, -49.2, PI, x < 0 ? sceneArt : roseArt)
   for (const s of [-1, 1]) {
@@ -332,10 +335,16 @@ export function makeGuestFloor({
     part(0, 1.51, 0.108, 1.351, 0.537, 0.065, brass)
     plaque(mat, 0, 1.51, 0.146, 1.33, 0.519)
   }
-  sign(2.8, front, PI, '12 F   /   PARK', '1206    →')
-  sign(0, -49.2, PI, '12 F   /   OCEAN', '←   LIFTS   →')
+  sign(2.8, front, PI, '12 F   /   PARK', '← 1213    •    1206 →')
+  sign(0, -49.2, PI, '12 F   /   OCEAN', '←   SUITE   1213')
   for (const s of [-1, 1]) {
-    sign(s * coreX, -28.77, (s * PI) / 2, s < 0 ? '1215 – 1225' : '1216 – 1226', s < 0 ? 'LIFTS    →' : '←    LIFTS')
+    sign(
+      s * coreX,
+      -28.77,
+      (s * PI) / 2,
+      s < 0 ? '1215 – 1225' : '1216 – 1226',
+      s < 0 ? 'LIFTS    →' : 'SUITE 1213    →',
+    )
     sign(s * coreX, -47.43, (s * PI) / 2, '12 F   /   LIFTS', s < 0 ? 'PARK    →' : '←    PARK')
   }
 }

@@ -1,3 +1,4 @@
+import { soundscape } from './soundscape.js'
 // Live and offline playback share one mix. The live version waits for a gesture.
 export function createSound(offline = null) {
   let ctx,
@@ -35,7 +36,9 @@ export function createSound(offline = null) {
       return f
     }
     volume = gain(c.destination, 0)
-    const mix = filter(volume, 'highpass', 36, 0.65)
+    const roomMix = filter(volume, 'highpass', 36, 0.65)
+    const windows = filter(roomMix, 'lowpass', 18000, 0.66)
+    const mix = gain(windows, 1)
 
     // Damp high frequencies on reflections from the far side of the harbor.
     const far = gain(mix, 1)
@@ -173,19 +176,26 @@ export function createSound(offline = null) {
         now += length + rand(0.04, 0.22)
       }
     }
+    const space = soundscape({c, mix, windows, roomMix, gain, pan, filter, bed, burst, note, rand, clamp})
     let foot = 1
     function step(now, speed) {
-      const out = pan(mix, (foot *= -1) * 0.18)
+      const out = pan(space.local, (foot *= -1) * 0.18)
       const weight = rand(0.8, 1.12) * clamp(0.58 + speed * 0.15, 0.65, 1.2)
-      burst(out, now, rand(133, 185), 1.75, weight * 0.67, 0.005, 0.193)
+      if (space.grass) {
+        burst(out, now, 316, 0.9, weight*0.16, 0.019, 0.16)
+        burst(out, now+0.012, 2620, 0.66, weight*0.068, 0.034, 0.19)
+        return
+      }
+      burst(out, now, space.wood ? 242 : rand(133, 185), space.wood ? 4.2 : 1.75, weight * 0.67, 0.005, 0.193)
+      if (space.tile) burst(out, now, 2350, 2.1, weight*0.16, 0.002, 0.091)
       burst(out, now + 0.006, rand(710, 1050), 1, weight * 0.11, 0.003, 0.112)
       burst(out, now + rand(0.047, 0.086), rand(1600, 2400), 0.88, weight * 0.045, 0.015, 0.148)
     }
     // All shells share the harbor echo. Keep the highly directional first crack
     // separate from the slower, wider pressure wave and scattered embers.
     const festival = gain(far, 0)
-    fireShot = (side = 0, power = 1, clock = c.currentTime) => {
-      const at = clock + 0.3
+    fireShot = (side = 0, power = 1, clock = c.currentTime, metres = 103) => {
+      const at = clock + clamp(metres / 343, 0.02, 2.3)
       const a = clamp(power, 0.3, 1.16)
       const x = clamp(side, -1, 1)
       const flash = pan(festival, x * 0.91)
@@ -272,8 +282,9 @@ export function createSound(offline = null) {
       nextStep = 0,
       last = -1,
       walked = 0.42
-    animate = (time, dt, distance, speed, x = 0, active = false) => {
+    animate = (time, dt, distance, speed, x = 0, active = false, scene) => {
       const now = offline ? time : c.currentTime
+      if (scene && space.update(scene, now, speed)) speed = 0
       if (night !== active) {
         night = active
         festival.gain.setTargetAtTime(night ? 1 : 0, now, 0.058)
@@ -392,12 +403,12 @@ export function createSound(offline = null) {
       }
       return enabled
     },
-    fire(pan, power) {
-      if (enabled && ctx.state === 'running' && !document.hidden) fireShot(pan, power)
+    fire(pan, power, metres) {
+      if (enabled && ctx.state === 'running' && !document.hidden) fireShot(pan, power, ctx.currentTime, metres)
     },
-    update(time, dt, distance, speed, pan, active) {
+    update(time, dt, distance, speed, pan, active, scene) {
       if (enabled && ctx.state === 'running' && !document.hidden) {
-        animate(time, dt, distance, speed, pan, active)
+        animate(time, dt, distance, speed, pan, active, scene)
       }
     },
   }

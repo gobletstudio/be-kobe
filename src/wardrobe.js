@@ -2204,7 +2204,10 @@ export function makeWardrobe({ shape, detailMats, simplified, fine, part, tailor
   function dress(actor, { body, hip, head, held, limbs, skin, shirt, shoe, female }) {
     const kimono = actor.kimono >= 0,
       f = !!female
-    if (actor.hat >= 0 && actor.kind !== 'staff') hat(head, actor.hat)
+    if (actor.hat >= 0 && actor.kind !== 'staff') {
+      actor.cap = frame(head,0,0,0)
+      hat(actor.cap, actor.hat)
+    }
     if (actor.glasses >= 0) glasses(head, actor.glasses)
     shoes(limbs, actor.shoes, shoe, f, kimono)
     if (kimono) {

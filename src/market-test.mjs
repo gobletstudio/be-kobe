@@ -51,7 +51,7 @@ for (const item of counters.flat()) {
     p.use()
     assert.deepEqual(p.bag, [item.name])
   } else
-    for (let left = 5; left > 0; left--) {
+    for (let left = item.action === '喝' ? 5 : 4; left > 0; left--) {
       assert.equal(p.held.portions, left)
       p.use()
     }
@@ -60,7 +60,7 @@ for (const item of counters.flat()) {
 const w = wallet()
 for (let i = 0; i < 10; i++) {
   assert.equal(w.buy(counters[1][0]), '')
-  for (let j = 0; j < 5; j++) w.use()
+  for (let j = 0; j < 4; j++) w.use()
 }
 assert(w.buy(counters[1][0]))
 assert.equal(w.money, 0)

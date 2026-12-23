@@ -320,6 +320,13 @@ export function makeLife(seed) {
     return a
   }
   for (let i = 0; i < 82; i++) guests.push(create('guest', i))
+  // These regulars return with the same names and appearances after a shift.
+  // The other articulated bodies remain available to the visitor pool.
+  const regulars = guests.slice(1).filter(a => !a.child && a.pack<0).slice(0,5)
+  regulars.forEach((a,i) => {
+    a.regular = ['commuter','retired','retired','date','date'][i]
+    if (i===1 || i===2) a.hairColor = i===1 ? 0x9b9791 : 0xc5c0b5
+  })
   for (let i = 0; i < audienceSize; i++) evening.push(create('festival', i))
   for (let i = 0; i < 11; i++) staff.push(create('staff', i))
   function site(kind, x, z, yaw = PI, o = {}) {
@@ -359,6 +366,7 @@ export function makeLife(seed) {
   const gameRandom = rng(seed ^ 0x487264)
   let game = null
   const canPlay = (a) =>
+    !a.routine &&
     a.state === 'event' &&
     !a.slot.pair &&
     !a.donePlaying &&
@@ -784,8 +792,11 @@ export function makeLife(seed) {
       actor.didPhoto = true
     }
     if (place) beginSession(14 + scenic() * 5)
+    a.remark = {text:'能帮我拍一张吗？把港塔也拍进去吧。',until:clock+4}
+    b.remark = {text:'好，往左半步。看这里！',after:clock+3,until:clock+8}
   }
   const availableFriend = (a) =>
+    !a.routine &&
     !(a.conversation?.end > clock) &&
     !a.child &&
     !a.pet &&
@@ -898,6 +909,7 @@ export function makeLife(seed) {
     photoDue = clock + 8
   }
   function reserve(a, forced) {
+    if (!forced && a.routine && routineStep(a)) return
     if (a.events-- <= 0 && !forced) return leave(a)
     if (a.pet) {
       const empty = seats
@@ -947,7 +959,7 @@ export function makeLife(seed) {
   }
   function initialize(a, mode, gate) {
     // Reuse the articulated rig, but give the next visitor a fresh face.
-    if (a.lastUsed >= 0 || (a.generation > 0 && a.kind === 'festival' && a.lastDay !== dayNo)) {
+    if (!a.regular && (a.lastUsed >= 0 || (a.generation > 0 && a.kind === 'festival' && a.lastDay !== dayNo))) {
       names.assign(a)
       const offset = a.child ? 38 : a.female ? 0 : 20,
         n = a.child ? 12 : a.female ? 20 : 18
@@ -970,7 +982,7 @@ export function makeLife(seed) {
     a.outing = null
     a.wantsBreak = false
     a.generation = (a.generation || 0) + 1
-    a.personality = personality(seed, a.id, a.generation)
+    a.personality = personality(seed, a.id, a.regular ? 1 : a.generation)
     a.gait.pace *= types[a.personality].pace
     a.lastDay = dayNo
     Object.assign(a, {
@@ -981,6 +993,8 @@ export function makeLife(seed) {
       petUntil: -1,
       conversation: null,
       attention: null,
+      lookAt: null, reaction: null, remark: null, poseUntil: 0, slowUntil: 0,
+      gust: null, wandering: null, routine: null, cleaner:false, hurrying:false, met:false, errand:0,
       glance: 0,
       rise: null,
       waitingForFriend: false,
@@ -1151,6 +1165,17 @@ export function makeLife(seed) {
     const list = shuffle(guests.slice(1).filter((a) => !a.child && a.pack < 0))
     const waiting = shuffle(guests.filter((a) => !list.includes(a) && a.id !== 0))
     const take = () => list.shift() || waiting.shift()
+    const locals = new Map()
+    if (!quietHours(hour)) {
+      regulars.forEach((a,i) => {
+        if (!i && !welcomes(counter,hour)) return
+        if (list.includes(a)) {
+          list.splice(list.indexOf(a),1)
+          locals.set(i,a)
+        }
+      })
+    }
+    const regular = i => locals.get(i) || take()
     function place(a, s, hand = '', d) {
       if (nearSeat(s)) return
       initialize(a, 'walk', pick(gates))
@@ -1177,7 +1202,11 @@ export function makeLife(seed) {
         if (!occupied(spot)) place(take(), spot, '', 26 + random() * 33)
       if (welcomes(counter, hour)) place(take(), counter, '', 10)
     } else {
-      rail.slice(0, 2).forEach((s, i) => place(take(), night ? rail[i + 4] : s, '', 16 + i * 6))
+      rail.slice(0, 2).forEach((s, i) => {
+        const a = take()
+        place(a, night ? rail[i + 4] : s, '', 16 + i * 6)
+        if (!i) a.routine = 'photographer'
+      })
       const table = pick(cards),
         duration = 59 + random() * 23
       const players = []
@@ -1194,11 +1223,31 @@ export function makeLife(seed) {
         [night ? 6 : 3, 'phone'],
         [2, 'talk'],
       ])
-        for (const s of seats[i]) place(take(), s, h, 19 + random() * 18)
+        for (const [j,s] of seats[i].entries()) {
+          const a = h==='talk' ? regular(j+1) : h==='phone' ? regular(j+3) : take()
+          if (a.regular==='date' && j && !nearSeat(s)) {
+            initialize(a,'walk',pick(gates))
+            a.x=s.x+5.4; a.z=s.z-2
+            send(a,s,'talk',29)
+          } else place(a,s,h,19+random()*18)
+          if (a.regular && a.visible) a.routine = a.regular
+        }
       place(take(), seats[1][0], 'dog', 24)
       if (welcomes(counter, hour)) {
         for (const s of tea[0]) place(take(), s, 'coffee', 25 + random() * 14)
-        place(take(), counter, '', 12)
+        const commuter = regular(0)
+        if (hour>=16 && !occupied(seats[4][1])) {
+          place(commuter,seats[4][1],'phone',38)
+          place(take(),counter,'',12)
+        } else {
+          place(commuter,counter,'',12)
+          commuter.routine = 'commuter'
+        }
+        for (let i=0;i<2;i++) {
+          const a = take()
+          place(a,{kind:'rest',inside:true,x:47.05,z:25.8-i*0.86,yaw:-0.23,travel:true},i ? 'phone':'',12+i*11)
+          a.routine='queue'
+        }
       }
       market.forEach((s, i) => {
         if (welcomes(s, hour)) place(take(), s, '', 9 + i * 2)
@@ -1209,13 +1258,21 @@ export function makeLife(seed) {
       for (const [i, r] of ['water', 'music', '', 'news'].entries()) place(take(), rest[i + (night ? 3 : 0)], r)
     }
     const movement = shuffle([...waiting, ...list].filter((a) => !quiet || !a.child))
+    nextWind=clock+7
+    nextPause=clock+7
+    staff[3].spill = null
     let n = guests.filter((a) => a.visible).length
     const walk = ['dog', 'jog', 'ball', 'umbrella', 'walk', 'jog', 'umbrella', 'walk', 'umbrella', 'jog', 'umbrella', 'walk']
     for (let j = 0; n < count; n++, j++) {
       const a = movement.pop()
       initialize(a, !quiet && j < 5 ? ['walk', 'bike', 'taxi', 'bus', 'car'][j] : 'walk', pick(gates))
       ;[a.x, a.z] = passage[[2, 7, 10, 5, 11, 9, 6, 8, 1, 15, 16, 0, 3, 4, 12, 13, 14, 17, 18][j % passage.length]]
-      reserve(a, quiet ? (j === 0 ? 'dog' : 'walk') : walk[j % walk.length])
+      reserve(a, quiet ? (j === 1 ? 'dog' : 'walk') : walk[j % walk.length])
+      if (quiet && !j && (hour<6 || hour>=22.5)) {
+        a.cleaner = true
+        a.routine='sweep'
+        gesture(a,'',Infinity)
+      }
     }
     for (let i = 0; i < staff.length; i++) {
       const s = staff[i],
@@ -1260,7 +1317,146 @@ export function makeLife(seed) {
       }
     }
   }
-  let nextCafe = 0
+  let nextCafe = 0, nextWind = 0, nextPause = 0, gull = null
+  function remark(a,text,wait=0) {
+    a.remark = {text,after:clock+wait,until:clock+wait+3.5}
+  }
+  function routineStep(a) {
+    // Every stop goes through the normal path and seat reservation system.
+    const task = a.routine
+    a.routine=null
+    if (task==='queue' && welcomes(counter,current)) {
+      if (occupied(counter)) {
+        a.routine=task
+        a.end=clock+1
+      } else send(a,counter,'',9)
+      return true
+    }
+    if (task==='commuter' && !occupied(seats[4][1])) {
+      a.carryUntil=clock+38
+      send(a,seats[4][1],'carry',21)
+      return true
+    }
+    if (task==='photographer') {
+      const view = rail.find(s => !occupied(s) && s.x>10 && dist(s,a)>6 && dist(s,a)<34)
+      if (view) {
+        send(a,view,'fireCam',15)
+        return true
+      }
+    }
+    if (task==='retired') {
+      const partner=regulars.find(b => b!==a && b.regular==='retired')
+      if (partner?.routine===task && partner.pose==='sit' && dist(a,partner)<1.6) {
+        for (const friend of [a,partner]) {
+          const x=55+friend.slot.side*0.57
+          send(friend,{kind:'walk',travel:true,x,z:9.55,pace:1.04,yaw:PI},'',2)
+        }
+        return true
+      }
+    }
+    if (task==='sweep' && quietHours(current) && a.errand++<3) {
+      a.routine=task
+      send(a,{kind:'walk',travel:true,x:a.x<28?36:14,z:10.35,pace:0.74,yaw:PI},'',4)
+      gesture(a,'',Infinity)
+      return true
+    }
+    a.cleaner=false
+    if (task==='child') {
+      const adult = a.guardian
+      if (adult?.visible && adult.generation===a.parentVisit) {
+        remark(adult,'别跑到水边去，回来啦！')
+        gesture(adult,'wave',2.4)
+        send(a,{kind:'walk',travel:true,x:adult.x,z:adult.z-1.7,pace:1.9,yaw:0},'',3)
+        return true
+      }
+    }
+    return false
+  }
+  function moments(h) {
+    const cafe=staff[3], sale=cafe.serving
+    if (sale?.stage==='received' && !sale.spillChecked) {
+      sale.spillChecked=true
+      if (cafe.visits%4===1) cafe.spill={start:clock}
+    }
+    if (cafe.spill) {
+      const spill=cafe.spill
+      if (!cafe.onDuty || clock-spill.start>9 || clock-spill.wiping>2.3) cafe.spill=null
+      else if (!sale && hypot(cafe.x-46.56,cafe.z-27.86)<0.2) {
+        if (!spill.wiping) {
+          spill.wiping=clock
+          remark(cafe,'洒了一点，等我擦一下。')
+        }
+        cafe.hand='wipe'
+        cafe.duty='wipe'
+      }
+    }
+    for (const a of regulars) {
+      if (!a.visible || a.state!=='event' || a.met) continue
+      const age=clock-a.start
+      if (a.routine==='date' && age>1.4) {
+        const b=regulars.find(b => b!==a && b.routine==='date' && b.visible)
+        if (b?.state==='event' && dist(a,b)<1.5) {
+          a.met=b.met=true
+          const [first,late]=a.start<b.start?[a,b]:[b,a]
+          remark(first,'你说五分钟，我都看了三趟船了。')
+          remark(late,'对不起，给你买冰淇淋排了好久。',3.6)
+          gesture(first,'talk',4)
+          gesture(late,'talk',8)
+        }
+      }
+      if (a.routine==='retired' && age>3) {
+        a.met=true
+        if (a===regulars[1]) remark(a,'这条长椅，咱们坐了多少年了？')
+        else remark(a,'明天还是这个点出来散步吧。',4)
+      }
+    }
+    if (clock<nextPause) return
+    nextPause=clock+1.3
+    const moving=guests.filter(a=>a.visible && !a.rise && !a.slot?.pair && !a.order && !a.goods &&
+      a.state==='move' && a.x<74 && a.x>-61 && a.z>2 && a.z<15 && a.walk>0.65 && !a.routine)
+    for (const a of moving) {
+      if (a.pet && !(a.petUntil>clock) && clock>(a.sniff||0)) {
+        const dog=guests.find(b=>b!==a && b.pet && b.visible && dist(a,b)<2.8)
+        if (dog || a.style%3===0) {
+          a.sniff=clock+31
+          a.petUntil=clock+2.6
+          a.petX=dog?.x ?? a.x+1
+          a.petZ=dog?.z ?? a.z
+          remark(a,dog?'你们俩又碰到啦。':'好啦，再闻一会儿就走哦。')
+        }
+      }
+      if (a.hat>=0 && a.pose==='walk' && clock>nextWind && !a.hand && !a.slot?.shop && a.route.length &&
+          hypot(a.route[0][0]-a.x,a.route[0][1]-a.z)>6) {
+        a.gust={start:clock,x:a.x,z:a.z,yaw:a.yaw}
+        nextWind=clock+51+(a.style%48)
+        remark(a,'哎，我的帽子！')
+      }
+      if (!a.child && a.pose==='walk' && !a.hand && !a.gust && !a.met && a.style%4===1 && !quietHours(h)) {
+        const other=guests.find(b=>b!==a && b.visible && b.state==='event' && !b.child && b.pose==='sit' && dist(a,b)<3.3)
+        if (other) {
+          a.met=true
+          a.conversation={start:clock,end:clock+5.8,x:other.x,z:other.z,pitch:-0.12}
+          other.lookAt={yaw:atan2(a.x-other.x,a.z-other.z),pitch:0.24,until:clock+6}
+          remark(a,'请问去港塔走哪边？')
+          remark(other,'沿着海边走，过了咖啡厅就能看见。',3.2)
+          gesture(a,'phone',5)
+        }
+      }
+    }
+    if (h>7 && h<17 && (!gull || clock-gull.start>33)) {
+      const kid=moving.find(a=>a.child && a.pose==='walk' && !a.pet && a.x>22 && a.x<60)
+      const adult=guests.find(a=>a.visible && a.pose==='sit' && !a.pet && !a.goods && !a.routine && a.end-clock>10 && kid && dist(a,kid)<11)
+      if (adult && kid) {
+        const x=kid.x+4,z=6
+        if (router.valid(x,z)) {
+          gull={x,z,start:clock}
+          kid.routine='child'; kid.guardian=adult; kid.parentVisit=adult.generation
+          remark(kid,'那只海鸥在等我！')
+          send(kid,{kind:'walk',travel:true,x,z,pace:2.3,yaw:PI},'',0.45)
+        }
+      }
+    }
+  }
   function visitCafe(instant = false) {
     if (!trading(counter.shop, current) || (!instant && occupied(counter))) return
     const chair = indoorChairs.find((s) => !occupied(s))
@@ -1312,6 +1508,7 @@ export function makeLife(seed) {
     }
   }
   function step(a, dt) {
+    if (a.gust && clock-a.gust.start>2.65) a.gust=null
     if (tooDarkToRead(a, a.hand, current)) gesture(a, '', 3 + (a.style % 4))
     // A willing passer-by can stop to chat. Never delay a crossing, a
     // boarding, a timed group action or a transition on/off the seat.
@@ -1405,7 +1602,8 @@ export function makeLife(seed) {
       if (a.state === 'leave' && a.arrival === 'walk' && a.route.length === 1 && D < 1.08 && a.z > 161) return off(a)
       const pace = a.slot?.pace ?? a.gait.pace
       const headingHome = a.state === 'leave' && current >= finale
-      const speed = a.pose === 'jog' ? 2.27 + 0.18 * a.gait.lane : a.street && a.z > 25 ?
+      a.hurrying = a.state==='leave' && a.arrival==='bus' && a.x>69 && a.x<93 && !a.child && !a.pet
+      const speed = a.pose === 'jog' || a.hurrying || a.gust ? 2.27 + 0.18 * a.gait.lane : a.street && a.z > 25 ?
         max(pace,(headingHome ? 1.71 : 1.56)+.08*a.gait.lane+.21*clamp((a.z-85)/36)) : pace
       const turn = delta(atan2(dx, dz), a.yaw)
       a.yaw += turn * min(dt * 8, 1)
@@ -1428,7 +1626,7 @@ export function makeLife(seed) {
           return
         }
       }
-      const reached = D < 0.035 || avoid(a, walkers, router, dx / D, dz / D, D, speed * (Math.abs(turn) > 1.16 ? 0.43 : 1), dt)
+      const reached = D < 0.035 || avoid(a, walkers, router, dx / D, dz / D, D, speed * (Math.abs(turn) > 1.16 ? 0.43 : a.slowUntil>clock ? 0.51 : 1), dt)
       if (a.street && a.z>85) a.x=streetX(a.x,a.z,a.street)
       if (reached) {
         a.x = x
@@ -1612,6 +1810,7 @@ export function makeLife(seed) {
     }
     for (const a of staff) runShift(a, h * 60, clock, minutes)
     counterService(staff, walkers, player, clock, dt, h)
+    moments(h)
     if (h >= 16.55 && h < 20)
       while (emitted < audienceSize && festivalOrder[emitted].at <= h) {
         const b = festivalOrder[emitted++]
@@ -1742,6 +1941,7 @@ export function makeLife(seed) {
         a.bike = vehicles.rider(a.id)
         a.cabin = vehicles.cabin?.(a.id)
         a.attention = a.visible ? harborFocus(a, state, shows) : null
+        if (a.lookAt?.until > clock) a.attention = a.lookAt
         const looking = (a.conversation?.end > clock || a.attention) && !a.bike && !a.cabin
         a.glance = (a.glance || 0) + (Number(!!looking) - (a.glance || 0)) * min(1, dt * 5)
         if (looking) {
@@ -1814,6 +2014,8 @@ export function makeLife(seed) {
     get time() {
       return clock
     },
+    get day() { return dayNo },
+    get gull() { return gull },
     get party() {
       return party
     },

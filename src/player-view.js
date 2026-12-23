@@ -48,7 +48,7 @@ export function makePlayerView(camera, rentals) {
       dz = pos.z - last.z
     last.copy(pos)
     const suite = pos.y > 35 && pos.z < -67 ? insidePoint(pos.x, pos.z) : null
-    const mirror = suite && hypot(suite.x + 7.036, suite.z + 22.371) < 5
+    const mirror = suite && (hypot(suite.x + 7.036, suite.z + 22.371) < 5 || hypot(suite.x - 7.564, suite.z + 54.021) < 5)
     if (!goal && pull < 0.001 && !mirror && !bike) {
       pull = length = 0
       return
